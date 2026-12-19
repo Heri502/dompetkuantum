@@ -6,89 +6,157 @@
 <title>ORKA Wallet — Anti-Kuantum Dilithium (Testnet)</title>
 <meta name="description" content="Coin ORKA (ORK) suplai tetap 100.000.000, wallet anti-kuantum Dilithium, swap dan staking percobaan. Jaringan testnet, coin belum ada harga pasar, tidak dijual.">
 <style>
-:root{--biru:#4b5ff0;--biru2:#3b4bd8;--bg:#f4f5f9;--kartu:#fff;--abu:#eef0f6;--teks:#16233f;--redup:#8a93a8;--garis:#e6e9f2;--hijau:#22b573;--merah:#e5484d;--kuning:#fef3c7;--oranye:#f59e0b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks)}
-.wrap{max-width:520px;margin:0 auto;padding:0 16px 40px}
-.badge{display:inline-block;background:var(--oranye);color:#1c1005;font-weight:700;font-size:10px;padding:3px 9px;border-radius:999px;vertical-align:middle;margin-left:8px;letter-spacing:.04em}
-.layar{display:none}.layar.aktif{display:block}
-.kepala{display:flex;align-items:center;gap:10px;padding:20px 0 6px}
-.kepala h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
-.ikonBtn{background:none;border:0;font-size:22px;cursor:pointer;color:var(--teks);padding:6px;line-height:1}
-.kepala .kanan{margin-left:auto;display:flex;gap:2px}
-.garisTab{height:5px;background:var(--garis);border-radius:99px;margin:10px 0 18px;position:relative}
-.garisTab i{position:absolute;left:0;top:0;height:100%;width:48%;background:var(--teks);border-radius:99px}
-.kartu{background:var(--kartu);border-radius:24px;padding:20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(22,35,63,.05)}
-.kartu h2{margin:0 0 12px;font-size:17px;font-weight:800}
-.totalSaldo{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.perubahan{font-weight:700;margin-top:6px;font-size:15px}
-.perubahan .naik{color:var(--hijau)}.perubahan .turun{color:var(--merah)}.perubahan .rentang{color:var(--redup);font-weight:600}
-.dompetChip{float:right;background:var(--abu);border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:16px;cursor:pointer;color:var(--teks)}
+:root{
+--bg0:#050d24;--bg1:#0a1a3f;--bg2:#0d2a5e;
+--kartu:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.045) 55%,rgba(255,255,255,.02));
+--kartuSolid:#10224d;--inset:rgba(4,12,34,.55);
+--teks:#f2f7ff;--redup:#9db4dd;--redup2:#6f87b8;--garis:rgba(140,180,255,.16);
+--cyan:#22d3ee;--biru:#2f7bff;--pink:#ff5fa2;--ungu:#7c5cff;
+--hijau:#2ee6a8;--merah:#ff6b81;--oranye:#ffb020;
+--grad:linear-gradient(120deg,#22d3ee,#2f7bff 45%,#7c5cff 75%,#ff5fa2);
+--bayang:0 18px 34px -12px rgba(0,0,0,.65),0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35);
+--bayangKecil:0 10px 22px -8px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg0)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);min-height:100vh;
+background:
+ radial-gradient(560px 380px at 88% -6%,rgba(255,95,162,.30),transparent 62%),
+ radial-gradient(640px 460px at -12% 8%,rgba(34,211,238,.34),transparent 60%),
+ radial-gradient(520px 520px at 50% 108%,rgba(47,123,255,.30),transparent 62%),
+ linear-gradient(168deg,var(--bg2) 0%,var(--bg1) 42%,var(--bg0) 100%);
+background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px 44px}
+.badge{display:inline-flex;align-items:center;background:linear-gradient(120deg,#ffb020,#ff7a45);color:#2a1400;font-weight:800;font-size:10px;padding:4px 10px;border-radius:999px;vertical-align:middle;margin-left:8px;letter-spacing:.07em;box-shadow:0 6px 14px -4px rgba(255,150,40,.75),inset 0 1px 0 rgba(255,255,255,.55)}
+.layar{display:none}.layar.aktif{display:block;animation:masuk .28s ease}
+@keyframes masuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kepala{display:flex;align-items:center;gap:10px;padding:22px 0 6px}
+.kepala h1{margin:0;font-size:23px;white-space:nowrap;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(34,211,238,.35)}
+.ikonBtn{background:var(--kartu);border:1px solid var(--garis);width:42px;height:42px;border-radius:14px;cursor:pointer;color:var(--teks);padding:0;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--bayangKecil);transition:transform .12s}
+.ikonBtn:active{transform:translateY(2px) scale(.96)}
+.ikonBtn svg{width:21px;height:21px}
+.kepala .kanan{margin-left:auto;display:flex;gap:9px}
+.garisTab{height:6px;background:rgba(140,180,255,.14);border-radius:99px;margin:12px 0 20px;position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.garisTab i{position:absolute;left:0;top:0;height:100%;width:48%;background:var(--grad);border-radius:99px;box-shadow:0 0 14px rgba(47,123,255,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:26px;padding:21px;margin-bottom:16px;box-shadow:var(--bayang);backdrop-filter:blur(8px)}
+.kartu h2{margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.01em}
+/* Kartu saldo bank 3D */
+.kartuSaldo{position:relative;overflow:hidden;border-radius:28px;padding:24px 22px 20px;margin-bottom:18px;
+background:linear-gradient(135deg,#0e3a8c 0%,#1557c9 34%,#0aa6c7 68%,#7c5cff 115%);
+border:1px solid rgba(170,220,255,.45);
+box-shadow:0 30px 48px -16px rgba(0,20,70,.85),0 10px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -14px 28px rgba(0,10,50,.35);
+transform:perspective(900px) rotateX(2.5deg)}
+.kartuSaldo:before{content:"";position:absolute;inset:-40% -20%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.34) 50%,transparent 58%);animation:kilau 4.6s ease-in-out infinite;pointer-events:none}
+.kartuSaldo:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-110px;top:-150px;background:radial-gradient(circle,rgba(255,95,162,.5),transparent 65%);pointer-events:none}
+@keyframes kilau{0%,55%{transform:translateX(-65%)}85%,100%{transform:translateX(65%)}}
+.kartuSaldo .atasKartu{display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.kartuSaldo .merek{font-weight:900;letter-spacing:.14em;font-size:14px}
+.kartuSaldo .merek small{display:block;letter-spacing:.13em;white-space:nowrap;font-size:9px;font-weight:700;color:rgba(220,240,255,.85)}
+.totalSaldo{font-size:43px;font-weight:900;letter-spacing:-.03em;line-height:1.08;margin-top:14px;position:relative;z-index:2;text-shadow:0 3px 16px rgba(0,20,80,.55);white-space:nowrap}
+.perubahan{font-weight:700;margin-top:7px;font-size:14.5px;position:relative;z-index:2}
+.perubahan .naik{color:#7dffd4}.perubahan .turun{color:#ffb3c0}.perubahan .rentang{color:rgba(220,240,255,.82);font-weight:600}
+.saldoRinci{position:relative;z-index:2;margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.28);font-size:14px;line-height:1.65;color:rgba(235,246,255,.94)}
+.saldoRinci .mono{background:rgba(2,16,48,.45);color:#cfeaff;border:1px solid rgba(170,220,255,.3)}
+.dompetChip{margin-left:auto;white-space:nowrap;flex:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:15px;padding:10px 14px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;box-shadow:0 8px 16px -6px rgba(0,10,50,.7),inset 0 1px 0 rgba(255,255,255,.55);display:inline-flex;align-items:center;gap:7px;font-family:inherit;position:relative;z-index:2}
+.dompetChip svg{width:19px;height:19px}
+.dompetChip:active{transform:translateY(2px)}
+.orka{width:96px;height:67px;flex:none;filter:drop-shadow(0 10px 12px rgba(0,10,50,.55));animation:renang 3.4s ease-in-out infinite}
+@keyframes renang{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+/* Grid menu 3D */
 .gridMenu{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.menu{background:var(--kartu);border:0;border-radius:24px;padding:20px;text-align:left;cursor:pointer;box-shadow:0 1px 4px rgba(22,35,63,.05);font-family:inherit;color:var(--teks);position:relative;min-height:118px}
-.menu:active{transform:scale(.98)}
-.menu .ikon{width:46px;height:46px;border-radius:14px;background:var(--biru);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:16px}
-.menu .nama{font-size:19px;font-weight:800}
-.menu .nilai{position:absolute;top:24px;right:20px;color:var(--redup);font-weight:700;font-size:15px}
+.menu{background:var(--kartu);border:1px solid var(--garis);border-radius:24px;padding:19px 18px 17px;text-align:left;cursor:pointer;box-shadow:var(--bayangKecil);font-family:inherit;color:var(--teks);position:relative;min-height:106px;transition:transform .13s,box-shadow .13s;backdrop-filter:blur(8px)}
+.menu:active{transform:translateY(3px) scale(.98);box-shadow:0 4px 10px -4px rgba(0,0,0,.6),inset 0 2px 6px rgba(0,0,0,.35)}
+.menu .ikon{width:50px;height:50px;border-radius:16px;color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:15px;position:relative;overflow:hidden;
+background:linear-gradient(145deg,#38bdf8,#2563eb 55%,#1d3fae);
+box-shadow:0 12px 20px -7px rgba(37,99,235,.9),0 3px 0 #122a73,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,10,60,.35)}
+.menu .ikon:after{content:"";position:absolute;left:4px;right:4px;top:3px;height:44%;border-radius:12px 12px 20px 20px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
+.menu .ikon svg{width:25px;height:25px;position:relative;z-index:1;filter:drop-shadow(0 2px 3px rgba(0,10,50,.5))}
+.menu .ikon.gasTxt{font-size:13px;font-weight:900;letter-spacing:.05em;background:linear-gradient(145deg,#ffb020,#ff7a45 60%,#e04e1a);box-shadow:0 12px 20px -7px rgba(255,122,69,.85),0 3px 0 #7a2c08,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(80,20,0,.35)}
+.menu .ikon.pink{background:linear-gradient(145deg,#ff8fbd,#f43f8e 55%,#b3125f);box-shadow:0 12px 20px -7px rgba(244,63,142,.85),0 3px 0 #5e0a33,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(70,0,35,.35)}
+.menu .ikon.cyan{background:linear-gradient(145deg,#5eead4,#06b6d4 55%,#0369a1);box-shadow:0 12px 20px -7px rgba(6,182,212,.85),0 3px 0 #083f5c,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,40,60,.35)}
+.menu .ikon.ungu{background:linear-gradient(145deg,#c4b5fd,#7c5cff 55%,#4c1d95);box-shadow:0 12px 20px -7px rgba(124,92,255,.85),0 3px 0 #2a1060,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(30,0,80,.35)}
+.menu .nama{font-size:18.5px;font-weight:800;letter-spacing:-.01em}
+.menu .nilai{position:absolute;top:22px;right:18px;color:var(--redup);font-weight:800;font-size:14.5px}
 .menu .nilai.oranye{color:var(--oranye)}
 .saldo{font-size:34px;font-weight:800}.saldoKecil{font-size:20px;font-weight:700}
-label{display:block;font-size:13px;color:var(--redup);margin:12px 0 5px;font-weight:600}
-input,select,textarea{width:100%;padding:13px 14px;border:1px solid var(--garis);border-radius:14px;font-size:16px;background:#fbfcfe;font-family:inherit;color:var(--teks)}
-button.utama,button{background:var(--biru);color:#fff;border:0;border-radius:16px;padding:15px 18px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
-button:active{transform:scale(.98)}button.sekunder{background:#e8ebfd;color:var(--biru2)}
-button:disabled{opacity:.45;cursor:default}
-.baris{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+label{display:block;font-size:13px;color:var(--redup);margin:14px 0 6px;font-weight:700}
+input,select,textarea{width:100%;padding:14px 15px;border:1px solid var(--garis);border-radius:16px;font-size:16px;background:var(--inset);font-family:inherit;color:var(--teks);box-shadow:inset 0 3px 8px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.08);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:inset 0 3px 8px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+input::placeholder,textarea::placeholder{color:var(--redup2)}
+select option{background:#10224d;color:var(--teks)}
+button.utama,button{background:linear-gradient(120deg,#0ea5e9,#2f7bff 45%,#7c5cff);color:#fff;border:1px solid rgba(170,220,255,.4);border-radius:17px;padding:15px 18px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;
+box-shadow:0 14px 24px -9px rgba(47,123,255,.95),0 3px 0 #16337d,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,15,70,.3);transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(3px);box-shadow:0 5px 12px -6px rgba(47,123,255,.9),0 0 0 #16337d,inset 0 2px 8px rgba(0,15,70,.45)}
+button.sekunder{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));color:#bfe3ff;border:1px solid var(--garis);box-shadow:0 10px 18px -8px rgba(0,0,0,.65),0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+button:disabled{opacity:.42;cursor:default;transform:none}
+.baris{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
 .baris button{flex:1}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;font-size:13px;background:var(--abu);border-radius:14px;padding:12px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 4px;border-bottom:1px solid var(--garis);text-align:left}
-td:last-child,th:last-child{text-align:right;font-weight:700}
-.tx{border:1px solid var(--garis);border-radius:16px;padding:12px 14px;margin-bottom:9px;font-size:14px;background:#fbfcfe}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;font-size:13px;background:var(--inset);border:1px solid var(--garis);border-radius:15px;padding:12px;box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;border-bottom:1px solid var(--garis);text-align:left;color:var(--redup);font-weight:600}
+td:last-child,th:last-child{text-align:right;font-weight:800;color:var(--teks)}
+.tx{border:1px solid var(--garis);border-radius:17px;padding:13px 15px;margin-bottom:10px;font-size:14px;background:rgba(255,255,255,.055);box-shadow:var(--bayangKecil)}
 .tx .kecil{color:var(--redup);font-size:12px;margin-top:3px}
-.pill{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.03em}
-.pill.tunggu{background:var(--kuning);color:#92400e}.pill.final{background:#dcfce7;color:#15803d}
-.hasil{margin-top:10px;font-size:14px;font-weight:600;line-height:1.55}
+.pill{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em}
+.pill.tunggu{background:rgba(255,176,32,.22);color:#ffd27a;border:1px solid rgba(255,176,32,.5)}
+.pill.final{background:rgba(46,230,168,.18);color:#7dffd4;border:1px solid rgba(46,230,168,.5)}
+.hasil{margin-top:11px;font-size:14px;font-weight:600;line-height:1.55}
 .ok{color:var(--hijau)}.gagal{color:var(--merah)}
-.catatan{font-size:13px;color:var(--redup);line-height:1.6}
-.barLuar{height:12px;background:#e8ebfd;border-radius:999px;overflow:hidden;margin:10px 0 4px}
-.barDalam{height:100%;background:var(--biru);border-radius:999px;transition:width .4s}
-canvas.grafik{width:100%;height:140px;background:#fbfcfe;border:1px solid var(--garis);border-radius:16px}
-.qrBox{text-align:center}canvas.qr{width:220px;height:220px;image-rendering:pixelated;border:1px solid var(--garis);border-radius:16px}
-footer{font-size:12px;color:var(--redup);text-align:center;padding:6px 16px 30px;line-height:1.6}
-/* Layar tukar gaya Rabby */
-.tabSwap{display:flex;align-items:center;gap:14px;padding:20px 0 4px}
-.tabSwap .tab{font-size:26px;font-weight:800;color:#c3c9da;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
-.tabSwap .tab.aktif{color:var(--teks)}
-.alamatChip{margin-left:auto;background:#fbfcfe;border:1px solid var(--garis);border-radius:14px;padding:9px 13px;font-weight:700;font-size:14px;color:var(--teks)}
-.judulBagian{font-size:19px;font-weight:800;margin:22px 0 12px}
-.rantaiPilih{display:flex;align-items:center;gap:14px;background:var(--abu);border-radius:20px;padding:18px;width:100%;border:0;cursor:pointer;font-family:inherit;color:var(--teks);text-align:left}
-.rantaiPilih .logo{width:42px;height:42px;border-radius:50%;background:var(--biru);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.catatan{font-size:13.5px;color:var(--redup);line-height:1.65}
+.catatan b{color:var(--teks)}
+.barLuar{height:13px;background:rgba(4,12,34,.7);border:1px solid var(--garis);border-radius:999px;overflow:hidden;margin:12px 0 5px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.barDalam{height:100%;background:var(--grad);border-radius:999px;transition:width .4s;box-shadow:0 0 12px rgba(34,211,238,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+canvas.grafik{width:100%;height:140px;background:rgba(4,12,34,.55);border:1px solid var(--garis);border-radius:17px;box-shadow:inset 0 3px 10px rgba(0,0,0,.5)}
+.qrBox{text-align:center}canvas.qr{width:220px;height:220px;image-rendering:pixelated;border:10px solid #fff;border-radius:20px;background:#fff;box-shadow:0 18px 32px -12px rgba(0,0,0,.75)}
+footer{font-size:12px;color:var(--redup2);text-align:center;padding:8px 16px 32px;line-height:1.65;max-width:520px;margin:0 auto}
+/* Layar tukar gaya Rabby premium */
+.tabSwap{display:flex;align-items:center;gap:13px;padding:22px 0 4px}
+.tabSwap .tab{font-size:26px;font-weight:800;color:var(--redup2);background:none;border:0;padding:0;cursor:pointer;font-family:inherit;box-shadow:none}
+.tabSwap .tab.aktif{color:var(--teks);text-shadow:0 2px 14px rgba(34,211,238,.45)}
+.tabSwap .tab:active{transform:none;box-shadow:none}
+.alamatChip{margin-left:auto;background:var(--kartu);border:1px solid var(--garis);border-radius:15px;padding:10px 14px;font-weight:800;font-size:13.5px;color:#bfe3ff;box-shadow:var(--bayangKecil);white-space:nowrap}
+.judulBagian{font-size:19px;font-weight:800;margin:24px 0 12px;letter-spacing:-.01em}
+.rantaiPilih{display:flex;align-items:center;gap:14px;background:var(--kartu);border-radius:22px;padding:17px;width:100%;border:1px solid var(--garis);cursor:pointer;font-family:inherit;color:var(--teks);text-align:left;box-shadow:var(--bayangKecil)}
+.rantaiPilih .logo,.tokenPill .logo{width:44px;height:44px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:none;
+background:radial-gradient(circle at 32% 28%,#7dd3fc,#2563eb 55%,#122a73);box-shadow:0 10px 18px -6px rgba(37,99,235,.95),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -7px 12px rgba(0,10,60,.5)}
 .rantaiPilih .namaRantai{font-size:20px;font-weight:800}
-.rantaiPilih .panah{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#dde1ec;display:flex;align-items:center;justify-content:center;font-size:18px;color:#5b657d}
-.tokenBox{background:var(--abu);border-radius:20px;padding:18px}
-.tokenBox .atas{display:flex;align-items:center;gap:12px}
-.tokenBox .labelKecil{color:var(--redup);font-size:17px;font-weight:600}
-.tokenBox input[type=range]{flex:1;accent-color:var(--biru);padding:0;border:0;background:none}
-.tokenBox .persen{color:var(--biru);font-weight:800;font-size:16px;min-width:44px;text-align:right}
-.tokenBox .tengah{display:flex;align-items:center;gap:12px;margin-top:14px}
-.tokenPill{display:flex;align-items:center;gap:8px;background:#dde1ec;border:0;border-radius:999px;padding:9px 16px 9px 9px;font-size:19px;font-weight:800;cursor:pointer;color:var(--teks);font-family:inherit}
-.tokenPill .logo{width:34px;height:34px;border-radius:50%;background:var(--biru);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
-.tokenPill .logo.t{background:#26a17b}
-.jumlahBesar{flex:1;border:0;background:none;font-size:38px;font-weight:800;text-align:right;padding:0;min-width:0;color:var(--teks)}
-.jumlahBesar::placeholder{color:#c3c9da}
-.tokenBox .bawah{display:flex;justify-content:space-between;color:var(--redup);font-size:15px;margin-top:12px;font-weight:600}
-.tukarArah{display:flex;justify-content:center;margin:-16px 0;position:relative;z-index:2}
-.tukarArah button{width:52px;height:52px;border-radius:50%;background:#e8ebfd;color:var(--biru);font-size:24px;border:4px solid var(--bg);padding:0}
-.barisInfo{display:flex;align-items:center;justify-content:space-between;padding:13px 4px;font-size:16px;color:#5b657d;font-weight:600}
-.barisInfo .nilaiInfo{color:var(--biru);font-weight:800}
-.barisInfo select{width:auto;border:0;background:none;color:var(--biru);font-weight:800;font-size:16px;padding:0;text-align:right}
-.saklar{position:relative;width:56px;height:32px;flex:none}
+.rantaiPilih .panah{margin-left:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid var(--garis);display:flex;align-items:center;justify-content:center;color:var(--redup);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.rantaiPilih .panah svg{width:18px;height:18px}
+.tokenBox{background:var(--kartu);border:1px solid var(--garis);border-radius:24px;padding:19px;box-shadow:var(--bayang)}
+.tokenBox .atas{display:flex;align-items:center;gap:13px}
+.tokenBox .labelKecil{color:var(--redup);font-size:17px;font-weight:700}
+.tokenBox input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;padding:0;border:0;background:linear-gradient(90deg,var(--cyan),var(--biru));box-shadow:inset 0 2px 4px rgba(0,0,0,.55);cursor:pointer}
+.tokenBox input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#7dd3fc 45%,#2563eb);border:2px solid rgba(255,255,255,.85);box-shadow:0 6px 14px -3px rgba(37,99,235,.95),inset 0 -4px 7px rgba(0,20,80,.4)}
+.tokenBox input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#7dd3fc 45%,#2563eb);border:2px solid rgba(255,255,255,.85);box-shadow:0 6px 14px -3px rgba(37,99,235,.95)}
+.tokenBox .persen{color:var(--cyan);font-weight:900;font-size:16px;min-width:46px;text-align:right}
+.tokenBox .tengah{display:flex;align-items:center;gap:12px;margin-top:16px}
+.tokenPill{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.1);border:1px solid var(--garis);border-radius:999px;padding:7px 15px 7px 7px;font-size:19px;font-weight:900;cursor:pointer;color:var(--teks);font-family:inherit;box-shadow:0 10px 18px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.3)}
+.tokenPill .logo{width:36px;height:36px;font-size:15px}
+.tokenPill .logo.t{background:radial-gradient(circle at 32% 28%,#6ee7b7,#059669 55%,#064e3b);box-shadow:0 10px 18px -6px rgba(5,150,105,.9),inset 0 2px 3px rgba(255,255,255,.6),inset 0 -7px 12px rgba(0,40,25,.5)}
+.tokenPill svg{width:16px;height:16px;color:var(--redup)}
+.jumlahBesar{flex:1;border:0;background:none;font-size:38px;font-weight:900;text-align:right;padding:0;min-width:0;color:var(--teks);box-shadow:none}
+.jumlahBesar:focus{box-shadow:none;border:0}
+.jumlahBesar::placeholder{color:rgba(157,180,221,.45)}
+.tokenBox .bawah{display:flex;justify-content:space-between;align-items:center;color:var(--redup);font-size:15px;margin-top:14px;font-weight:700}
+.tokenBox .bawah svg{width:17px;height:17px;vertical-align:-3px;margin-right:5px}
+.tukarArah{display:flex;justify-content:center;margin:-17px 0;position:relative;z-index:2}
+.tukarArah button{width:54px;height:54px;border-radius:50%;font-size:24px;border:5px solid #0a1c44;padding:0;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(145deg,#38bdf8,#2563eb 60%,#1d3fae);box-shadow:0 14px 24px -8px rgba(37,99,235,.95),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,10,60,.4)}
+.tukarArah button svg{width:25px;height:25px}
+.barisInfo{display:flex;align-items:center;justify-content:space-between;padding:14px 4px;font-size:16px;color:var(--redup);font-weight:700;border-bottom:1px solid rgba(140,180,255,.09)}
+.barisInfo .nilaiInfo{color:var(--cyan);font-weight:900}
+.barisInfo select{width:auto;border:0;background:none;color:var(--cyan);font-weight:900;font-size:16px;padding:0;text-align:right;box-shadow:none;cursor:pointer}
+.saklar{position:relative;width:58px;height:33px;flex:none;margin:0}
 .saklar input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
-.saklar i{position:absolute;inset:0;background:#c3c9da;border-radius:999px;transition:.2s}
-.saklar i:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.saklar input:checked+i{background:var(--biru)}
+.saklar i{position:absolute;inset:0;background:rgba(140,180,255,.25);border:1px solid var(--garis);border-radius:999px;transition:.2s;box-shadow:inset 0 3px 7px rgba(0,0,0,.55)}
+.saklar i:after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,#c7d7f5 60%,#8aa3cf);top:2px;left:2px;transition:.2s;box-shadow:0 5px 11px rgba(0,0,0,.55),inset 0 -4px 7px rgba(30,50,100,.35)}
+.saklar input:checked+i{background:linear-gradient(120deg,#0ea5e9,#2f7bff);box-shadow:0 0 16px rgba(47,123,255,.75),inset 0 2px 5px rgba(0,20,80,.4)}
 .saklar input:checked+i:after{left:27px}
-.btnKonfirmasi{width:100%;background:#aab4f7;font-size:20px;font-weight:800;border-radius:18px;padding:19px;margin-top:16px}
-.btnKonfirmasi.siap{background:var(--biru)}
+.btnKonfirmasi{width:100%;font-size:20px;font-weight:900;border-radius:20px;padding:20px;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:10px;
+background:linear-gradient(120deg,rgba(56,189,248,.45),rgba(47,123,255,.45) 50%,rgba(124,92,255,.45));color:rgba(255,255,255,.75)}
+.btnKonfirmasi svg{width:22px;height:22px}
+.btnKonfirmasi.siap{background:linear-gradient(120deg,#0ea5e9,#2f7bff 45%,#7c5cff 80%,#ff5fa2);color:#fff;box-shadow:0 20px 34px -12px rgba(124,92,255,.95),0 4px 0 #2a1a6e,inset 0 1px 0 rgba(255,255,255,.6),inset 0 -10px 18px rgba(20,0,80,.35)}
 .sembunyi{display:none!important}
+@media (max-width:420px){.totalSaldo{font-size:36px}.menu .nama{font-size:17px}.jumlahBesar{font-size:32px}.tabSwap .tab{font-size:23px}.alamatChip{display:none}}
 </style>
 </head>
 <body>
@@ -98,11 +166,11 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:6px 16px 30px
 <section class="layar aktif" id="layar-beranda">
 <div class="kepala">
 <h1>Total Saldo</h1>
-<button class="ikonBtn" id="btnMata" title="Sembunyi/tampil saldo">&#128065;</button>
+<button class="ikonBtn" id="btnMata" title="Sembunyi/tampil saldo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
 <span class="badge">TESTNET</span>
 <div class="kanan">
-<button class="ikonBtn" data-ke="statistik" title="Statistik">&#128172;</button>
-<button class="ikonBtn" data-ke="pengaturan" title="Pengaturan">&#9881;</button>
+<button class="ikonBtn" data-ke="statistik" title="Statistik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01" stroke-width="2.8"/></svg></button>
+<button class="ikonBtn" data-ke="pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.6 11 2.9h2l.7 1.7 1.9.8 1.7-.7 1.4 1.4-.7 1.7.8 1.9 1.7.7v2l-1.7.7-.8 1.9.7 1.7-1.4 1.4-1.7-.7-1.9.8-.7 1.7h-2l-.7-1.7-1.9-.8-1.7.7-1.4-1.4.7-1.7-.8-1.9L3.5 13.7v-2l1.7-.7.8-1.9-.7-1.7 1.4-1.4 1.7.7 1.9-.8Z"/><circle cx="12" cy="12" r="3.1"/></svg></button>
 </div>
 </div>
 <div class="garisTab"><i></i></div>
@@ -118,25 +186,41 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:6px 16px 30px
 </div>
 
 <div id="isi" style="display:none">
-<div class="kartu">
-<button class="dompetChip" data-ke="menerima">&#128092; 1 &rsaquo;</button>
+<div class="kartuSaldo">
+<div class="atasKartu"><svg class="orka" viewBox="0 0 120 84" aria-hidden="true">
+<defs>
+<linearGradient id="badanOrka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5a99"/><stop offset=".45" stop-color="#16294f"/><stop offset="1" stop-color="#060f26"/></linearGradient>
+<linearGradient id="perutOrka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd6f5"/></linearGradient>
+<linearGradient id="siripOrka" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46679f"/><stop offset="1" stop-color="#0a1836"/></linearGradient>
+</defs>
+<ellipse cx="60" cy="76" rx="42" ry="5" fill="rgba(0,10,40,.35)"/>
+<path d="M14 52 L2 38 Q12 34 20 42 L26 34 Q30 46 26 56 Q18 58 14 52Z" fill="url(#siripOrka)"/>
+<path d="M18 50 Q26 26 58 20 Q96 14 112 38 Q116 46 108 52 Q88 66 54 64 Q28 62 18 50Z" fill="url(#badanOrka)"/>
+<path d="M30 56 Q52 68 84 60 Q102 55 108 48 Q100 64 66 67 Q40 68 30 56Z" fill="url(#perutOrka)"/>
+<path d="M56 21 Q60 6 70 3 Q72 14 68 22 Q61 25 56 21Z" fill="url(#siripOrka)"/>
+<path d="M52 58 Q58 72 70 74 Q66 61 58 55Z" fill="url(#siripOrka)"/>
+<ellipse cx="94" cy="36" rx="11" ry="6" fill="#fff" opacity=".92" transform="rotate(-14 94 36)"/>
+<circle cx="99" cy="44" r="3.1" fill="#fff"/><circle cx="99.6" cy="44.2" r="1.7" fill="#06122e"/>
+<path d="M30 38 Q52 26 88 28" stroke="rgba(160,215,255,.75)" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+</svg><div class="merek">ORKA<small>WALLET ANTI-KUANTUM</small></div>
+<button class="dompetChip" data-ke="menerima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h12A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-12A2.5 2.5 0 0 1 3 16.5Z"/><path d="M3 9.5h17M16.5 14.5h.01" stroke-width="2.6"/></svg> 1 &rsaquo;</button></div>
 <div class="totalSaldo" id="totalSaldo">0</div>
 <div class="perubahan" id="perubahan24"><span class="rentang">nilai percobaan pool (tUSDT) · 24 jam</span></div>
-<p class="catatan" style="margin:12px 0 0">Saldo: <b><span id="saldo">0</span> ORK</b> · <b><span id="saldoT">0</span> tUSDT</b><br>
-Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></p>
+<div class="saldoRinci">Saldo: <b><span id="saldo">0</span> ORK</b> · <b><span id="saldoT">0</span> tUSDT</b><br>
+Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></div>
 </div>
 
 <div class="gridMenu">
-<button class="menu" data-ke="tukar"><span class="ikon">&#8645;</span><span class="nama">Tukar</span></button>
-<button class="menu" data-ke="jembatan"><span class="ikon">&#10548;</span><span class="nama">Jembatan</span></button>
-<button class="menu" data-ke="kirim"><span class="ikon">&#8599;</span><span class="nama">Kirim</span></button>
-<button class="menu" data-ke="menerima"><span class="ikon">&#8595;</span><span class="nama">Menerima</span></button>
-<button class="menu" data-ke="perps"><span class="ikon">&#8767;</span><span class="nilai" id="menuPerps">0</span><span class="nama">Perps</span></button>
-<button class="menu" data-ke="peminjaman"><span class="ikon">&#9788;</span><span class="nama">Peminjaman</span></button>
-<button class="menu" data-ke="gas"><span class="ikon" style="font-size:13px">GAS</span><span class="nilai oranye" id="menuGas">0</span><span class="nama">Setoran Gas</span></button>
-<button class="menu" data-ke="transaksi"><span class="ikon">&#8635;</span><span class="nilai oranye" id="menuTx"></span><span class="nama">Transaksi</span></button>
-<button class="menu" data-ke="staking"><span class="ikon">&#128274;</span><span class="nama">Staking</span></button>
-<button class="menu" data-ke="statistik"><span class="ikon">&#128200;</span><span class="nama">Statistik</span></button>
+<button class="menu" data-ke="tukar"><span class="ikon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13M7 4 4 7M7 4l3 3M17 20V7M17 20l3-3M17 20l-3-3"/></svg></span><span class="nama">Tukar</span></button>
+<button class="menu" data-ke="jembatan"><span class="ikon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-7M12 14 5 6M12 14l7-8M5 6 3.5 3.5M5 6h3M19 6l1.5-2.5M19 6h-3"/></svg></span><span class="nama">Jembatan</span></button>
+<button class="menu" data-ke="kirim"><span class="ikon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span><span class="nama">Kirim</span></button>
+<button class="menu" data-ke="menerima"><span class="ikon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v13M6 12l6 6 6-6M5 21h14"/></svg></span><span class="nama">Menerima</span></button>
+<button class="menu" data-ke="perps"><span class="ikon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c3-7 6-7 9 0s6 7 9 0"/></svg></span><span class="nilai" id="menuPerps">0</span><span class="nama">Perps</span></button>
+<button class="menu" data-ke="peminjaman"><span class="ikon ungu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 0 1 16 0"/><path d="M8.5 14.5h.01M15.5 14.5h.01" stroke-width="2.8"/><path d="M5 20c2-1.6 4.5-2.4 7-2.4S17 18.4 19 20"/></svg></span><span class="nama">Peminjaman</span></button>
+<button class="menu" data-ke="gas"><span class="ikon gasTxt">GAS</span><span class="nilai oranye" id="menuGas">0</span><span class="nama">Setoran Gas</span></button>
+<button class="menu" data-ke="transaksi"><span class="ikon "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5A8.5 8.5 0 1 1 3.6 14"/><path d="M3.6 8.5v5h5M12 8v4.5l3 2"/></svg></span><span class="nilai oranye" id="menuTx"></span><span class="nama">Transaksi</span></button>
+<button class="menu" data-ke="staking"><span class="ikon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 15.2v1.6"/></svg></span><span class="nama">Staking</span></button>
+<button class="menu" data-ke="statistik"><span class="ikon ungu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="nama">Statistik</span></button>
 </div>
 <p class="catatan" style="text-align:center;margin-top:16px">ORKA testnet percobaan · suplai terkunci 100.000.000 ORK · belum ada harga pasar, tidak dijual</p>
 </div>
@@ -149,10 +233,10 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></p
 <button class="tab aktif">Swap</button>
 <button class="tab" data-ke="jembatan">Bridge</button>
 <span class="alamatChip" id="alamatChipSwap">-</span>
-<button class="ikonBtn" data-ke="transaksi" title="Riwayat">&#128337;</button>
+<button class="ikonBtn" data-ke="transaksi" title="Riwayat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
 </div>
 <div class="judulBagian">Rantai</div>
-<button class="rantaiPilih" id="rantaiPilih"><span class="logo">O</span><span class="namaRantai">ORKA Testnet</span><span class="panah">&#8964;</span></button>
+<button class="rantaiPilih" id="rantaiPilih"><span class="logo">O</span><span class="namaRantai">ORKA Testnet</span><span class="panah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></span></button>
 <p class="catatan" id="infoRantai" style="margin-top:8px">Satu rantai percobaan: ORKA anti-kuantum Dilithium. Pool ORK &harr; tUSDT, biaya pool 0,3%.</p>
 <div class="judulBagian">Token</div>
 <div class="tokenBox">
@@ -160,19 +244,19 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></p
 <input type="range" id="swapSlider" min="0" max="100" value="0">
 <span class="persen" id="swapPersen">0%</span></div>
 <div class="tengah">
-<button class="tokenPill" id="pillDari"><span class="logo" id="logoDari">O</span><span id="tokenDari">ORK</span>&#9662;</button>
+<button class="tokenPill" id="pillDari"><span class="logo" id="logoDari">O</span><span id="tokenDari">ORK</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>
 <input class="jumlahBesar" id="swapJumlah" type="number" min="0" placeholder="0">
 </div>
-<div class="bawah"><span>&#128092; <span id="saldoDari">0</span></span><span id="nilaiDari">0 tUSDT</span></div>
+<div class="bawah"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h12A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-12A2.5 2.5 0 0 1 3 16.5Z"/><path d="M3 9.5h17M16.5 14.5h.01" stroke-width="2.6"/></svg><span id="saldoDari">0</span></span><span id="nilaiDari">0 tUSDT</span></div>
 </div>
-<div class="tukarArah"><button id="btnArah" title="Balik arah">&#8645;</button></div>
+<div class="tukarArah"><button id="btnArah" title="Balik arah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v13M7 4 4 7M7 4l3 3M17 20V7M17 20l3-3M17 20l-3-3"/></svg></button></div>
 <div class="tokenBox">
 <div class="atas"><span class="labelKecil">Untuk</span></div>
 <div class="tengah">
-<button class="tokenPill" id="pillUntuk"><span class="logo t" id="logoUntuk">$</span><span id="tokenUntuk">tUSDT</span>&#9662;</button>
+<button class="tokenPill" id="pillUntuk"><span class="logo t" id="logoUntuk">$</span><span id="tokenUntuk">tUSDT</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>
 <input class="jumlahBesar" id="swapKeluar" type="text" placeholder="0" readonly>
 </div>
-<div class="bawah"><span>&#128092; <span id="saldoUntuk">0</span></span><span id="nilaiUntuk">0 tUSDT</span></div>
+<div class="bawah"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h12A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-12A2.5 2.5 0 0 1 3 16.5Z"/><path d="M3 9.5h17M16.5 14.5h.01" stroke-width="2.6"/></svg><span id="saldoUntuk">0</span></span><span id="nilaiUntuk">0 tUSDT</span></div>
 </div>
 <select id="swapArah" class="sembunyi">
 <option value="ork-ke-t">ORK &rarr; tUSDT</option>
@@ -187,7 +271,7 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></p
 <div class="barisInfo"><span>Perlindungan MEV</span>
 <label class="saklar" style="margin:0"><input type="checkbox" id="mevToggle" checked><i></i></label></div>
 </div>
-<button class="btnKonfirmasi" id="btnSwap">&#128274; Konfirmasi</button>
+<button class="btnKonfirmasi" id="btnSwap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 15.2v1.6"/></svg> Konfirmasi</button>
 <div class="hasil" id="hasilSwap"></div>
 <div class="kartu" style="margin-top:18px">
 <h2>Pool Percobaan</h2>
