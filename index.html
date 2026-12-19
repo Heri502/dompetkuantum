@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DompetKuantum — ORKA (ORK) Anti-Kuantum (Testnet)</title>
-<meta name="description" content="Coin ORK suplai tetap 100.000.000, wallet anti-kuantum Dilithium. Jaringan percobaan/testnet, coin belum ada harga pasar, tidak dijual.">
+<meta name="description" content="Coin ORKA (ORK) suplai tetap 100.000.000, wallet anti-kuantum Dilithium, swap dan staking percobaan. Jaringan testnet, coin belum ada harga pasar, tidak dijual.">
 <style>
 :root{--laut:#075985;--laut2:#0369a1;--cyan:#06b6d4;--bg:#eef6fb;--kartu:#fff;--teks:#0f2a3d;--redup:#5b7a8d;--garis:#d7e8f2;--hijau:#15803d;--merah:#b91c1c;--kuning:#fef3c7}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks)}
@@ -16,8 +16,9 @@ main{padding:16px 0 40px}
 .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(7,89,133,.06)}
 .kartu h2{margin:0 0 10px;font-size:16px;color:var(--laut)}
 .saldo{font-size:34px;font-weight:800;color:var(--laut)}
+.saldoKecil{font-size:20px;font-weight:700;color:var(--laut2)}
 label{display:block;font-size:13px;color:var(--redup);margin:10px 0 4px}
-input{width:100%;padding:11px 12px;border:1px solid var(--garis);border-radius:10px;font-size:15px;background:#fbfdff}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--garis);border-radius:10px;font-size:15px;background:#fbfdff;font-family:inherit}
 button{background:var(--laut2);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer}
 button:active{transform:scale(.98)}button.sekunder{background:#e0f2fe;color:var(--laut)}
 button:disabled{opacity:.45;cursor:default}
@@ -34,32 +35,41 @@ td:last-child,th:last-child{text-align:right;font-weight:700}
 .catatan{font-size:13px;color:var(--redup);line-height:1.55}
 .barLuar{height:12px;background:#e0f2fe;border-radius:999px;overflow:hidden;margin:8px 0 4px}
 .barDalam{height:100%;background:linear-gradient(90deg,var(--laut2),var(--cyan));border-radius:999px;transition:width .4s}
+canvas.grafik{width:100%;height:140px;background:#fbfdff;border:1px solid var(--garis);border-radius:10px}
+.qrBox{text-align:center}canvas.qr{width:220px;height:220px;image-rendering:pixelated;border:1px solid var(--garis);border-radius:12px}
 footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;line-height:1.6}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>DompetKuantum<span class="badge">TESTNET PERCOBAAN</span></h1>
-<p>Coin <b>ORKA (ORK)</b> anti-kuantum Dilithium (ML-DSA). Suplai tetap <b>100.000.000 ORK</b>, tidak bisa dicetak lagi. Ini jaringan percobaan buatan sendiri — coin belum ada harga pasar, tidak dijual, tidak ada uang asli.</p>
+<p>Coin <b>ORKA (ORK)</b> anti-kuantum Dilithium (ML-DSA). Suplai tetap <b>100.000.000 ORK</b>, tidak bisa dicetak lagi. Ada swap, staking, dan faucet — semuanya percobaan di jaringan buatan sendiri. Coin belum ada harga pasar, tidak dijual, tidak ada uang asli.</p>
 </div></header>
 <main><div class="wrap">
 
 <div class="kartu">
-<h2>Suplai ORKA (ORK)</h2>
+<h2>Suplai ORKA &amp; Statistik Jaringan</h2>
 <table>
 <tr><td>Suplai maksimum (terkunci selamanya)</td><td id="suplaiMaks">100.000.000 ORK</td></tr>
-<tr><td>Sudah beredar</td><td id="beredar">0 ORK</td></tr>
+<tr><td>Sudah beredar (termasuk pool &amp; alokasi imbalan)</td><td id="beredar">0 ORK</td></tr>
 <tr><td>Belum beredar</td><td id="sisa">100.000.000 ORK</td></tr>
-<tr><td>Tinggi blok jaringan percobaan</td><td id="tinggiBlok">0</td></tr>
+<tr><td>Terkunci di staking</td><td id="statTerkunci">0 ORK</td></tr>
+<tr><td>Harga pool 1 ORK</td><td id="statHarga">-</td></tr>
+<tr><td>Tinggi blok / total transaksi</td><td><span id="tinggiBlok">0</span> / <span id="statTx">0</span></td></tr>
+<tr><td>Dompet terdaftar di perangkat ini</td><td id="statDompet">0</td></tr>
 </table>
 <div class="barLuar"><div class="barDalam" id="barSuplai" style="width:0.3%"></div></div>
-<p class="catatan">Aturan suplai dikunci di kode ledger: mencetak coin melebihi 100.000.000 ORK otomatis ditolak jaringan. Coin hanya beredar lewat faucet percobaan gratis.</p>
+<p class="catatan">Aturan suplai dikunci di kode ledger: mencetak coin melebihi 100.000.000 ORK otomatis ditolak. Pool swap dan alokasi imbalan staking juga diambil dari suplai yang sama, bukan cetakan tambahan.</p>
 </div>
 
 <div class="kartu" id="kartuBuat">
 <h2>1. Buat Dompet</h2>
 <p class="catatan">Kunci Dilithium ML-DSA-44 sungguhan dibuat di HP/browser kamu sendiri, tidak dikirim ke mana pun. Dompet baru dapat bonus faucet percobaan 1.000 ORK.</p>
 <div class="baris"><button id="btnBuat">Buat Dompet Baru</button></div>
+<label>Sudah punya seed? Impor dompet dari seed</label>
+<textarea id="imporSeed" rows="3" placeholder="Tempel seed dompet (format seed:edSk)"></textarea>
+<div class="baris"><button class="sekunder" id="btnImpor">Impor Dompet</button></div>
+<div class="hasil" id="hasilImpor"></div>
 </div>
 
 <div id="isi" style="display:none">
@@ -67,12 +77,21 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
 <h2>Alamat &amp; Saldo Dompetmu</h2>
 <div class="mono" id="alamat">-</div>
 <div class="baris"><button class="sekunder" id="btnSalin">Salin Alamat</button></div>
-<label>Saldo</label>
+<label>Saldo ORKA</label>
 <div class="saldo"><span id="saldo">0</span> ORK</div>
-<div class="baris"><button class="sekunder" id="btnFaucet">Ambil 100 ORK Gratis (Faucet)</button></div>
+<label>Saldo coin pasangan percobaan</label>
+<div class="saldoKecil"><span id="saldoT">0</span> tUSDT</div>
+<div class="baris"><button class="sekunder" id="btnFaucet">Ambil 100 ORK + 100 tUSDT Gratis (Faucet)</button></div>
+<p class="catatan" id="infoFaucet">Faucet maksimal sekali per 24 jam per alamat.</p>
 <label>Dompet contoh kedua (untuk uji kirim antar dompet)</label>
 <div class="mono" id="alamatDemo">-</div>
 <p class="catatan">Saldo dompet contoh: <b id="saldoDemo">0 ORK</b></p>
+</div>
+
+<div class="kartu qrBox">
+<h2>Terima ORK — QR Alamatmu</h2>
+<canvas class="qr" id="qrCanvas" width="246" height="246"></canvas>
+<p class="catatan">Pindai QR ini untuk mendapatkan alamat dompetmu. QR dibuat langsung di perangkat, tanpa internet.</p>
 </div>
 
 <div class="kartu">
@@ -84,11 +103,76 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
 <input id="jumlah" type="number" min="1" value="10">
 <div class="baris"><button id="btnKirim">Kirim</button></div>
 <div class="hasil" id="hasilKirim"></div>
+<h2 style="margin-top:18px">Buku Alamat</h2>
+<label>Nama kontak</label>
+<input id="kontakNama" placeholder="mis. Cake">
+<label>Alamat kontak</label>
+<input id="kontakAlamat" placeholder="dq1...">
+<div class="baris"><button class="sekunder" id="btnKontakSimpan">Simpan Kontak</button></div>
+<div id="daftarKontak" style="margin-top:10px"></div>
 </div>
 
 <div class="kartu">
-<h2>3. Riwayat &amp; Checkpoint Dilithium</h2>
-<div id="daftarTx"><p class="catatan">Belum ada transaksi.</p></div>
+<h2>3. Swap ORK &harr; tUSDT (Pool Percobaan)</h2>
+<p class="catatan">Tukar ORK dengan tUSDT percobaan lewat pool likuiditas otomatis (rumus x&times;y=k, biaya pool 0,3%). Harga bergerak mengikuti isi pool. tUSDT ini bukan USDT asli dan tidak ada uang asli di sini.</p>
+<table>
+<tr><td>Isi pool</td><td id="poolIsi">-</td></tr>
+<tr><td>Harga 1 ORK</td><td id="poolHarga">-</td></tr>
+</table>
+<label>Arah swap</label>
+<select id="swapArah">
+<option value="ork-ke-t">ORK &rarr; tUSDT</option>
+<option value="t-ke-ork">tUSDT &rarr; ORK</option>
+</select>
+<label>Jumlah yang ditukar</label>
+<input id="swapJumlah" type="number" min="1" value="100">
+<div class="hasil" id="swapKuotasi"></div>
+<div class="baris"><button id="btnSwap">Swap Sekarang</button></div>
+<div class="hasil" id="hasilSwap"></div>
+<label>Grafik harga pool (1 ORK dalam tUSDT)</label>
+<canvas class="grafik" id="grafikHarga" width="700" height="280"></canvas>
+</div>
+
+<div class="kartu">
+<h2>4. Staking ORK (Imbalan Percobaan)</h2>
+<p class="catatan">Kunci ORK untuk jangka waktu pilihan. Imbalan dihitung per tahun dan dibayar dari alokasi terbatas yang sudah dicetak di dalam suplai 100 juta — bukan cetakan baru dan bukan keuntungan uang asli. Buka sebelum jatuh tempo: pokok kembali, imbalan hangus.</p>
+<table>
+<tr><td>7 hari</td><td>5% / tahun</td></tr>
+<tr><td>30 hari</td><td>12% / tahun</td></tr>
+<tr><td>90 hari</td><td>25% / tahun</td></tr>
+<tr><td>Total terkunci di jaringan</td><td id="stakeTotal">0 ORK</td></tr>
+<tr><td>Sisa alokasi imbalan</td><td id="stakeCadangan">0 ORK</td></tr>
+</table>
+<label>Jumlah staking (ORK)</label>
+<input id="stakeJumlah" type="number" min="1" value="1000">
+<label>Jangka waktu</label>
+<select id="stakeDurasi">
+<option value="7">7 hari — 5%/tahun</option>
+<option value="30" selected>30 hari — 12%/tahun</option>
+<option value="90">90 hari — 25%/tahun</option>
+</select>
+<div class="hasil" id="stakePerkiraan"></div>
+<div class="baris"><button id="btnStake">Kunci Staking</button></div>
+<div class="hasil" id="hasilStake"></div>
+<h2 style="margin-top:18px">Staking Saya</h2>
+<div id="daftarStake"><p class="catatan">Belum ada staking.</p></div>
+</div>
+
+<div class="kartu">
+<h2>5. Cadangan Dompet (Seed)</h2>
+<p class="catatan">Seed ini kunci dompetmu. Siapa pun yang punya seed bisa membuka dompet ini. Simpan di tempat aman, jangan kirim ke siapa pun.</p>
+<div class="baris"><button class="sekunder" id="btnSeed">Tampilkan Seed Saya</button></div>
+<div class="mono" id="seedTampil" style="display:none;margin-top:10px"></div>
+</div>
+
+<div class="kartu">
+<h2>6. Riwayat Transaksi &amp; Checkpoint Dilithium</h2>
+<label>Tampilkan</label>
+<select id="filterRiwayat">
+<option value="saya">Transaksi saya</option>
+<option value="semua">Semua blok jaringan</option>
+</select>
+<div id="daftarTx" style="margin-top:10px"><p class="catatan">Belum ada transaksi.</p></div>
 <div class="baris"><button id="btnCheckpoint" disabled>Buat Checkpoint Dilithium</button></div>
 <div class="hasil" id="hasilCheckpoint"></div>
 <div class="baris">
@@ -106,15 +190,15 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
 <tr><td>Tanda tangan Dilithium ML-DSA-44 (satu kali)</td><td>2.420 byte</td></tr>
 <tr><td>Kunci publik Dilithium</td><td>1.312 byte</td></tr>
 <tr><td>Transaksi ORK di aplikasi ini</td><td>133 byte</td></tr>
-<tr><td>Checkpoint 20 transaksi, per transaksi</td><td>±121 byte</td></tr>
+<tr><td>Checkpoint 20 transaksi, per transaksi</td><td>&plusmn;121 byte</td></tr>
 </table>
 <p class="catatan">Jujurnya: tanda tangan Dilithium memang besar dan <b>tidak bisa dikompres jadi kecil</b> tanpa mengorbankan keamanan. Triknya memakainya jarang-jarang: transaksi harian kecil memakai tanda tangan ringkas 64 byte, lalu berkala satu tanda tangan Dilithium mengesahkan banyak transaksi sekaligus (checkpoint). Transaksi baru <b>final dan anti-kuantum penuh setelah checkpoint</b>.</p>
-<p class="catatan"><b>Batas jujurnya:</b> ini jaringan percobaan yang berjalan di perangkat ini, belum ada server validator bersama 24 jam, jadi saldo antar HP belum tersambung. ORKA belum punya harga pasar dan tidak dijual. Menjadikannya coin sungguhan butuh server validator, likuiditas/pembeli, dan menjual coin ke publik butuh izin resmi.</p>
+<p class="catatan"><b>Batas jujurnya:</b> ini jaringan percobaan yang berjalan di perangkat ini, belum ada server validator bersama 24 jam, jadi saldo antar HP belum tersambung. Coin ORKA belum punya harga pasar dan tidak dijual; swap, staking, dan faucet di sini hanya simulasi percobaan tanpa uang asli. Menjadikannya coin sungguhan butuh server validator, likuiditas/pembeli, dan menjual coin ke publik butuh izin resmi.</p>
 <div class="baris"><button class="sekunder" id="btnReset">Reset Jaringan Percobaan di Perangkat Ini</button></div>
 </div>
 
 </div></main>
-<footer>DompetKuantum — testnet percobaan. Kriptografi: ML-DSA-44 (Dilithium, standar NIST FIPS 204) via @noble/post-quantum, Ed25519 + SHA-256 via @noble. Suplai maksimum 100.000.000 ORK terkunci di kode.</footer>
+<footer>DompetKuantum — ORKA testnet percobaan. Kriptografi: ML-DSA-44 (Dilithium, standar NIST FIPS 204) via @noble/post-quantum, Ed25519 + SHA-256 via @noble. Suplai maksimum 100.000.000 ORK terkunci di kode.</footer>
 <script>(()=>{function ne(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in t&&t.BYTES_PER_ELEMENT===1}var re=t=>t?`"${t}" `:"";function gt(t,n=""){if(typeof t!="number")throw new TypeError(re(n)+"expected number, got "+typeof t);if(!Number.isSafeInteger(t)||t<0)throw new RangeError(re(n)+"expected integer >= 0, got "+t);return t}function $t(t,n=""){if(typeof t!="boolean")throw new TypeError(re(n)+"expected boolean, got type="+typeof t);return t}function nt(t,n,r=""){if(ne(t)&&(n===void 0||t.length===n))return t;n!==void 0&&gt(n,"length");let e=ne(t),o=n!==void 0?` of length ${n}`:"",i=e?`length=${t.length}`:`type=${typeof t}`,s=re(r)+"expected Uint8Array"+o+", got "+i;throw e?new RangeError(s):new TypeError(s)}function Bn(t){if(typeof t!="function"||typeof t.create!="function")throw new TypeError("expected hash wrapped by utils.createHasher");if(Object.prototype.hasOwnProperty.call(t,"tupleMode")&&t.tupleMode)throw new TypeError("expected a byte-stream hash");if(gt(t.outputLen),gt(t.blockLen),t.outputLen<1||t.blockLen<1)throw new Error("hash blockLen / outputLen must be >= 1")}function oe(t,n=!0){if(n!==!0&&n!==!1)throw new TypeError('"checkFinished" expected boolean, got type='+typeof n);if(t.destroyed)throw new Error("hash was destroyed");if(n&&t.finished)throw new Error("digest() was already called")}function je(t,n){nt(t,void 0,"output");let r=n.outputLen;if(!(t.length>=r))throw new RangeError('"output" expected length >= '+r)}function _n(t){return new Int32Array(t.buffer,t.byteOffset,Math.floor(t.byteLength/4))}function ve(t){return new DataView(t.buffer,t.byteOffset,t.byteLength)}var Ue=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function Dr(t){return t<<24&4278190080|t<<8&16711680|t>>>8&65280|t>>>24&255}function Pr(t){for(let n=0;n<t.length;n++)t[n]=Dr(t[n]);return t}var se=Ue?t=>t:Pr,Cr=typeof Uint8Array.from([]).toHex=="function"&&typeof Uint8Array.fromHex=="function",zr=Array.from({length:256},(t,n)=>n.toString(16).padStart(2,"0"));function Tn(t){if(nt(t),Cr)return t.toHex();let n=[],r="";for(let e of t)n.push(zr[e]),n.length===4096&&(r+=n.join(""),n.length=0);return r+n.join("")}function ke(...t){let n=0;for(let e=0;e<t.length;e++){let o=t[e];nt(o),n+=o.length}let r=new Uint8Array(n);for(let e=0,o=0;e<t.length;e++){let i=t[e];r.set(i,o),o+=i.length}return r}function Ne(t,n,r,e=!1){let o=Uint8Array.prototype,i=Object.getPrototypeOf,s=ArrayBuffer.isView,c=Object.prototype.hasOwnProperty,a=Object.getOwnPropertyDescriptor(i(o),Symbol.toStringTag).get;return Object.freeze(Object.assign((f,l)=>e&&l!==void 0||!s(f)||i(f)!==o||a.call(f)!=="Uint8Array"||c.call(f,"length")||c.call(f,"buffer")||c.call(f,"byteOffset")||c.call(f,"byteLength")||f.length>n?t(f,l):r(f,f.length),t))}function Vr(t,n,r){let e=n(void 0);return t.outputLen=e.outputLen,t.blockLen=e.blockLen,t.canXOF=e.canXOF,t.create=o=>n(o),r&&Object.assign(t,r),Object.freeze(t)}function Fe(t,n){return Vr((e,o)=>{let i=t(o);try{return i.update(e).digest()}catch(s){throw i.destroy(),s}},t,n)}function In(t=32){gt(t,"bytesLength");let n=typeof globalThis=="object"?globalThis.crypto:null;if(typeof n?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined");if(t>65536)throw new RangeError(`"bytesLength" expected <= 65536, got ${t}`);return n.getRandomValues(new Uint8Array(t))}var He=t=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,t])});var ie=(()=>{let t=new Int32Array(48);for(let n=0,r=1;n<24;n++)for(let e=0;e<7;e++)r=(r<<1^(r>>7)*113)&255,r&2&&(e===0?t[n]^=1:t[n+24]^=1<<(1<<e-1)-1);return t})(),Sn=new Int32Array(50),A=(t,n)=>t<<n|t>>>32-n;function Yr(t,n){let r=Sn,e,o,i,s,c,a,u,f,l,h,p,E,_,B,U,F,L,T,S,v,D,w,g,b,x,m;o=t[0]^t[10]^t[20]^t[30]^t[40],i=t[1]^t[11]^t[21]^t[31]^t[41],s=t[2]^t[12]^t[22]^t[32]^t[42],c=t[3]^t[13]^t[23]^t[33]^t[43],a=t[4]^t[14]^t[24]^t[34]^t[44],u=t[5]^t[15]^t[25]^t[35]^t[45],f=t[6]^t[16]^t[26]^t[36]^t[46],l=t[7]^t[17]^t[27]^t[37]^t[47],h=t[8]^t[18]^t[28]^t[38]^t[48],p=t[9]^t[19]^t[29]^t[39]^t[49];let Z=24-n;for(let X=Z&-2;X<24;X++){if(X<Z)r.set(t);else{let y=t,d=r;E=A(c,1)^h,_=s^p,B=A(u,1)^o,U=a^i,F=A(l,1)^s,L=f^c,T=A(p,1)^a,S=h^u,v=A(i,1)^f,D=o^l,w=y[0]^E,g=A(y[12]^B,22),b=A(y[25]^L,22),x=A(y[37]^S,11),m=A(y[48]^v,7),e=w^g&b^ie[X],d[0]=e,o=e,e=g^~b&x,d[2]=e,s=e,e=~b^(x|m),d[4]=e,a=e,e=x^m&w,d[6]=e,f=e,e=m^(w|g),d[8]=e,h=e,w=A(y[6]^T,14),g=A(y[18]^v,10),b=A(y[21]^_,2),x=A(y[33]^U,23),m=A(y[45]^L,31),e=w^g&b,d[10]=e,o^=e,e=g^(b|x),d[12]=e,s^=e,e=b^(~x|m),d[14]=e,a^=e,e=x^m&w,d[16]=e,f^=e,e=m^(w|g),d[18]=e,h^=e,w=A(y[3]^U,1),g=A(y[14]^F,3),b=A(y[27]^S,13),x=A(y[38]^v,4),m=A(y[40]^E,9),e=w^g&b,d[20]=e,o^=e,e=g^(b|x),d[22]=e,s^=e,e=b^x&m,d[24]=e,a^=e,e=x^(m|~w),d[26]=e,f^=e,e=m^(w|g),d[28]=e,h^=e,w=A(y[9]^D,14),g=A(y[10]^E,18),b=A(y[22]^B,5),x=A(y[35]^L,8),m=A(y[46]^T,28),e=w^(g|b),d[30]=e,o^=e,e=g^b&~x,d[32]=e,s^=e,e=b^x&m,d[34]=e,a^=e,e=x^(m|w),d[36]=e,f^=e,e=m^w&g,d[38]=e,h^=e,w=A(y[4]^F,31),g=A(y[17]^S,28),b=A(y[29]^D,20),x=A(y[31]^_,21),m=A(y[42]^B,1),e=w^g&b,d[40]=e,o^=e,e=g^(b|~x),d[42]=e,s^=e,e=b^(x|m),d[44]=e,a^=e,e=x^m&w,d[46]=e,f^=e,e=m^(w|g),d[48]=e,h^=e,w=y[1]^_,g=A(y[13]^U,22),b=A(y[24]^F,21),x=A(y[36]^T,10),m=A(y[49]^D,7),e=w^g&b^ie[X+24],d[1]=e,i=e,e=g^~b&x,d[3]=e,c=e,e=~b^(x|m),d[5]=e,u=e,e=x^m&w,d[7]=e,l=e,e=m^(w|g),d[9]=e,p=e,w=A(y[7]^S,14),g=A(y[19]^D,10),b=A(y[20]^E,1),x=A(y[32]^B,22),m=A(y[44]^F,30),e=w^g&b,d[11]=e,i^=e,e=g^(b|x),d[13]=e,c^=e,e=b^(~x|m),d[15]=e,u^=e,e=x^m&w,d[17]=e,l^=e,e=m^(w|g),d[19]=e,p^=e,w=y[2]^B,g=A(y[15]^L,3),b=A(y[26]^T,12),x=A(y[39]^D,4),m=A(y[41]^_,9),e=w^g&b,d[21]=e,i^=e,e=g^(b|x),d[23]=e,c^=e,e=b^x&m,d[25]=e,u^=e,e=x^(m|~w),d[27]=e,l^=e,e=m^(w|g),d[29]=e,p^=e,w=A(y[8]^v,13),g=A(y[11]^_,18),b=A(y[23]^U,5),x=A(y[34]^F,7),m=A(y[47]^S,28),e=w^(g|b),d[31]=e,i^=e,e=g^b&~x,d[33]=e,c^=e,e=b^x&m,d[35]=e,u^=e,e=x^(m|w),d[37]=e,l^=e,e=m^w&g,d[39]=e,p^=e,w=A(y[5]^L,31),g=A(y[16]^T,27),b=A(y[28]^v,19),x=A(y[30]^E,20),m=A(y[43]^U,1),e=w^g&b,d[41]=e,i^=e,e=g^(b|~x),d[43]=e,c^=e,e=b^(x|m),d[45]=e,u^=e,e=x^m&w,d[47]=e,l^=e,e=m^(w|g),d[49]=e,p^=e}X++;{let y=r,d=t;E=A(c,1)^h,_=s^p,B=A(u,1)^o,U=a^i,F=A(l,1)^s,L=f^c,T=A(p,1)^a,S=h^u,v=A(i,1)^f,D=o^l,w=y[0]^E,g=A(y[12]^B,22),b=A(y[25]^L,22),x=A(y[37]^S,11),m=A(y[48]^v,7),e=w^g&b^ie[X],d[0]=e,o=e,e=g^~b&x,d[2]=e,s=e,e=~b^(x|m),d[4]=e,a=e,e=x^m&w,d[6]=e,f=e,e=m^(w|g),d[8]=e,h=e,w=A(y[6]^T,14),g=A(y[18]^v,10),b=A(y[21]^_,2),x=A(y[33]^U,23),m=A(y[45]^L,31),e=w^g&b,d[10]=e,o^=e,e=g^(b|x),d[12]=e,s^=e,e=b^(~x|m),d[14]=e,a^=e,e=x^m&w,d[16]=e,f^=e,e=m^(w|g),d[18]=e,h^=e,w=A(y[3]^U,1),g=A(y[14]^F,3),b=A(y[27]^S,13),x=A(y[38]^v,4),m=A(y[40]^E,9),e=w^g&b,d[20]=e,o^=e,e=g^(b|x),d[22]=e,s^=e,e=b^x&m,d[24]=e,a^=e,e=x^(m|~w),d[26]=e,f^=e,e=m^(w|g),d[28]=e,h^=e,w=A(y[9]^D,14),g=A(y[10]^E,18),b=A(y[22]^B,5),x=A(y[35]^L,8),m=A(y[46]^T,28),e=w^(g|b),d[30]=e,o^=e,e=g^b&~x,d[32]=e,s^=e,e=b^x&m,d[34]=e,a^=e,e=x^(m|w),d[36]=e,f^=e,e=m^w&g,d[38]=e,h^=e,w=A(y[4]^F,31),g=A(y[17]^S,28),b=A(y[29]^D,20),x=A(y[31]^_,21),m=A(y[42]^B,1),e=w^g&b,d[40]=e,o^=e,e=g^(b|~x),d[42]=e,s^=e,e=b^(x|m),d[44]=e,a^=e,e=x^m&w,d[46]=e,f^=e,e=m^(w|g),d[48]=e,h^=e,w=y[1]^_,g=A(y[13]^U,22),b=A(y[24]^F,21),x=A(y[36]^T,10),m=A(y[49]^D,7),e=w^g&b^ie[X+24],d[1]=e,i=e,e=g^~b&x,d[3]=e,c=e,e=~b^(x|m),d[5]=e,u=e,e=x^m&w,d[7]=e,l=e,e=m^(w|g),d[9]=e,p=e,w=A(y[7]^S,14),g=A(y[19]^D,10),b=A(y[20]^E,1),x=A(y[32]^B,22),m=A(y[44]^F,30),e=w^g&b,d[11]=e,i^=e,e=g^(b|x),d[13]=e,c^=e,e=b^(~x|m),d[15]=e,u^=e,e=x^m&w,d[17]=e,l^=e,e=m^(w|g),d[19]=e,p^=e,w=y[2]^B,g=A(y[15]^L,3),b=A(y[26]^T,12),x=A(y[39]^D,4),m=A(y[41]^_,9),e=w^g&b,d[21]=e,i^=e,e=g^(b|x),d[23]=e,c^=e,e=b^x&m,d[25]=e,u^=e,e=x^(m|~w),d[27]=e,l^=e,e=m^(w|g),d[29]=e,p^=e,w=A(y[8]^v,13),g=A(y[11]^_,18),b=A(y[23]^U,5),x=A(y[34]^F,7),m=A(y[47]^S,28),e=w^(g|b),d[31]=e,i^=e,e=g^b&~x,d[33]=e,c^=e,e=b^x&m,d[35]=e,u^=e,e=x^(m|w),d[37]=e,l^=e,e=m^w&g,d[39]=e,p^=e,w=A(y[5]^L,31),g=A(y[16]^T,27),b=A(y[28]^v,19),x=A(y[30]^E,20),m=A(y[43]^U,1),e=w^g&b,d[41]=e,i^=e,e=g^(b|~x),d[43]=e,c^=e,e=b^(x|m),d[45]=e,u^=e,e=x^m&w,d[47]=e,l^=e,e=m^(w|g),d[49]=e,p^=e}}}function Rn(t){let n=(t^t>>>1)&572662306;return t^=n^n<<1,n=(t^t>>>2)&202116108,t^=n^n<<2,n=(t^t>>>4)&15728880,t^=n^n<<4,n=(t^t>>>8)&65280,t^n^n<<8}function Ln(t){let n=(t^t>>>8)&65280;return t^=n^n<<8,n=(t^t>>>4)&15728880,t^=n^n<<4,n=(t^t>>>2)&202116108,t^=n^n<<2,n=(t^t>>>1)&572662306,t^n^n<<1}function $r(t,n){for(let r=0;r<n;r+=2){let e=Rn(t[r]),o=Rn(t[r+1]);t[r]=e&65535|o<<16,t[r+1]=e>>>16|o&4294901760}}function Zr(t,n){for(let r=0;r<n;r+=2){let e=t[r],o=t[r+1];t[r]=Ln(e&65535|o<<16),t[r+1]=Ln(e>>>16|o&4294901760)}}function Mn(t){t[2]=~t[2],t[3]=~t[3],t[14]=~t[14],t[15]=~t[15],t[16]=~t[16],t[17]=~t[17],t[28]=~t[28],t[29]=~t[29],t[34]=~t[34],t[35]=~t[35],t[44]=~t[44],t[45]=~t[45]}function Xr(){for(let t=0;t<50;t++)Sn[t]=0}function Gr(t,n){$r(t,50),Mn(t),Yr(t,n),Mn(t),Zr(t,50),Xr()}var Bs=Uint8Array.prototype.set,Kr=t=>{if(gt(t,"rounds"),t<1||t>24)throw new Error('"rounds" expected integer 1..24')};function jn(t,n=24){if(!(t instanceof Uint32Array))throw new TypeError('"s" expected Uint32Array(50), got type='+typeof t);if(t.length!==50)throw new RangeError('"s" expected Uint32Array(50), got length='+t.length);Kr(n),Gr(_n(t),n)}var wt=nt;var qe=In;function Qr(t,n="object"){if(t===null||typeof t!="object"||Array.isArray(t)||Object.prototype.toString.call(t)!=="[object Object]")throw new TypeError(n==="object"?"expected valid options object":`"${n}" expected object, got type=${typeof t}`);return t}function De(t,n){if(t=nt(t),n=nt(n),t.length!==n.length)return!1;let r=0;for(let e=0;e<t.length;e++)r|=t[e]^n[e];return r===0}function Un(t){return new Uint8Array(nt(t))}function Wr(t){if(ne(t))throw new TypeError('"opts" expected object, got Uint8Array');if(ArrayBuffer.isView(t))throw new TypeError('"opts" expected object, got ArrayBuffer view');Qr(t,"opts")}var vn=(t,n)=>Object.prototype.hasOwnProperty.call(t,n);function Jr(t,n){if(vn(t,n))return t[n];if(n in t){for(let r=Object.getPrototypeOf(t);r!==null;r=Object.getPrototypeOf(r))if(vn(r,n)){if(r===Object.prototype)return;throw new TypeError(`"${n}" option must be an own property`)}}}var to=Object.freeze(["context"]),eo=Object.freeze(["context","extraEntropy"]);function ce(t,n){Wr(t);for(let e of Object.keys(t))if(!n.includes(e)&&t[e]!==void 0)throw new TypeError('unexpected option "'+String(e)+'"; expected one of: '+n.join(", "));let r=Object.create(null);for(let e of n){let o=Jr(t,e);o!==void 0&&(r[e]=o)}return Object.freeze(r)}function Pe(t,n=to){let r=ce(t,n);return r.context!==void 0&&nt(r.context,void 0,"opts.context"),r}function fe(t,n=eo){let r=ce(t,n);return r.context!==void 0&&nt(r.context,void 0,"opts.context"),r.extraEntropy!==!1&&r.extraEntropy!==void 0&&nt(r.extraEntropy,void 0,"opts.extraEntropy"),r}function mt(...t){for(let n of t)if(Array.isArray(n))for(let r of n)r.fill(0);else n.fill(0)}var kn=Uint8Array.of();function Ce(t,n=kn){if(nt(t,void 0,"msg"),nt(n,void 0,"ctx"),n.length>255)throw new RangeError("context should be 255 bytes or less");return ke(new Uint8Array([0,n.length]),n,t)}var no=Uint8Array.from([6,9,96,134,72,1,101,3,4,2]),ro={"060960864801650304020b":32,"060960864801650304020c":64};function ze(t,n=0){if(typeof t!="function"||typeof t.create!="function")throw new TypeError('"hash" expected hash function, got type='+typeof t);Bn(t),gt(n,"requiredStrength");let r=t.oid;if(nt(r,void 0,"hash.oid"),!De(r.subarray(0,10),no))throw new Error('"hash.oid" is invalid: expected NIST hash');let e=ro[Tn(r)];if(e!==void 0&&t.outputLen!==e)throw new Error("Pre-hash XOF output length must be "+e+" bytes for this OID, got: "+t.outputLen);let o=t.outputLen*8/2;if(n>o)throw new Error("Pre-hash security strength too low: "+o+", required: "+n)}function Ve(t,n,r=kn){if(ze(t),nt(n,void 0,"msg"),nt(r,void 0,"ctx"),r.length>255)throw new RangeError("context should be 255 bytes or less");let{outputLen:e,oid:o}=t,i=nt(t(n),e,"hash(msg)");return ke(new Uint8Array([1,r.length]),r,o,i)}var Nn=Object.freeze(["extraEntropy","externalMu"]),oo=Object.freeze(["externalMu"]);function Fn(t,n){let r=ce(t,n);return r.externalMu!==void 0&&$t(r.externalMu,"opts.externalMu"),r}var O=256,R=8380417,Lt=4190208,so=1753,io=8347681,Ze=-32736,Ct=13,ut=4096,Et=131072,Zt=524288,zn=Math.floor((R-1)/88)|0,Xt=Math.floor((R-1)/32)|0,co=Object.freeze({2:Object.freeze({K:4,L:4,D:Ct,GAMMA1:2**17,GAMMA2:zn,TAU:39,ETA:2,OMEGA:80}),3:Object.freeze({K:6,L:5,D:Ct,GAMMA1:2**19,GAMMA2:Xt,TAU:49,ETA:4,OMEGA:55}),5:Object.freeze({K:8,L:7,D:Ct,GAMMA1:2**19,GAMMA2:Xt,TAU:60,ETA:2,OMEGA:75})}),Xe=(()=>{let t=new Int32Array(O);t[0]=1;for(let s=1;s<O;s++)t[s]=t[s-1]*so%R;let n=new Int32Array(O),r=new Float64Array(O);for(let s=0;s<O;s++){let c=0;for(let f=0,l=s;f<8;f++,l>>=1)c=c<<1|l&1;let a=t[c],u=a>Lt?a-R:a;n[s]=u,r[s]=u/R}let o=t[128]*io%R,i=o>Lt?o-R:o;return{zetasS:n,zetasF:r,z1fS:i,z1fF:i/R,invQ:1/R,fF:Ze/R}})();function Rt(t,n){let{zetasS:r,zetasF:e}=Xe,o=0;for(let i=128;i>=2;i>>=2){let s=i>>1,c=i<<1;for(let a=0;a<O;a+=c){let u=r[++o],f=e[o],l=o<<1,h=r[l],p=e[l],E=r[l+1],_=e[l+1];for(let B=n+a,U=n+a+s;B<U;B++){let F=B+s,L=B+i,T=L+s,S=t[B],v=t[F],D=t[L],w=t[T],g=Math.imul(D,u)-Math.imul(D*f|0,R)|0,b=Math.imul(w,u)-Math.imul(w*f|0,R)|0,x=S+g|0,m=S-g|0,Z=v+b|0,X=v-b|0,y=Math.imul(Z,h)-Math.imul(Z*p|0,R)|0,d=Math.imul(X,E)-Math.imul(X*_|0,R)|0;t[B]=x+y|0,t[F]=x-y|0,t[L]=m+d|0,t[T]=m-d|0}}o+=O/i}}function qt(t,n){let{zetasS:r,zetasF:e,z1fS:o,z1fF:i,fF:s}=Xe;for(let l=1;l<64;l<<=2){let h=l<<1,p=l<<2;for(let E=0,_=128/l-1;E<O;E+=p,_--){let B=_<<1,U=B+1,F=r[U],L=e[U],T=r[B],S=e[B],v=r[_],D=e[_];for(let w=n+E,g=n+E+l;w<g;w++){let b=w+l,x=w+h,m=x+l,Z=t[w],X=t[b],y=t[x],d=t[m],M=Z+X|0,j=X-Z|0,I=Math.imul(j,F)-Math.imul(j*L|0,R)|0,k=y+d|0,N=d-y|0,H=Math.imul(N,T)-Math.imul(N*S|0,R)|0;t[w]=M+k|0;let P=k-M|0;t[x]=Math.imul(P,v)-Math.imul(P*D|0,R)|0,t[b]=I+H|0;let C=H-I|0;t[m]=Math.imul(C,v)-Math.imul(C*D|0,R)|0}}}let c=r[3],a=e[3],u=r[2],f=e[2];for(let l=n,h=n+64;l<h;l++){let p=l+64,E=l+128,_=l+192,B=t[l],U=t[p],F=t[E],L=t[_],T=B+U|0,S=U-B|0,v=Math.imul(S,c)-Math.imul(S*a|0,R)|0,D=F+L|0,w=L-F|0,g=Math.imul(w,u)-Math.imul(w*f|0,R)|0,b=T+D|0,x=D-T|0;t[l]=Math.imul(b,Ze)-Math.imul(b*s|0,R)|0,t[E]=Math.imul(x,o)-Math.imul(x*i|0,R)|0;let m=v+g|0,Z=g-v|0;t[p]=Math.imul(m,Ze)-Math.imul(m*s|0,R)|0,t[_]=Math.imul(Z,o)-Math.imul(Z*i|0,R)|0}}function Ye(t,n,r,e){let{invQ:o}=Xe;for(let i=0;i<O;i++){let s=n[r+i],c=e[i],a=s*c*o|0;t[i]=Math.imul(s,c)-Math.imul(a,R)|0}}function ae(t,n,r){let e=0;for(let o=n;o<n+O;o++){let i=t[o],s=i>>31,c=(i^s)-s;e|=r-1-c>>31}return e!==0}function Hn(t){for(let n=0;n<O;n++){let r=t[n];r=r+(r>>31&R)|0,t[n]=r-(Lt-r>>31&R)|0}}function qn(t,n,r,e,o){for(let i=0;i<O;i++){let s=r[i]+e[o+i]|0;s=s+(s>>31&R)|0,s=s+(s>>31&R)|0,s=s-(R-1-s>>31&R)|0;let c=s+4095>>Ct;t[i]=c,n[i]=s-(c<<Ct)}}function Dn(t,n,r){for(let e=0;e<64;e++){let o=e<<2,i=n+e*5,s=r[o],c=r[o+1],a=r[o+2],u=r[o+3];t[i]=s,t[i+1]=s>>8|c<<2,t[i+2]=c>>6|a<<4,t[i+3]=a>>4|u<<6,t[i+4]=u>>2}}function fo(t,n,r){for(let e=0;e<64;e++){let o=e<<2,i=r+e*5,s=n[i],c=n[i+1],a=n[i+2],u=n[i+3],f=n[i+4];t[o]=s|(c&3)<<8,t[o+1]=c>>2|(a&15)<<6,t[o+2]=a>>4|(u&63)<<4,t[o+3]=u>>6|f<<2}}function ao(t,n,r){for(let e=0;e<32;e++){let o=e<<3,i=n+e*13,s=ut-r[o],c=ut-r[o+1],a=ut-r[o+2],u=ut-r[o+3],f=ut-r[o+4],l=ut-r[o+5],h=ut-r[o+6],p=ut-r[o+7];t[i]=s,t[i+1]=s>>8|c<<5,t[i+2]=c>>3,t[i+3]=c>>11|a<<2,t[i+4]=a>>6|u<<7,t[i+5]=u>>1,t[i+6]=u>>9|f<<4,t[i+7]=f>>4,t[i+8]=f>>12|l<<1,t[i+9]=l>>7|h<<6,t[i+10]=h>>2,t[i+11]=h>>10|p<<3,t[i+12]=p>>5}}function uo(t,n,r,e){for(let o=0;o<32;o++){let i=n+(o<<3),s=e+o*13,c=r[s],a=r[s+1],u=r[s+2],f=r[s+3],l=r[s+4],h=r[s+5],p=r[s+6],E=r[s+7],_=r[s+8],B=r[s+9],U=r[s+10],F=r[s+11],L=r[s+12];t[i]=ut-(c|(a&31)<<8),t[i+1]=ut-(a>>5|u<<3|(f&3)<<11),t[i+2]=ut-(f>>2|(l&127)<<6),t[i+3]=ut-(l>>7|h<<1|(p&15)<<9),t[i+4]=ut-(p>>4|E<<4|(_&1)<<12),t[i+5]=ut-(_>>1|(B&63)<<7),t[i+6]=ut-(B>>6|U<<2|(F&7)<<10),t[i+7]=ut-(F>>3|L<<5)}}function lo(t,n,r,e){for(let o=0;o<32;o++){let i=e+(o<<3),s=n+o*3,c=2-r[i],a=2-r[i+1],u=2-r[i+2],f=2-r[i+3],l=2-r[i+4],h=2-r[i+5],p=2-r[i+6],E=2-r[i+7];t[s]=c|a<<3|u<<6,t[s+1]=u>>2|f<<1|l<<4|h<<7,t[s+2]=h>>1|p<<2|E<<5}}function ho(t,n,r,e){for(let o=0;o<32;o++){let i=n+(o<<3),s=e+o*3,c=r[s],a=r[s+1],u=r[s+2],f=c&7,l=c>>3&7,h=c>>6|(a&1)<<2,p=a>>1&7,E=a>>4&7,_=a>>7|(u&3)<<1,B=u>>2&7,U=u>>5;if((f|l|h|p|E|_|B|U)>4&&(f>4||l>4||h>4||p>4||E>4||_>4||B>4||U>4))throw new Error("malformed key s1/s2 outside of ETA range [-2, 2]");t[i]=2-f,t[i+1]=2-l,t[i+2]=2-h,t[i+3]=2-p,t[i+4]=2-E,t[i+5]=2-_,t[i+6]=2-B,t[i+7]=2-U}}function po(t,n,r,e){for(let o=0;o<128;o++){let i=e+(o<<1),s=n+o,c=4-r[i],a=4-r[i+1];t[s]=c|a<<4}}function yo(t,n,r,e){for(let o=0;o<128;o++){let i=n+(o<<1),s=e+o,c=r[s],a=c&15,u=c>>4;if(a>8||u>8)throw new Error("malformed key s1/s2 outside of ETA range [-4, 4]");t[i]=4-a,t[i+1]=4-u}}function xo(t,n,r,e){for(let o=0;o<64;o++){let i=e+(o<<2),s=n+o*9,c=Et-r[i],a=Et-r[i+1],u=Et-r[i+2],f=Et-r[i+3];t[s]=c,t[s+1]=c>>8,t[s+2]=c>>16|a<<2,t[s+3]=a>>6,t[s+4]=a>>14|u<<4,t[s+5]=u>>4,t[s+6]=u>>12|f<<6,t[s+7]=f>>2,t[s+8]=f>>10}}function wo(t,n,r,e){for(let o=0;o<64;o++){let i=n+(o<<2),s=e+o*9,c=r[s],a=r[s+1],u=r[s+2],f=r[s+3],l=r[s+4],h=r[s+5],p=r[s+6],E=r[s+7],_=r[s+8];t[i]=Et-(c|a<<8|(u&3)<<16),t[i+1]=Et-(u>>2|f<<6|(l&15)<<14),t[i+2]=Et-(l>>4|h<<4|(p&63)<<12),t[i+3]=Et-(p>>6|E<<2|_<<10)}}function bo(t,n,r,e){for(let o=0;o<128;o++){let i=e+(o<<1),s=n+o*5,c=Zt-r[i],a=Zt-r[i+1];t[s]=c,t[s+1]=c>>8,t[s+2]=c>>16|a<<4,t[s+3]=a>>4,t[s+4]=a>>12}}function go(t,n,r,e){for(let o=0;o<128;o++){let i=n+(o<<1),s=e+o*5,c=r[s],a=r[s+1],u=r[s+2],f=r[s+3],l=r[s+4];t[i]=Zt-(c|a<<8|(u&15)<<16),t[i+1]=Zt-(u>>4|f<<4|l<<12)}}function ue(){let t=new ArrayBuffer(200);return{st:new Uint8Array(t),st32:new Uint32Array(t)}}function Bt(t){se(t),jn(t),se(t)}function Vn(t,n,r,e){let{st:o,st32:i}=t;i.fill(0);let s=0,c=a=>{let u=a.length,f=0;if(s===0&&(a.byteOffset&3)===0&&u>=136){let l=new Uint32Array(a.buffer,a.byteOffset,u>>2),h=0;for(;u-f>=136;){for(let p=0;p<34;p++)i[p]^=l[h+p];Bt(i),h+=34,f+=136}}for(;f<u;)o[s++]^=a[f++],s===136&&(Bt(i),s=0)};c(n),r&&c(r),e&&c(e),o[s]^=31,o[135]^=128,Bt(i)}function vt(t,n,r,e,o){Vn(t,n,r,e);let{st:i,st32:s}=t,c=0,a=o.length;for(;c<a;){c>0&&Bt(s);let u=Math.min(136,a-c);o.set(i.subarray(0,u),c),c+=u}}function mo(t,n,r,e,o,i){let{st:s,st32:c}=t;c.fill(0),s.set(n,0),s[32]=r,s[33]=e,s[34]=31,s[167]=128;let a=0;for(;a<O;){Bt(c);for(let u=0;u<168&&a<O;u+=3){let f=(s[u]|s[u+1]<<8|s[u+2]<<16)&8388607;f<R&&(o[i+a++]=f)}}}function $e(t,n,r,e,o,i,s){let{st:c,st32:a}=t;a.fill(0),c.set(n,0),c[32]=r,c[33]=e,c[34]=31,c[167]=128;let u=0;for(;u<O;){Bt(a);for(let f=0;f<168&&u<O;f+=3){let l=(c[f]|c[f+1]<<8|c[f+2]<<16)&8388607;l<R&&(o[u]+=l*i[s+u],u++)}}}function Pn(t,n,r,e,o,i){let{st:s,st32:c}=t;c.fill(0),s.set(n,0),s[64]=r&255,s[65]=r>>8&255,s[66]=31,s[135]=128;let a=0;if(e===2)for(;a<O;){Bt(c);for(let u=0;u<136&&a<O;u++){let f=s[u],l=f&15,h=f>>4;l<15&&(o[i+a++]=2-(l-(205*l>>10)*5)),h<15&&a<O&&(o[i+a++]=2-(h-(205*h>>10)*5))}}else for(;a<O;){Bt(c);for(let u=0;u<136&&a<O;u++){let f=s[u],l=f&15,h=f>>4;l<9&&(o[i+a++]=4-l),h<9&&a<O&&(o[i+a++]=4-h)}}}function Cn(t,n,r,e){e.fill(0),Vn(t,n,null,null);let{st:o,st32:i}=t,s=(o[0]|o[1]<<8|o[2]<<16|o[3]<<24)>>>0,c=(o[4]|o[5]<<8|o[6]<<16|o[7]<<24)>>>0,a=8,u=O-r;for(let f=u;f<O;f++){let l;do a>=136&&(Bt(i),a=0),l=o[a++];while(l>f);e[f]=e[l];let h=f-u<32?s&1:c&1;f-u<32?s>>>=1:c>>>=1,e[l]=1-(h<<1)}}function Eo(t){let n=t===Xt,r=2*t;return{highBitsAndPackW1:(s,c,a,u,f)=>{if(n)for(let l=0;l<O;l+=2){let h=s[c+l];h=h+(h>>31&R)|0,h=h-(R-1-h>>31&R)|0,s[c+l]=h;let p=Math.imul(h+127>>7,1025)+(1<<21)>>22&15;a[c+l]=p;let E=s[c+l+1];E=E+(E>>31&R)|0,E=E-(R-1-E>>31&R)|0,s[c+l+1]=E;let _=Math.imul(E+127>>7,1025)+(1<<21)>>22&15;a[c+l+1]=_,u[f++]=p|_<<4}else for(let l=0;l<O;l+=4){let h=s[c+l];h=h+(h>>31&R)|0,h=h-(R-1-h>>31&R)|0,s[c+l]=h;let p=Math.imul(h+127>>7,11275)+(1<<23)>>24;p^=43-p>>31&p,a[c+l]=p;let E=s[c+l+1];E=E+(E>>31&R)|0,E=E-(R-1-E>>31&R)|0,s[c+l+1]=E;let _=Math.imul(E+127>>7,11275)+(1<<23)>>24;_^=43-_>>31&_,a[c+l+1]=_;let B=s[c+l+2];B=B+(B>>31&R)|0,B=B-(R-1-B>>31&R)|0,s[c+l+2]=B;let U=Math.imul(B+127>>7,11275)+(1<<23)>>24;U^=43-U>>31&U,a[c+l+2]=U;let F=s[c+l+3];F=F+(F>>31&R)|0,F=F-(R-1-F>>31&R)|0,s[c+l+3]=F;let L=Math.imul(F+127>>7,11275)+(1<<23)>>24;L^=43-L>>31&L,a[c+l+3]=L,u[f++]=p|_<<6,u[f++]=_>>2|U<<4,u[f++]=U>>4|L<<2}},lowBitsSub:(s,c,a,u)=>{if(n)for(let f=0;f<O;f++){let l=u[f];l=l+(l>>31&R)|0,l=l-(Lt-l>>31&R)|0;let h=a[c+f]-l|0;h=h+(h>>31&R)|0,h=h-(R-1-h>>31&R)|0;let p=Math.imul(h+127>>7,1025)+(1<<21)>>22&15,E=h-Math.imul(p,r)|0;E=E-(Lt-E>>31&R)|0,s[c+f]=E}else for(let f=0;f<O;f++){let l=u[f];l=l+(l>>31&R)|0,l=l-(Lt-l>>31&R)|0;let h=a[c+f]-l|0;h=h+(h>>31&R)|0,h=h-(R-1-h>>31&R)|0;let p=Math.imul(h+127>>7,11275)+(1<<23)>>24;p^=43-p>>31&p;let E=h-Math.imul(p,r)|0;E=E-(Lt-E>>31&R)|0,s[c+f]=E}},useHintAndPackW1:(s,c,a,u)=>{if(n)for(let f=0;f<O;f+=2){let l=s[f];l=l+(l>>31&R)|0,l=l-(R-1-l>>31&R)|0;let h=Math.imul(l+127>>7,1025)+(1<<21)>>22&15;if(c[f]){let _=l-Math.imul(h,r)|0;_=_-(Lt-_>>31&R)|0,h=_>0?h+1&15:h-1&15}let p=s[f+1];p=p+(p>>31&R)|0,p=p-(R-1-p>>31&R)|0;let E=Math.imul(p+127>>7,1025)+(1<<21)>>22&15;if(c[f+1]){let _=p-Math.imul(E,r)|0;_=_-(Lt-_>>31&R)|0,E=_>0?E+1&15:E-1&15}a[u++]=h|E<<4}else{let f=l=>{let h=s[l];h=h+(h>>31&R)|0,h=h-(R-1-h>>31&R)|0;let p=Math.imul(h+127>>7,11275)+(1<<23)>>24;if(p^=43-p>>31&p,c[l]){let E=h-Math.imul(p,r)|0;E=E-(Lt-E>>31&R)|0,p=E>0?p===43?0:p+1:p===0?43:p-1}return p};for(let l=0;l<O;l+=4){let h=f(l),p=f(l+1),E=f(l+2),_=f(l+3);a[u++]=h|p<<6,a[u++]=p>>2|E<<4,a[u++]=E>>4|_<<2}}}}}function Ao(t){let n=t,{K:r,L:e,GAMMA1:o,GAMMA2:i,TAU:s,ETA:c,OMEGA:a}=n,{CRH_BYTES:u,TR_BYTES:f,C_TILDE_BYTES:l,securityLevel:h}=n;if(![2,4].includes(c))throw new Error("Wrong ETA");if(![Et,Zt].includes(o))throw new Error("Wrong GAMMA1");if(![zn,Xt].includes(i))throw new Error("Wrong GAMMA2");let p=s*c,E=i===Xt,_=1/R,{highBitsAndPackW1:B,lowBitsSub:U,useHintAndPackW1:F}=Eo(i),L=c===2?96:128,T=o===Et?576:640,S=E?128:192,v=32+r*320,D=64+f+(e+r)*L+r*416,w=l+e*T+a+r,g=c===2?lo:po,b=c===2?ho:yo,x=o===Et?xo:bo,m=o===Et?wo:go,Z=(M,j,I,k,N)=>{let H=k,P=k+256,C=k+512,$=k+768;if(e===7){let z=k+1024,q=k+1280,st=k+1536;for(let V=0;V<O;V++){let et=I[H+V]*N[V]+I[P+V]*N[256+V]+I[C+V]*N[512+V]+I[$+V]*N[768+V]+I[z+V]*N[1024+V]+I[q+V]*N[1280+V]+I[st+V]*N[1536+V];M[j+V]=et-(et*_|0)*R|0}}else if(e===5){let z=k+1024;for(let q=0;q<O;q++){let st=I[H+q]*N[q]+I[P+q]*N[256+q]+I[C+q]*N[512+q]+I[$+q]*N[768+q]+I[z+q]*N[1024+q];M[j+q]=st-(st*_|0)*R|0}}else for(let z=0;z<O;z++){let q=I[H+z]*N[z]+I[P+z]*N[256+z]+I[C+z]*N[512+z]+I[$+z]*N[768+z];M[j+z]=q-(q*_|0)*R|0}},X=(M,j,I,k,N,H)=>{let{st:P,st32:C}=M;C.fill(0),P.set(j,0),P[64]=I&255,P[65]=I>>8&255,P[66]=31,P[135]=128;let $=0;for(let z=0;z<4;z++)Bt(C),k.set(P.subarray(0,136),$),$+=136;Bt(C),k.set(P.subarray(0,T-544),$),m(N,H,k,0)},y=32,d=Object.freeze({info:Object.freeze({type:"internal-ml-dsa"}),lengths:Object.freeze({secretKey:D,publicKey:v,seed:32,signature:w,signRand:y}),keygen:M=>{let j=new Uint8Array(34),I=M===void 0;I&&(M=qe(32)),wt(M,32,"seed"),j.set(M),I&&mt(M),j[32]=r,j[33]=e;let k=ue(),N=new Uint8Array(128),H=new Int32Array(e*O),P=new Int32Array(r*O),C=new Int32Array(e*O),$=new Float64Array(O),z=new Int32Array(O),q=new Int32Array(O),st=new Int32Array(O);try{vt(k,j,null,null,N);let V=N.subarray(0,32),et=N.subarray(32,96),Tt=N.subarray(96,128);for(let Y=0;Y<e;Y++)Pn(k,et,Y,c,H,Y*O);for(let Y=0;Y<r;Y++)Pn(k,et,e+Y,c,P,Y*O);C.set(H);for(let Y=0;Y<e;Y++)Rt(C,Y*O);let pt=new Uint8Array(v);pt.set(V,0);let dt=new Uint8Array(D);dt.set(V,0),dt.set(Tt,32);let yt=64+f;for(let Y=0;Y<e;Y++,yt+=L)g(dt,yt,H,Y*O);for(let Y=0;Y<r;Y++,yt+=L)g(dt,yt,P,Y*O);for(let Y=0,Ot=32;Y<r;Y++,Ot+=320,yt+=416){$.fill(0);for(let it=0;it<e;it++)$e(k,V,it,Y,$,C,it*O);for(let it=0;it<O;it++){let Q=$[it];z[it]=Q-(Q*_|0)*R|0}qt(z,0),qn(st,q,z,P,Y*O),Dn(pt,Ot,st),ao(dt,yt,q)}return vt(k,pt,null,null,dt.subarray(64,64+f)),{publicKey:pt,secretKey:dt}}finally{mt(k.st,j,N,H,P,C,z,q,st),$.fill(0)}},getPublicKey:M=>{wt(M,D,"secretKey");let j=M.subarray(0,32),I=ue(),k=new Int32Array(e*O),N=new Int32Array(r*O),H=new Float64Array(O),P=new Int32Array(O),C=new Int32Array(O);try{let $=64+f;for(let q=0;q<e;q++,$+=L)b(k,q*O,M,$),Rt(k,q*O);for(let q=0;q<r;q++,$+=L)b(N,q*O,M,$);let z=new Uint8Array(v);z.set(j,0);for(let q=0,st=32;q<r;q++,st+=320){H.fill(0);for(let V=0;V<e;V++)$e(I,j,V,q,H,k,V*O);for(let V=0;V<O;V++){let et=H[V];P[V]=et-(et*_|0)*R|0}qt(P,0),qn(C,P,P,N,q*O),Dn(z,st,C)}return z}finally{mt(I.st,k,N,P,C),H.fill(0)}},sign:(M,j,I={})=>{I=fe(I,Nn),I=Fn(I,Nn);let{extraEntropy:k,externalMu:N=!1}=I;N?wt(M,u,"mu"):wt(M,void 0,"msg");let H=k===!1||k===void 0,P=k===!1?new Uint8Array(32):k===void 0?qe(y):k;wt(P,32,"extraEntropy");let C=new Int32Array(e*O),$=new Int32Array(r*O),z=new Int32Array(r*O);try{wt(j,D,"secretKey");let ot=64+f;for(let tt=0;tt<e;tt++,ot+=L)b(C,tt*O,j,ot),Rt(C,tt*O);for(let tt=0;tt<r;tt++,ot+=L)b($,tt*O,j,ot),Rt($,tt*O);for(let tt=0;tt<r;tt++,ot+=416)uo(z,tt*O,j,ot),Rt(z,tt*O)}catch(ot){throw mt(C,$,z),H&&mt(P),ot}let q=j.subarray(0,32),st=j.subarray(32,64),V=j.subarray(64,64+f),et=ue(),Tt=new Int32Array(r*e*O),pt=N?M:new Uint8Array(u),dt=new Uint8Array(u),yt=new Uint8Array(T),Y=new Int32Array(e*O),Ot=new Int32Array(e*O),it=new Int32Array(r*O),Q=new Uint8Array(r*O),xt=new Uint8Array(u+r*S),bt=new Uint8Array(l),It=new Int32Array(O),K=new Int32Array(e*O),ft=new Int32Array(O),Ft=new Int32Array(r*O),Ht=new Uint8Array(a+r);try{for(let ot=0;ot<r;ot++)for(let tt=0;tt<e;tt++)mo(et,q,tt,ot,Tt,(ot*e+tt)*O);N||vt(et,V,M,null,pt),vt(et,st,P,pt,dt),H&&mt(P),xt.set(pt,0);t:for(let ot=0;;){for(let G=0;G<e;G++,ot++)X(et,dt,ot,yt,Y,G*O);Ot.set(Y);for(let G=0;G<e;G++)Rt(Ot,G*O);for(let G=0,ht=u;G<r;G++,ht+=S){let at=G*O;Z(it,at,Tt,G*e*O,Ot),qt(it,at),B(it,at,Q,xt,ht)}vt(et,xt,null,null,bt),Cn(et,bt,s,It),Rt(It,0);for(let G=0;G<e;G++){let ht=G*O;Ye(ft,C,ht,It),qt(ft,0),Hn(ft);for(let at=0;at<O;at++)K[ht+at]=ft[at]+Y[ht+at]|0;if(ae(K,ht,o-p))continue t}for(let G=0;G<r;G++){let ht=G*O;if(Ye(ft,$,ht,It),qt(ft,0),U(Ft,ht,it,ft),ae(Ft,ht,i-p))continue t}let tt=0;Ht.fill(0);for(let G=0;G<r;G++){let ht=G*O;if(Ye(ft,z,ht,It),qt(ft,0),Hn(ft),ae(ft,0,i))continue t;for(let at=0;at<O;at++){let Se=Ft[ht+at]+ft[at]|0;if(Se>i||Se<-i||Se===-i&&Q[ht+at]!==0){if(tt>=a)continue t;Ht[tt++]=at}}Ht[a+G]=tt}let ee=new Uint8Array(w);ee.set(bt,0);let Me=l;for(let G=0;G<e;G++,Me+=T)x(ee,Me,K,G*O);return ee.set(Ht,Me),ee}}finally{mt(et.st,Tt,C,$,z,dt,yt,Y,Ot,it,Q,xt,bt,It,K,ft,Ft,Ht),H&&mt(P),N||mt(pt)}},verify:(M,j,I,k={})=>{k=Fn(k,oo);let{externalMu:N=!1}=k;N?wt(j,u,"mu"):wt(j,void 0,"msg"),wt(I,v,"publicKey"),wt(M,w,"signature");let H=Un(M),P=H.subarray(0,l),C=l+e*T,$=0;for(let Q=0;Q<r;Q++){let xt=H[C+a+Q];if(xt<$||xt>a)return!1;for(let bt=$+1;bt<xt;bt++)if(H[C+bt]<=H[C+bt-1])return!1;$=xt}for(let Q=$;Q<a;Q++)if(H[C+Q]!==0)return!1;let z=new Int32Array(e*O);for(let Q=0;Q<e;Q++){if(m(z,Q*O,H,l+Q*T),ae(z,Q*O,o-p))return!1;Rt(z,Q*O)}let q=ue(),st=I.subarray(0,32),V=new Uint8Array(f);vt(q,I,null,null,V);let et=N?j:new Uint8Array(u);N||vt(q,V,j,null,et);let Tt=new Int32Array(O);Cn(q,P,s,Tt),Rt(Tt,0);let pt=new Uint8Array(u+r*S);pt.set(et,0);let dt=new Float64Array(O),yt=new Int32Array(O),Y=new Int32Array(O),Ot=new Uint8Array(O);for(let Q=0,xt=0,bt=u;Q<r;Q++,bt+=S){fo(Y,I,32+Q*320);for(let K=0;K<O;K++)Y[K]<<=Ct;Rt(Y,0),dt.fill(0);for(let K=0;K<e;K++)$e(q,st,K,Q,dt,z,K*O);for(let K=0;K<O;K++){let ft=Y[K],Ft=Tt[K],Ht=Math.imul(ft,Ft)-Math.imul(ft*Ft*_|0,R)|0,ot=dt[K]-Ht;yt[K]=ot-(ot*_|0)*R|0}qt(yt,0);let It=H[C+a+Q];for(let K=xt;K<It;K++)Ot[H[C+K]]=1;F(yt,Ot,pt,bt);for(let K=xt;K<It;K++)Ot[H[C+K]]=0;xt=It}let it=new Uint8Array(l);return vt(q,pt,null,null,it),De(P,it)}});return Object.freeze({info:Object.freeze({type:"ml-dsa"}),internal:d,securityLevel:h,keygen:d.keygen,lengths:d.lengths,getPublicKey:d.getPublicKey,sign:(M,j,I={})=>{I=fe(I);let k=Ce(M,I.context),N=d.sign(k,j,{extraEntropy:I.extraEntropy,externalMu:!1});return mt(k),N},verify:(M,j,I,k={})=>(k=Pe(k),wt(M,void 0,"signature"),d.verify(M,Ce(j,k.context),I,{externalMu:!1})),prehash:M=>{ze(M,h);let j=M;return Object.freeze({info:Object.freeze({type:"hashml-dsa"}),securityLevel:h,lengths:d.lengths,keygen:d.keygen,getPublicKey:d.getPublicKey,sign:(I,k,N={})=>{N=fe(N);let H=Ve(j,I,N.context),P=d.sign(H,k,{extraEntropy:N.extraEntropy,externalMu:!1});return mt(H),P},verify:(I,k,N,H={})=>(H=Pe(H),wt(I,void 0,"signature"),d.verify(I,Ve(j,k,H.context),N,{externalMu:!1}))})}})}var Yn=Ao({...co[2],CRH_BYTES:64,TR_BYTES:64,C_TILDE_BYTES:32,securityLevel:128});var Oo=t=>t/2**32|0,Bo=t=>t>>>0;function $n(t,n,r,e){let o=Oo(r),i=Bo(r);t.setUint32(n,e?i:o,e),t.setUint32(n+4,e?o:i,e)}function le(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in t&&t.BYTES_PER_ELEMENT===1}var de=t=>t?`"${t}" `:"";function jt(t,n=""){if(typeof t!="number")throw new TypeError(de(n)+"expected number, got "+typeof t);if(!Number.isSafeInteger(t)||t<0)throw new RangeError(de(n)+"expected integer >= 0, got "+t);return t}function Xn(t,n=""){if(typeof t!="boolean")throw new TypeError(de(n)+"expected boolean, got type="+typeof t);return t}function Mt(t,n,r=""){if(le(t)&&(n===void 0||t.length===n))return t;n!==void 0&&jt(n,"length");let e=le(t),o=n!==void 0?` of length ${n}`:"",i=e?`length=${t.length}`:`type=${typeof t}`,s=de(r)+"expected Uint8Array"+o+", got "+i;throw e?new RangeError(s):new TypeError(s)}function Ge(t,n=!0){if(n!==!0&&n!==!1)throw new TypeError('"checkFinished" expected boolean, got type='+typeof n);if(t.destroyed)throw new Error("hash was destroyed");if(n&&t.finished)throw new Error("digest() was already called")}function Gn(t,n){Mt(t,void 0,"output");let r=n.outputLen;if(!(t.length>=r))throw new RangeError('"output" expected length >= '+r)}function he(...t){for(let n=0;n<t.length;n++)t[n].fill(0)}function Ke(t){return new DataView(t.buffer,t.byteOffset,t.byteLength)}var Kn=typeof Uint8Array.from([]).toHex=="function"&&typeof Uint8Array.fromHex=="function",_o=Array.from({length:256},(t,n)=>n.toString(16).padStart(2,"0"));function pe(t){if(Mt(t),Kn)return t.toHex();let n=[],r="";for(let e of t)n.push(_o[e]),n.length===4096&&(r+=n.join(""),n.length=0);return r+n.join("")}function Zn(t){return t>=48&&t<=57?t-48:t>=65&&t<=70?t-55:t>=97&&t<=102?t-87:void 0}function ye(t){if(typeof t!="string")throw new TypeError("hex string expected, got "+typeof t);if(Kn)try{return Uint8Array.fromHex(t)}catch(o){throw o instanceof SyntaxError?new RangeError(o.message):o}let n=t.length,r=n/2;if(n%2)throw new RangeError("hex string expected, got unpadded hex of length "+n);let e=new Uint8Array(r);for(let o=0,i=0;o<r;o++,i+=2){let s=Zn(t.charCodeAt(i)),c=Zn(t.charCodeAt(i+1));if(s===void 0||c===void 0){let a=t[i]+t[i+1];throw new RangeError('hex string expected, got non-hex character "'+a+'" at index '+i)}e[o]=s*16+c}return e}function Qe(...t){let n=0;for(let e=0;e<t.length;e++){let o=t[e];Mt(o),n+=o.length}let r=new Uint8Array(n);for(let e=0,o=0;e<t.length;e++){let i=t[e];r.set(i,o),o+=i.length}return r}function Qn(t,n,r,e=!1){let o=Uint8Array.prototype,i=Object.getPrototypeOf,s=ArrayBuffer.isView,c=Object.prototype.hasOwnProperty,a=Object.getOwnPropertyDescriptor(i(o),Symbol.toStringTag).get;return Object.freeze(Object.assign((f,l)=>e&&l!==void 0||!s(f)||i(f)!==o||a.call(f)!=="Uint8Array"||c.call(f,"length")||c.call(f,"buffer")||c.call(f,"byteOffset")||c.call(f,"byteLength")||f.length>n?t(f,l):r(f,f.length),t))}function To(t,n,r){let e=n(void 0);return t.outputLen=e.outputLen,t.blockLen=e.blockLen,t.canXOF=e.canXOF,t.create=o=>n(o),r&&Object.assign(t,r),Object.freeze(t)}function Wn(t,n){return To((e,o)=>{let i=t(o);try{return i.update(e).digest()}catch(s){throw i.destroy(),s}},t,n)}function Jn(t=32){jt(t,"bytesLength");let n=typeof globalThis=="object"?globalThis.crypto:null;if(typeof n?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined");if(t>65536)throw new RangeError(`"bytesLength" expected <= 65536, got ${t}`);return n.getRandomValues(new Uint8Array(t))}var tr=t=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,t])});var xe=class{blockLen;outputLen;canXOF=!1;padOffset;isLE;buffer;view;finished=!1;length=0;pos=0;destroyed=!1;constructor(n,r,e,o){jt(n,"blockLen"),jt(r,"outputLen"),jt(e,"padOffset"),Xn(o,"isLE"),this.blockLen=n,this.outputLen=r,this.padOffset=e,this.isLE=o,this.buffer=new Uint8Array(n),this.view=Ke(this.buffer)}update(n){Ge(this),Mt(n);let{view:r,buffer:e,blockLen:o}=this,i=n.length,s=!1;for(let c=0;c<i;){let a=Math.min(o-this.pos,i-c);if(a===o){if(i-c<2*o&&n.byteLength-c>=o){e.set(i===o?n:n.subarray(c,c+o)),this.process(r,0),e.fill(0),c+=o,s=!0;continue}let u=Ke(n);for(;o<=i-c;c+=o)this.process(u,c);s=!0;continue}e.set(c===0&&a===i?n:n.subarray(c,c+a),this.pos),this.pos+=a,c+=a,this.pos===o&&(this.process(r,0),this.pos=0,s=!0)}return this.length+=n.length,s&&this.roundClean(),this}digestInto(n){Ge(this),Gn(n,this),this.finished=!0;let{buffer:r,view:e,blockLen:o,isLE:i}=this,{pos:s}=this;r[s++]=128,r.fill(0,s),this.padOffset>o-s&&(this.process(e,0),r.fill(0)),$n(e,o-8,this.length*8,i),this.process(e,0),this.roundClean();let c=this.outputLen,a=c/4,u=this.get();if(c%4||a>u.length)throw new Error("invalid outputLen");for(let f=0,l=0;f<a;f++,l+=4){let h=u[f];i?(n[l]=h,n[l+1]=h>>>8,n[l+2]=h>>>16,n[l+3]=h>>>24):(n[l]=h>>>24,n[l+1]=h>>>16,n[l+2]=h>>>8,n[l+3]=h)}}digest(){let{buffer:n,outputLen:r}=this;this.digestInto(n);let e=n.slice(0,r);return this.destroy(),e}_cloneIntoMeta(n){let{buffer:r,length:e,finished:o,destroyed:i,pos:s}=this;return n.destroyed=i,n.finished=o,n.length=e,n.pos=s,s&&n.buffer.set(r),n}clone(){return this._cloneInto()}};var We=Uint32Array.from([1779033703,4089235720,3144134277,2227873595,1013904242,4271175723,2773480762,1595750129,1359893119,2917565137,2600822924,725511199,528734635,4215389547,1541459225,327033209]);function Io(t,n,r){t[n]=r>>>24,t[n+1]=r>>>16,t[n+2]=r>>>8,t[n+3]=r}var er=(()=>{let t=new Uint32Array(160),n=BigInt,r=n(2),e=n(3),o=n(2**32);for(let i=2,s=0;s<160;i++){let c=2;for(;i%c;)c++;if(c<i)continue;let a=n(i)<<n(192),u=n(Math.ceil(Math.cbrt(i)*2**40))<<n(24),f;do f=u,u=(r*f+a/(f*f))/e;while(u<f);t[s++]=Number(f/o),t[s++]=Number(f%o)}return t})(),we=new Uint32Array(16),be=new Uint32Array(16),Ro=new Int32Array(16),Je=!1;function rr(t,n,r){let e=t[0]|0,o=t[1]|0,i=t[2]|0,s=t[3]|0,c=t[4]|0,a=t[5]|0,u=t[6]|0,f=t[7]|0,l=t[8]|0,h=t[9]|0,p=t[10]|0,E=t[11]|0,_=t[12]|0,B=t[13]|0,U=t[14]|0,F=t[15]|0;for(let T=0;T<80;T++){let S=T&15;if(T>=16){let d=n[S+1&15],M=r[S+1&15],j=n[S+14&15],I=r[S+14&15],k=d>>>1^M<<31^d>>>8^M<<24^d>>>7,N=d<<31^M>>>1^d<<24^M>>>8^d<<25^M>>>7,H=j>>>19^I<<13^j<<3^I>>>29^j>>>6,P=j<<13^I>>>19^j>>>29^I<<3^j<<26^I>>>6,C=r[S+9&15]+r[S]+(N>>>0)+(P>>>0);n[S]=n[S+9&15]+n[S]+k+H+(C/2**32|0),r[S]=C}let v=l>>>14^h<<18^l>>>18^h<<14^l<<23^h>>>9,D=l<<18^h>>>14^l<<14^h>>>18^l>>>9^h<<23,w=(F>>>0)+er[2*T+1]+r[S]+((B^h&(E^B))>>>0)+(D>>>0),g=U+er[2*T]+n[S]+(_^l&(p^_))+v,b=e>>>28^o<<4^e<<30^o>>>2^e<<25^o>>>7,x=e<<4^o>>>28^e>>>2^o<<30^e>>>7^o<<25,m=e&i^c&(e^i),Z=o&s^a&(o^s);U=_,F=B,_=p,B=E,p=l,E=h;let X=(f>>>0)+w;l=u+g+(X/2**32|0)|0,h=X|0,u=c,f=a,c=i,a=s,i=e,s=o;let y=w+(x>>>0)+(Z>>>0);e=g+b+m+(y/2**32|0)|0,o=y|0}let L=(t[1]>>>0)+(o>>>0);t[0]+=e+(L/2**32|0),t[1]=L,L=(t[3]>>>0)+(s>>>0),t[2]+=i+(L/2**32|0),t[3]=L,L=(t[5]>>>0)+(a>>>0),t[4]+=c+(L/2**32|0),t[5]=L,L=(t[7]>>>0)+(f>>>0),t[6]+=u+(L/2**32|0),t[7]=L,L=(t[9]>>>0)+(h>>>0),t[8]+=l+(L/2**32|0),t[9]=L,L=(t[11]>>>0)+(E>>>0),t[10]+=p+(L/2**32|0),t[11]=L,L=(t[13]>>>0)+(B>>>0),t[12]+=_+(L/2**32|0),t[13]=L,L=(t[15]>>>0)+(F>>>0),t[14]+=U+(L/2**32|0),t[15]=L}function nr(t,n,r){if(r+4<=n)return t[r]<<24|t[r+1]<<16|t[r+2]<<8|t[r+3];let e=0;for(let o=0;o<4&&r+o<=n;o++)e|=(r+o<n?t[r+o]:128)<<24-8*o;return e}function Lo(t,n,r,e,o,i,s){o.set(r);let c=n<112?128:256;for(let u=0;u<c;u+=128){for(let f=0;f<16;f++)i[f]=nr(t,n,u+f*8),s[f]=nr(t,n,u+f*8+4);u+128===c&&(s[15]=n*8),rr(o,i,s)}let a=new Uint8Array(e);for(let u=0;u<e;u+=4)Io(a,u,o[u>>>2]);return a}function Mo(t,n,r,e){let o=!Je,i=o?Ro:new Int32Array(16),s=o?we:new Uint32Array(16),c=o?be:new Uint32Array(16);o&&(Je=!0);try{return Lo(t,n,r,e,i,s,c)}finally{he(i,s,c),o&&(Je=!1)}}function So(t,n){let r=t.outputLen;return Qn(t,239,(e,o)=>Mo(e,o,n,r))}var tn=class extends xe{S;constructor(n,r){super(128,n,16,!1),this.S=new Int32Array(r)}get(){return this.S}_cloneInto(n){return(n||=new this.constructor).S.set(this.S),this._cloneIntoMeta(n)}process(n,r){for(let e=0;e<16;e++,r+=8)we[e]=n.getUint32(r),be[e]=n.getUint32(r+4);rr(this.S,we,be)}roundClean(){he(we,be)}destroy(){this.destroyed=!0,he(this.buffer,this.S)}},en=class extends tn{constructor(){super(64,We)}};var nn=So(Wn(()=>new en,tr(3)),We);function me(t,n,r=()=>{}){if(!Array.isArray(t))throw new TypeError(`"${n}" expected array, got type=${typeof t}`);for(let e=0;e<t.length;e++)r(t[e],`${n}[${e}]`);return t}var lt=(t,n,r)=>Mt(t,n,r),zt=jt;function Ut(t,n="object"){if(t===null||typeof t!="object"||Array.isArray(t)||ArrayBuffer.isView(t)||Object.prototype.toString.call(t)!=="[object Object]")throw new TypeError(n==="object"?"expected valid options object":`"${n}" expected object, got type=${typeof t}`);return t}var or=(t,n)=>Object.prototype.hasOwnProperty.call(t,n);function W(t,n){let r=t;if(or(r,n))return t[n];if(n in r){for(let e=Object.getPrototypeOf(r);e!==null;e=Object.getPrototypeOf(e))if(or(e,n)){if(e===Object.prototype)return;throw new TypeError(`param "${String(n)}" is invalid: expected own property`)}}}function Dt(t,n){if(typeof t!="function")throw new TypeError(`"${n}" is invalid: expected function, got ${typeof t}`);return t}var ir=pe,rn=(...t)=>Qe(...t),cr=t=>ye(t),Gt=le,on=t=>Jn(t),ge=BigInt(0),sr=BigInt(1),jo=t=>t?`"${t}" `:"";function At(t,n=""){if(typeof t!="boolean")throw new TypeError(jo(n)+"expected boolean, got type="+typeof t);return t}function vo(t){if(typeof t=="bigint"){if(!kt(t))throw new RangeError("positive bigint expected, got "+t)}else zt(t);return t}function Kt(t,n=""){if(typeof t!="number"){let r=n&&`"${n}" `;throw new TypeError(r+"expected number, got type="+typeof t)}if(!Number.isSafeInteger(t)){let r=n&&`"${n}" `;throw new RangeError(r+"expected safe integer, got "+t)}}function fr(t){if(typeof t!="string")throw new TypeError("hex string expected, got "+typeof t);return t===""?ge:BigInt("0x"+t)}function Ee(t){return fr(pe(t))}function Vt(t){return fr(pe(Nt(Mt(t)).reverse()))}function sn(t,n){if(jt(n),n===0)throw new Error("zero output length is invalid");t=vo(t);let r=n*2,e=t.toString(16);if(e.length>r)throw new RangeError("number is too large");return ye(e.padStart(r,"0"))}function ar(t,n){return sn(t,n).reverse()}function Nt(t){return Uint8Array.from(lt(t))}function kt(t){return typeof t=="bigint"&&ge<=t}function cn(t,n,r){return kt(t)&&kt(n)&&kt(r)&&n<=t&&t<r}function fn(t,n,r,e){if(!cn(n,r,e))throw new RangeError("expected valid "+t+": "+r+" <= n < "+e+", got "+n)}function an(t){if(t<ge)throw new Error("expected non-negative bigint, got "+t);return t===ge?0:t.toString(2).length}var ur=t=>(zt(t,"n"),(sr<<BigInt(t))-sr);function St(t,n={},r={},e="object"){Ut(t,e),Ut(n,"fields"),Ut(r,"optFields");function o(s,c,a){let u=e==="object"?`param "${String(s)}"`:`"${e}.${String(s)}"`,f;if(!a&&c==="function")f=t[s];else try{f=W(t,s)}catch{throw new TypeError(`${u} is invalid: expected own property`)}if(a&&f===void 0)return;let l=typeof f;if(l!==c||f===null)throw new TypeError(`${u} is invalid: expected ${c}, got ${l}`)}let i=(s,c)=>Object.entries(s).forEach(([a,u])=>o(a,u,c));i(n,!1),i(r,!0)}var ct=BigInt(0),J=BigInt(1),Pt=BigInt(2),hr=BigInt(3),un=BigInt(4),pr=BigInt(5),Uo=BigInt(7),yr=BigInt(8),ko=BigInt(9),No=BigInt(15),xr=BigInt(16),Fo=BigInt("0x10000000000000000");function rt(t,n){if(n<=ct)throw new Error("mod: expected positive modulus, got "+n);let r=t%n;return r>=ct?r:n+r}function Ho(t,n,r){if(r<=J)throw new Error("pow: expected modulus > 1, got "+r);if(typeof n!="bigint")throw new TypeError("invalid exponent: expected bigint, got "+typeof n);if(n<ct)throw new Error("invalid exponent, negatives unsupported");if(n===ct)return J;if(n===J)return t;let e=t%r;if(e<ct&&(e+=r),n<Fo){let c=J;for(;n>ct;)n&J&&(c=c*e%r),e=e*e%r,n>>=J;return c}let o=[];for(;n>ct;)o.push(Number(n&No)),n>>=un;let i=new Array(16);i[0]=J,i[1]=e;for(let c=2;c<16;c++)i[c]=i[c-1]*e%r;let s=i[o[o.length-1]];for(let c=o.length-2;c>=0;c--){s=s*s%r,s=s*s%r,s=s*s%r,s=s*s%r;let a=o[c];a!==0&&(s=s*i[a]%r)}return s}function _t(t,n,r){if(r<=J)throw new Error("pow2: expected modulus > 1, got "+r);if(n<ct)throw new Error("pow2: expected non-negative exponent, got "+n);let e=t;for(;n-- >ct;)e*=e,e%=r;return e}function lr(t,n){if(t===ct)throw new Error("invert: expected non-zero number");if(n<=J)throw new Error("invert: expected modulus > 1, got "+n);let r=rt(t,n),e=n,o=ct,i=J;for(;r!==ct;){let c=e/r,a=e-r*c,u=o-i*c;e=r,r=a,o=i,i=u}if(e!==J)throw new Error("invert: does not exist");return rt(o,n)}function ln(t,n,r){let e=t;if(!e.eql(e.sqr(n),r))throw new Error("Cannot find square root")}function dn(t,n){if((t&J)===ct)throw new Error(n+": expected odd modulus, got "+t)}function wr(t,n){let r=t,e=(r.ORDER+J)/un,o=r.pow(n,e);return ln(r,o,n),o}function qo(t,n){let r=t,e=(r.ORDER-pr)/yr,o=r.mul(n,Pt),i=r.pow(o,e),s=r.mul(n,i),c=r.mul(r.mul(s,Pt),i),a=r.mul(s,r.sub(c,r.ONE));return ln(r,a,n),a}function Do(t){let n=Be(t),r=br(t),e=r(n,n.neg(n.ONE)),o=r(n,e),i=r(n,n.neg(e)),s=(t+Uo)/xr;return((c,a)=>{let u=c,f=u.pow(a,s),l=u.mul(f,e),h=u.mul(f,o),p=u.mul(f,i),E=u.eql(u.sqr(l),a),_=u.eql(u.sqr(h),a);f=u.cmov(f,l,E),l=u.cmov(p,h,_);let B=u.eql(u.sqr(l),a),U=u.cmov(f,l,B);return ln(u,U,a),U})}function br(t){if(t<hr)throw new Error("sqrt is not defined for small field");dn(t,"tonelliShanks");let n=t-J,r=0;for(;n%Pt===ct;)n/=Pt,r++;let e=Pt,o=Be(t);for(;Qt(o,e)===1;)if(e++>1e3)throw new Error("Cannot find square root: probably non-prime P");if(r===1)return wr;let i=o.pow(e,n),s=(n+J)/Pt;return function(a,u){let f=a;if(f.is0(u))return u;if(Qt(f,u)!==1)throw new Error("Cannot find square root");let l=r,h=f.mul(f.ONE,i),p=f.pow(u,n),E=f.pow(u,s);for(;!f.eql(p,f.ONE);){if(f.is0(p))throw new Error("Cannot find square root: probably non-prime P");let _=1,B=f.sqr(p);for(;!f.eql(B,f.ONE);)if(_++,B=f.sqr(B),_===l)throw new Error("Cannot find square root");let U=J<<BigInt(l-_-1),F=f.pow(h,U);l=_,h=f.sqr(F),p=f.mul(p,h),E=f.mul(E,F)}return E}}function Po(t){return dn(t,"Fp.sqrt"),t%un===hr?wr:t%yr===pr?qo:t%xr===ko?Do(t):br(t)}var gr=(t,n)=>(rt(t,n)&J)===J,Co=["create","isValid","is0","neg","inv","sqrt","sqr","eql","add","sub","mul","pow","div","addN","subN","mulN","sqrN"];function Yt(t){if(Ut(t,"field"),typeof t.ORDER!="bigint")throw new TypeError('param "ORDER" is invalid: expected bigint, got '+typeof t.ORDER);Kt(t.BYTES,"BYTES"),Kt(t.BITS,"BITS");for(let n of Co)Dt(t[n],"field."+n);if(t.BYTES<1||t.BITS<1)throw new Error("invalid field: expected BYTES/BITS > 0");if(t.ORDER<=J)throw new Error("invalid field: expected ORDER > 1, got "+t.ORDER);return t}function Oe(t,n,r=!1){Yt(t),me(n,"nums"),At(r,"passZero");let e=t,o=new Array(n.length).fill(r?e.ZERO:void 0),i=n.reduce((c,a,u)=>e.is0(a)?c:(o[u]=c,e.mul(c,a)),e.ONE),s=e.inv(i);return n.reduceRight((c,a,u)=>e.is0(a)?c:(o[u]=e.mul(c,o[u]),e.mul(c,a)),s),o}function Qt(t,n){Yt(t);let r=t;dn(r.ORDER,"FpLegendre");let e=(r.ORDER-J)/Pt,o=r.pow(n,e),i=r.eql(o,r.ONE),s=r.eql(o,r.ZERO),c=r.eql(o,r.neg(r.ONE));if(!i&&!s&&!c)throw new Error("invalid Legendre symbol result");return i?1:s?0:-1}function zo(t,n){if(n!==void 0&&zt(n),t<=ct)throw new Error("invalid n length: expected positive n, got "+t);if(n!==void 0&&n<1)throw new Error("invalid n length: expected positive bit length, got "+n);let r=an(t);if(n!==void 0&&n<r)throw new Error(`invalid n length: expected nBitLength (${n}) >= bitLen(n) (${r})`);let e=n!==void 0?n:r,o=Math.ceil(e/8);return{nBitLength:e,nByteLength:o}}var dr=new WeakMap,Ae=class{ORDER;BITS;BYTES;isLE;ZERO=ct;ONE=J;_lengths;_mod;constructor(n,r={}){if(n<=J)throw new Error("invalid field: expected ORDER > 1, got "+n);let e;this.isLE=!1,St(r,{},{BITS:"number",sqrt:"function",isLE:"boolean",allowedLengths:"object",modFromBytes:"boolean"});let o=W(r,"BITS"),i=W(r,"sqrt"),s=W(r,"isLE"),c=W(r,"allowedLengths"),a=W(r,"modFromBytes");typeof o=="number"&&(e=o),typeof i=="function"&&Object.defineProperty(this,"sqrt",{value:i,enumerable:!0}),typeof s=="boolean"&&(this.isLE=s),c&&(this._lengths=Object.freeze(c.slice())),typeof a=="boolean"&&(this._mod=a);let{nBitLength:u,nByteLength:f}=zo(n,e);if(f>2048)throw new Error("invalid field: expected ORDER of <= 2048 bytes");this.ORDER=n,this.BITS=u,this.BYTES=f,Object.freeze(this)}create(n){return rt(n,this.ORDER)}isValid(n){if(typeof n!="bigint")throw new TypeError("invalid field element: expected bigint, got "+typeof n);return ct<=n&&n<this.ORDER}is0(n){return n===ct}isValidNot0(n){return!this.is0(n)&&this.isValid(n)}isOdd(n){return(n&J)===J}neg(n){return rt(-n,this.ORDER)}eql(n,r){return n===r}sqr(n){return rt(n*n,this.ORDER)}add(n,r){return rt(n+r,this.ORDER)}sub(n,r){return rt(n-r,this.ORDER)}mul(n,r){return rt(n*r,this.ORDER)}pow(n,r){return Ho(n,r,this.ORDER)}div(n,r){return rt(n*lr(r,this.ORDER),this.ORDER)}sqrN(n){return n*n}addN(n,r){return n+r}subN(n,r){return n-r}mulN(n,r){return n*r}inv(n){return lr(n,this.ORDER)}sqrt(n){let r=dr.get(this);return r||dr.set(this,r=Po(this.ORDER)),r(this,n)}toBytes(n){return this.isLE?ar(n,this.BYTES):sn(n,this.BYTES)}fromBytes(n,r=!1){lt(n),At(r,"skipValidation");let{_lengths:e,BYTES:o,isLE:i,ORDER:s,_mod:c}=this;if(e){if(n.length<1||!e.includes(n.length)||n.length>o)throw new Error("Field.fromBytes: expected "+e+" bytes, got "+n.length);let u=new Uint8Array(o);u.set(n,i?0:u.length-n.length),n=u}if(n.length!==o)throw new Error("Field.fromBytes: expected "+o+" bytes, got "+n.length);let a=i?Vt(n):Ee(n);if(c&&(a=rt(a,s)),!r&&!this.isValid(a))throw new Error("invalid field element: outside of range 0..ORDER");return a}invertBatch(n){return Oe(this,n,!0)}cmov(n,r,e){return At(e,"condition"),e?r:n}};function Be(t,n={}){return Object.freeze(Ae.prototype),new Ae(t,n)}var yn=BigInt(0),Wt=BigInt(1),Vo=BigInt(4),hn=16,mr=128,Yo=5,Er=2**31;function Jt(t){let n=t;if(typeof n!="function")throw new TypeError('"Point" expected constructor, got type='+typeof t);Dt(n.fromAffine,"Point.fromAffine"),Dt(n.fromBytes,"Point.fromBytes"),Dt(n.fromHex,"Point.fromHex"),Ut(n.BASE,"Point.BASE"),Ut(n.ZERO,"Point.ZERO"),Yt(n.Fp),Yt(n.Fn)}function Or(t,n){Jt(t),Br(n,t);let r=Oe(t.Fp,n.map(e=>e.Z));return n.map((e,o)=>t.fromAffine(e.toAffine(r[o])))}function $o(t,n,r=1){if(zt(t,"windowSize"),t<r||t>n)throw new RangeError("invalid window size, expected ["+r+".."+n+"], got W="+t)}function Zo(t,n){let r=t*(4*n+128);if(r>Er)throw new RangeError("invalid window size: table would need ~"+Math.ceil(r/2**20)+" MiB, max "+Er/2**20+" MiB")}function Xo(t,n){if(t!==void 0){Dt(t,"randomBytes");try{let r=t(n);if(!Gt(r)||r.length!==n)return}catch{return}return t}}function Br(t,n){me(t,"points"),t.forEach((r,e)=>{if(!(r instanceof n))throw new Error("invalid point at index "+e)})}function Go(t,n,r){if(!Array.isArray(t))throw new Error("array of scalars expected");t.forEach((e,o)=>{if(!(r===void 0?n.isValid(e):kt(e)&&e<r))throw new Error("invalid scalar at index "+o)})}var _r=new WeakMap;function pn(t){return _r.get(t)||1}function Ko(t,n){let r=t.double(),e=[t];for(let o=1;o<n;o++)e.push(e[o-1].add(r));return e}function Qo(t,n){let r=2**n,e=r/2,o=BigInt(r-1),i=[];for(;t>yn;){let s=0;t&Wt&&(s=Number(t&o),s>=e&&(s-=r),t-=BigInt(s)),i.push(s),t>>=Wt}return i}function Wo(t,n,r){let e=2**n,o=e/2,i=BigInt(e-1),s=BigInt(n),c=[];for(let a=0;a<r;a++){let u=Number(t&i);t>>=s,u>o&&(u-=e,t+=Wt),c.push(u)}if(t!==yn)throw new Error("invalid wnaf");return c}function Jo(t,n,r){let e=0;for(let i of r)e=Math.max(e,i.length);let o=t;for(let i=e-1;i>=0;i--){i!==e-1&&(o=o.double());for(let s=0;s<r.length;s++){let c=r[s][i];if(c){let a=n[s][Math.abs(c)-1>>1];o=o.add(c<0?a.negate():a)}}}return o}var _e=class{Point;BASE;ZERO;randomBytes;wnafPrecomputes=new WeakMap;baseCanBeBlinded;bits;constructor(n,r){Jt(n),this.randomBytes=Xo(r,hn),this.Point=n,this.BASE=n.BASE,this.ZERO=n.ZERO,this.bits=n.Fn.BITS}buildWnafTable(n,r,e){let o=Math.ceil(e/r)+1,i=2**(r-1),s=[],c=n;for(let a=0;a<o;a++){let u=c;for(let f=0;f<i;f++)s.push(u),u=u.add(c);c=s[s.length-1].double()}return{W:r,bits:e,windows:o,comp:s}}wnafCachedCT(n,r){let{W:e,windows:o,comp:i}=n,s=2**(e-1),c=Wo(r,e,o),a=this.ZERO,u=this.BASE;for(let f=0;f<o;f++){let l=c[f],h=f*s,p=Math.abs(l)-1,E=i[h];for(let B=1;B<s;B++)E=B===p?i[h+B]:E;let _=E.negate();l===0?u=u.add(i[h]):a=a.add(l<0?_:E)}return{p:a,f:u}}getWnafPrecomputes(n,r,e,o){let i=this.wnafPrecomputes.get(r),s=i?.find(c=>c.W===n&&c.bits===e);return s||(s=this.buildWnafTable(r,n,e),typeof o=="function"&&(s={...s,comp:o(s.comp)}),i||(i=[],this.wnafPrecomputes.set(r,i)),i.push(s)),s}assertPoint(n){if(!(n instanceof this.Point))throw new TypeError('"point" expected Point instance, got type='+typeof n)}validateMulInput(n,r){if(this.assertPoint(n),!cn(r,Wt,this.Point.Fn.ORDER))throw new Error("invalid scalar")}runCT(n,r,e,o){let i=pn(n);return i===1?this.fixedWindowCT(n,r,e):this.wnafCachedCT(this.getWnafPrecomputes(i,n,e,o),r)}mulCT(n,r,e){return this.validateMulInput(n,r),this.runCT(n,r,this.bits,e)}mulCTBlinded(n,r,e){if(this.validateMulInput(n,r),this.randomBytes===void 0)throw new Error("randomBytes is required for scalar blinding");let o=this.Point.Fn.BITS+mr,i=this.randomBytes(hn);if(!Gt(i)||i.length!==hn)throw new Error("randomBytes returned invalid byte array");i[0]=i[0]&63|128;let s=r+Ee(i)*this.Point.Fn.ORDER;return this.runCT(n,s,o,e)}fixedWindowCT(n,r,e){let o=Yo,i=1<<o,s=ur(o),c=new Array(i);c[0]=this.ZERO;for(let f=1;f<i;f++)c[f]=c[f-1].add(n);let a=Math.ceil(e/o),u=this.ZERO;for(let f=a-1;f>=0;f--){if(f!==a-1)for(let p=0;p<o;p++)u=u.double();let l=Number(r>>BigInt(f*o)&s),h=c[0];for(let p=1;p<i;p++)h=p===l?c[p]:h;u=u.add(h)}return{p:u,f:u}}shouldBlind(n,r){return this.randomBytes===void 0?!1:r===Wt?!0:n!==this.BASE?!1:(this.baseCanBeBlinded===void 0&&(this.baseCanBeBlinded=this.mulUnsafe(this.BASE,this.Point.Fn.ORDER).is0()),this.baseCanBeBlinded)}mulSecret(n,r,e,o){return this.shouldBlind(n,e)?this.mulCTBlinded(n,r,o):this.mulCT(n,r,o)}mulUnsafe(n,r,e){if(this.assertPoint(n),!kt(r))throw new Error("invalid scalar");let o=pn(n);if(o===1||r>=this.Point.Fn.ORDER)return ts(this.Point,[n],[r],!0);let i=this.getWnafPrecomputes(o,n,this.bits,e);return this.wnafCachedCT(i,r).p}setWindowSize(n,r){this.assertPoint(n),$o(r,this.bits);let e=Math.ceil((this.bits+mr)/r)+1;Zo(e*2**(r-1),this.Point.Fp.BYTES),_r.set(n,r),this.wnafPrecomputes.delete(n)}hasWindowSize(n){return pn(n)!==1}};function ts(t,n,r,e=!1){if(Jt(t),Br(n,t),At(e,"allowOversized"),Go(r,t.Fn,e?t.Fn.ORDER**Vo:void 0),n.length!==r.length)throw new Error("arrays of points and scalars must have equal length");let o=n.map(s=>Ko(s,4)),i=r.map(s=>Qo(s,4));return Jo(t.ZERO,o,i)}function Ar(t,n,r){if(n){if(n.ORDER!==t)throw new Error("Field.ORDER must match order: Fp == p, Fn == n");return Yt(n),n}else return Be(t,{isLE:r})}function Tr(t,n,r={},e){if(t!=="weierstrass"&&t!=="edwards")throw new Error('expected curve type "weierstrass" or "edwards"');if(e===void 0&&(e=t==="edwards"),!n||typeof n!="object")throw new Error(`expected valid ${t} CURVE object`);St(r);let o=t==="weierstrass"?"b":"d",i={};for(let a of["p","n","h","Gx","Gy","a",o]){let u=W(n,a);u!==void 0&&(i[a]=u)}for(let a of["p","n","h"]){let u=i[a];if(!(kt(u)&&u!==yn))throw new Error(`CURVE.${a} must be positive bigint`)}let s=Ar(i.p,W(r,"Fp"),e),c=Ar(i.n,W(r,"Fn"),e);for(let a of["Gx","Gy","a",o])if(!s.isValid(i[a]))throw new Error(`CURVE.${a} must be valid field element of CURVE.Fp`);return n=Object.freeze({...n,...i}),{CURVE:n,Fp:s,Fn:c}}function Ir(t,n){return function(e){let o=t(e);return{secretKey:o,publicKey:n(o)}}}var Te=BigInt(0),te=BigInt(1),Ie=BigInt(2),es=BigInt(4),Rr=BigInt(8);function ns(t,n,r,e){let o=t.sqr(r),i=t.sqr(e),s=t.add(t.mul(n.a,o),i),c=t.add(t.ONE,t.mul(n.d,t.mul(o,i)));return t.eql(s,c)}function Lr(t,n={}){St(n,{},{FpFnLE:"boolean"},"extraOpts");let r=n,e=Tr("edwards",t,r,W(r,"FpFnLE")),{Fp:o,Fn:i}=e,s=e.CURVE,{h:c}=s;if(Qt(o,s.a)!==1)throw new Error("edwards: CURVE.a must be a square in Fp for complete addition formulas");if(Qt(o,s.d)!==-1)throw new Error("edwards: CURVE.d must be a non-square in Fp for complete addition formulas");St(r,{},{uvRatio:"function",randomBytes:"function"});let a=W(r,"randomBytes")??on,u=W(r,"uvRatio"),f=Ie<<BigInt(o.BYTES*8)-te;if(!o.isLE)throw new RangeError("edwards: Fp must be little-endian");if(o.ORDER>=f>>te)throw new RangeError("edwards: Fp needs a spare top bit for the sign of x, use wider Fp");function l(L){if(!o.isOdd)throw new Error("Field does not have .isOdd()");return o.isOdd(L)}let h=u===void 0?(L,T)=>{try{return{isValid:!0,value:o.sqrt(o.div(L,T))}}catch{return{isValid:!1,value:Te}}}:u;if(!ns(o,s,s.Gx,s.Gy))throw new Error("bad curve params: generator point");let p=o.eql(s.a,o.neg(o.ONE))?L=>o.neg(L):o.eql(s.a,o.ONE)?L=>L:L=>o.mul(s.a,L);function E(L,T,S=!1){let v=S?te:Te;return fn("coordinate "+L,T,v,o.ORDER),T}function _(L){if(!(L instanceof B))throw new Error("EdwardsPoint expected")}class B{static BASE=new B(s.Gx,s.Gy,o.ONE,o.mul(s.Gx,s.Gy));static ZERO=new B(o.ZERO,o.ONE,o.ONE,o.ZERO);static Fp=o;static Fn=i;X;Y;Z;T;constructor(T,S,v,D){this.X=E("x",T),this.Y=E("y",S),this.Z=E("z",v,!0),this.T=E("t",D),Object.freeze(this)}static CURVE(){return s}static fromAffine(T){if(T instanceof B)throw new Error("extended point not allowed");let{x:S,y:v}=T||{};return E("x",S),E("y",v),new B(S,v,o.ONE,o.mul(S,v))}static fromBytes(T,S=!1){let v=o.BYTES,{a:D,d:w}=s;T=Nt(lt(T,v,"point")),At(S,"zip215");let g=Nt(T),b=T[v-1];g[v-1]=b&-129;let x=Vt(g),m=S?f:o.ORDER;fn("point.y",x,Te,m);let Z=o.sqr(x),X=o.sub(Z,o.ONE),y=o.sub(o.mulN(w,Z),D),{isValid:d,value:M}=h(X,y);if(!d)throw new RangeError("bad point: invalid y coordinate");let j=l(M),I=(b&128)!==0;if(!S&&o.is0(M)&&I)throw new RangeError("bad point: x=0 and x_0=1");return I!==j&&(M=o.neg(M)),B.fromAffine({x:M,y:S?o.create(x):x})}static fromHex(T,S=!1){return B.fromBytes(cr(T),S)}get x(){return this.toAffine().x}get y(){return this.toAffine().y}precompute(T=6,S=!0){return At(S,"isLazy"),F.setWindowSize(this,T),S||this.multiply(Ie),this}assertValidity(){let T=this,{a:S,d:v}=s;if(T.is0())throw new RangeError("bad point: ZERO");let{X:D,Y:w,Z:g,T:b}=T,x=o.sqr(D),m=o.sqr(w),Z=o.sqr(g),X=o.sqr(Z),y=o.mul(x,S),d=o.mul(o.add(y,m),Z),M=o.add(X,o.mul(v,o.mul(x,m)));if(!o.eql(d,M))throw new RangeError("bad point: equation left != right (1)");let j=o.mul(D,w),I=o.mul(g,b);if(!o.eql(j,I))throw new RangeError("bad point: equation left != right (2)")}equals(T){_(T);let{X:S,Y:v,Z:D}=this,{X:w,Y:g,Z:b}=T,x=o.mul(S,b),m=o.mul(w,D),Z=o.mul(v,b),X=o.mul(g,D);return o.eql(x,m)&&o.eql(Z,X)}is0(){return this.equals(B.ZERO)}negate(){return new B(o.neg(this.X),this.Y,this.Z,o.neg(this.T))}double(){let{X:T,Y:S,Z:v}=this,D=o.sqr(T),w=o.sqr(S),g=o.mul(o.sqr(v),Ie),b=p(D),x=o.addN(T,S),m=o.sub(o.subN(o.sqr(x),D),w),Z=o.addN(b,w),X=o.subN(Z,g),y=o.subN(b,w),d=o.mul(m,X),M=o.mul(Z,y),j=o.mul(m,y),I=o.mul(X,Z);return new B(d,M,I,j)}add(T){_(T);let{d:S}=s,{X:v,Y:D,Z:w,T:g}=this,{X:b,Y:x,Z:m,T:Z}=T,X=o.mul(v,b),y=o.mul(D,x),d=o.mul(o.mulN(g,S),Z),M=o.mul(w,m),j=o.sub(o.subN(o.mulN(o.addN(v,D),o.addN(b,x)),X),y),I=o.subN(M,d),k=o.addN(M,d),N=o.sub(y,p(X)),H=o.mul(j,I),P=o.mul(k,N),C=o.mul(j,N),$=o.mul(I,k);return new B(H,P,$,C)}subtract(T){return _(T),this.add(T.negate())}multiply(T){if(!i.isValidNot0(T))throw new RangeError("invalid scalar: expected 1 <= sc < curve.n");let{p:S,f:v}=F.mulSecret(this,T,c,U);return U([S,v])[0]}multiplyUnsafe(T){if(!i.isValid(T))throw new RangeError("invalid scalar: expected 0 <= sc < curve.n");return T===Te?B.ZERO:this.is0()||T===te?this:F.mulUnsafe(this,T,U)}isSmallOrder(){return this.clearCofactor().is0()}isTorsionFree(){return F.mulUnsafe(this,s.n).is0()}toAffine(T){let S=this,v=T;if(v!=null&&typeof v!="bigint")throw new TypeError('"invertedZ" expected bigint, got type='+typeof v);let{X:D,Y:w,Z:g}=S,b=S.is0();v==null&&(v=b?o.create(Rr):o.inv(g));let x=o.mul(D,v),m=o.mul(w,v),Z=o.mul(g,v);if(b)return{x:o.ZERO,y:o.ONE};if(!o.eql(Z,o.ONE))throw new Error("invZ was invalid");return{x,y:m}}clearCofactor(){return c===te?this:c===Ie?this.double():c===es?this.double().double():c===Rr?this.double().double().double():this.multiplyUnsafe(c)}toBytes(){let{x:T,y:S}=this.toAffine(),v=o.toBytes(S);return v[v.length-1]|=l(T)?128:0,v}toHex(){return ir(this.toBytes())}toString(){return`<Point ${this.is0()?"ZERO":this.toHex()}>`}}let U=L=>Or(B,L),F=new _e(B,a);return F.bits>=6&&B.BASE.precompute(6),Object.freeze(B.prototype),Object.freeze(B),B}function Mr(t,n,r={}){if(Jt(t),typeof n!="function")throw new Error('"hash" function param is required');let e=n,o=r;St(o,{},{adjustScalarBytes:"function",randomBytes:"function",domain:"function",prehash:"function",zip215:"boolean",mapToCurve:"function",toMontgomery:"function",toMontgomerySecret:"function"});let i=W(o,"prehash"),{BASE:s,Fp:c,Fn:a}=t;if(!a.isLE)throw new RangeError("eddsa: Fn must be little-endian");let u=e.outputLen,f=2*c.BYTES;if(u!==void 0&&(Kt(u,"hash.outputLen"),u!==f))throw new Error(`hash.outputLen must be ${f}, got ${u}`);let l=W(o,"randomBytes")??on,h=W(o,"toMontgomery"),p=W(o,"toMontgomerySecret"),E=W(o,"adjustScalarBytes"),_=E===void 0?d=>d:E,B=W(o,"domain"),U=B===void 0?(d,M,j)=>{if(At(j,"phflag"),M.length||j)throw new Error("Contexts/pre-hash are not supported");return d}:B;function F(d){return a.create(Vt(d))}function L(d){let M=x.secretKey;lt(d,x.secretKey,"secretKey");let j=lt(e(d),2*M,"hashedSecretKey"),I=_(j.slice(0,M)),k=j.slice(M,2*M),N=F(I);return{head:I,prefix:k,scalar:N}}function T(d){let{head:M,prefix:j,scalar:I}=L(d),k=s.multiply(I),N=k.toBytes();return{head:M,prefix:j,scalar:I,point:k,pointBytes:N}}function S(d){return T(d).pointBytes}function v(d=Uint8Array.of(),...M){let j=rn(...M);return F(e(U(j,lt(d,void 0,"context"),!!i)))}function D(d,M,j={}){St(j,{},{},"options"),d=Nt(lt(d,void 0,"message"));let I=W(j,"context");I!==void 0&&(I=Nt(lt(I,void 0,"context"))),i&&(d=i(d));let{prefix:k,scalar:N,pointBytes:H}=T(M),P=v(I,k,d),C=s.multiply(P).toBytes(),$=v(I,C,H,d),z=a.create(P+$*N);if(!a.isValid(z))throw new Error("sign failed: invalid s");let q=rn(C,a.toBytes(z));return lt(q,x.signature,"result")}let w={zip215:W(o,"zip215")};function g(d,M,j,I=w){St(I);let k=W(I,"context"),N=W(I,"zip215"),H=N===void 0?!!w.zip215:N,P=x.signature;d=Nt(lt(d,P,"signature")),M=lt(M,void 0,"message"),j=Nt(lt(j,x.publicKey,"publicKey")),H!==void 0&&At(H,"zip215"),U(Uint8Array.of(),k===void 0?Uint8Array.of():lt(k,void 0,"context"),!!i),i&&(M=i(M));let C=P/2,$=d.subarray(0,C),z=Vt(d.subarray(C,P)),q,st,V;try{q=t.fromBytes(j,H),st=t.fromBytes($,H),V=s.multiplyUnsafe(z)}catch{return!1}if(!H&&q.isSmallOrder())return!1;let et=v(k,$,j,M);return st.add(q.multiplyUnsafe(et)).subtract(V).clearCofactor().is0()}let b=c.BYTES,x={secretKey:b,publicKey:b,signature:2*b,seed:b};function m(d){return d=d===void 0?l(x.seed):d,lt(d,x.seed,"seed")}function Z(d){return Gt(d)&&d.length===x.secretKey}function X(d,M){M!==void 0&&At(M,"zip215");try{return!!t.fromBytes(d,M===void 0?w.zip215:M)}catch{return!1}}let y={getExtendedPublicKey:T,randomSecretKey:m,isValidSecretKey:Z,isValidPublicKey:X,toMontgomery(d){if(h===void 0)throw new Error("Montgomery conversion is not supported for this curve");return h(t.fromBytes(d))},toMontgomerySecret(d){if(p===void 0)throw new Error("Montgomery conversion is not supported for this curve");return p(d)}};return Object.freeze(x),Object.freeze(y),Object.freeze({keygen:Ir(m,S),getPublicKey:S,sign:D,verify:g,utils:y,Point:t,lengths:x})}var xn=BigInt(1),Sr=BigInt(2);var rs=BigInt(5),os=BigInt(8),wn=BigInt("0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed"),ss={p:wn,n:BigInt("0x1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed"),h:os,a:BigInt("0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffec"),d:BigInt("0x52036cee2b6ffe738cc740797779e89800700a4d4141d8ab75eb4dca135978a3"),Gx:BigInt("0x216936d3cd6e53fec0a4e231fdd6dc5c692cc7609525a7b2c9562d608f25d51a"),Gy:BigInt("0x6666666666666666666666666666666666666666666666666666666666666658")};function is(t){let n=BigInt(10),r=BigInt(20),e=BigInt(40),o=BigInt(80),i=wn,c=t*t%i*t%i,a=_t(c,Sr,i)*c%i,u=_t(a,xn,i)*t%i,f=_t(u,rs,i)*u%i,l=_t(f,n,i)*f%i,h=_t(l,r,i)*l%i,p=_t(h,e,i)*h%i,E=_t(p,o,i)*p%i,_=_t(E,o,i)*p%i,B=_t(_,n,i)*f%i;return{pow_p_5_8:_t(B,Sr,i)*t%i,b2:c}}function Ur(t){return t[0]&=248,t[31]&=127,t[31]|=64,t}var jr=BigInt("19681161376707505956807079304988542015446066515923890162744021073123829784752");function cs(t,n){let r=wn,e=rt(n*n*n,r),o=rt(e*e*n,r),i=is(t*o).pow_p_5_8,s=rt(t*e*i,r),c=rt(n*s*s,r),a=s,u=rt(s*jr,r),f=c===t,l=c===rt(-t,r),h=c===rt(-t*jr,r);return f&&(s=a),(l||h)&&(s=u),gr(s,r)&&(s=rt(-s,r)),{isValid:f||l,value:s}}var bn=Lr(ss,{uvRatio:cs}),vr=bn.Fp;function fs(t){let{y:n}=t;return vr.toBytes(vr.div(xn+n,xn-n))}function as(t){let n=bn.Fp.BYTES;return Mt(t,n),Ur(nn(t.subarray(0,n))).slice(0,n)}function us(t){return Mr(bn,nn,Object.assign({adjustScalarBytes:Ur,toMontgomery:fs,toMontgomerySecret:as,zip215:!0},t))}var kr=us({});var ls=t=>t/2**32|0,ds=t=>t>>>0;function Nr(t,n,r,e){let o=ls(r),i=ds(r);t.setUint32(n,e?i:o,e),t.setUint32(n+4,e?o:i,e)}var Re=class{blockLen;outputLen;canXOF=!1;padOffset;isLE;buffer;view;finished=!1;length=0;pos=0;destroyed=!1;constructor(n,r,e,o){gt(n,"blockLen"),gt(r,"outputLen"),gt(e,"padOffset"),$t(o,"isLE"),this.blockLen=n,this.outputLen=r,this.padOffset=e,this.isLE=o,this.buffer=new Uint8Array(n),this.view=ve(this.buffer)}update(n){oe(this),nt(n);let{view:r,buffer:e,blockLen:o}=this,i=n.length,s=!1;for(let c=0;c<i;){let a=Math.min(o-this.pos,i-c);if(a===o){if(i-c<2*o&&n.byteLength-c>=o){e.set(i===o?n:n.subarray(c,c+o)),this.process(r,0),e.fill(0),c+=o,s=!0;continue}let u=ve(n);for(;o<=i-c;c+=o)this.process(u,c);s=!0;continue}e.set(c===0&&a===i?n:n.subarray(c,c+a),this.pos),this.pos+=a,c+=a,this.pos===o&&(this.process(r,0),this.pos=0,s=!0)}return this.length+=n.length,s&&this.roundClean(),this}digestInto(n){oe(this),je(n,this),this.finished=!0;let{buffer:r,view:e,blockLen:o,isLE:i}=this,{pos:s}=this;r[s++]=128,r.fill(0,s),this.padOffset>o-s&&(this.process(e,0),r.fill(0)),Nr(e,o-8,this.length*8,i),this.process(e,0),this.roundClean();let c=this.outputLen,a=c/4,u=this.get();if(c%4||a>u.length)throw new Error("invalid outputLen");for(let f=0,l=0;f<a;f++,l+=4){let h=u[f];i?(n[l]=h,n[l+1]=h>>>8,n[l+2]=h>>>16,n[l+3]=h>>>24):(n[l]=h>>>24,n[l+1]=h>>>16,n[l+2]=h>>>8,n[l+3]=h)}}digest(){let{buffer:n,outputLen:r}=this;this.digestInto(n);let e=n.slice(0,r);return this.destroy(),e}_cloneIntoMeta(n){let{buffer:r,length:e,finished:o,destroyed:i,pos:s}=this;return n.destroyed=i,n.finished=o,n.length=e,n.pos=s,s&&n.buffer.set(r),n}clone(){return this._cloneInto()}};function gn(t,n,r){let e=0;for(let o=2,i=0;i<t.length;o++){let s=2;for(;o%s;)s++;if(s===o){let c=n(o)%1*4294967296|0;t[i++]=c,e=(e<<5)-e+c|0}}if(e!==r)throw new Error("invalid SHA2 constants");return t}var mn=gn(new Uint32Array(8),Math.sqrt,-1516613119);var Fr=gn(new Int32Array(64),Math.cbrt,-366505483),Le=new Int32Array(new ArrayBuffer(64)),En=!1;function hs(t,n,r){t[n]=r>>>24,t[n+1]=r>>>16,t[n+2]=r>>>8,t[n+3]=r}var ps=new Int32Array(8);function Hr(t,n){let r=t[0],e=t[1],o=t[2],i=t[3],s=t[4],c=t[5],a=t[6],u=t[7],f=0,l=0;for(let h=0;h<64;h+=2){let p=h&15,E=n[p];if(h>=16){let U=n[p+1&15],F=n[p+14&15];E=(E+((U>>>7|U<<25)^(U>>>18|U<<14)^U>>>3)|0)+(n[p+9&15]+((F>>>17|F<<15)^(F>>>19|F<<13)^F>>>10)|0)|0,n[p]=E}f=((u+Fr[h]|0)+E|0)+(a^s&(c^a))|0,f=f+((s>>>6|s<<26)^(s>>>11|s<<21)^(s>>>25|s<<7))|0,l=((r>>>2|r<<30)^(r>>>13|r<<19)^(r>>>22|r<<10))+(r&e^o&(r^e))|0,u=a,a=c,c=s,s=i+f|0,i=o,o=e,e=r,r=f+l|0;let _=h+1&15,B=n[_];if(h>=16){let U=n[_+1&15],F=n[_+14&15];B=(B+((U>>>7|U<<25)^(U>>>18|U<<14)^U>>>3)|0)+(n[_+9&15]+((F>>>17|F<<15)^(F>>>19|F<<13)^F>>>10)|0)|0,n[_]=B}f=((u+Fr[h+1]|0)+B|0)+(a^s&(c^a))|0,f=f+((s>>>6|s<<26)^(s>>>11|s<<21)^(s>>>25|s<<7))|0,l=((r>>>2|r<<30)^(r>>>13|r<<19)^(r>>>22|r<<10))+(r&e^o&(r^e))|0,u=a,a=c,c=s,s=i+f|0,i=o,o=e,e=r,r=f+l|0}t[0]=r+t[0]|0,t[1]=e+t[1]|0,t[2]=o+t[2]|0,t[3]=i+t[3]|0,t[4]=s+t[4]|0,t[5]=c+t[5]|0,t[6]=a+t[6]|0,t[7]=u+t[7]|0}function ys(t,n,r,e,o,i){i.set(r);for(let c=0;;c+=64){let a=Math.min(64,Math.max(0,n-c)),u=0;for(;u+4<=a;u+=4){let p=c+u;o[u>>>2]=t[p]<<24|t[p+1]<<16|t[p+2]<<8|t[p+3]}for(let p=u>>>2;p<16;p++)o[p]=0;let f=0,l=24;for(;u<a;u++,l-=8)f|=t[c+u]<<l;n>=c&&a<64&&(o[u>>>2]=f|128<<l);let h=n-c<56;if(h&&(o[15]=n*8),Hr(i,o),h)break}let s=new Uint8Array(e);for(let c=0;c<e;c+=4)hs(s,c,i[c>>>2]);return s}function xs(t,n,r,e){let o=!En,i=o?Le:new Int32Array(16),s=o?ps:new Int32Array(8);o&&(En=!0);try{return ys(t,n,r,e,i,s)}finally{for(let c=0;c<16;c++)i[c]=0;for(let c=0;c<8;c++)s[c]=0;o&&(En=!1)}}function ws(t,n){let r=t.outputLen;return Ne(t,119,(e,o)=>xs(e,o,n,r))}var An=class extends Re{S;constructor(n,r){super(64,n,8,!1);let e=new Int32Array(8);e.set(r),this.S=e}get(){return this.S}_cloneInto(n){return(n||=new this.constructor).S.set(this.S),this._cloneIntoMeta(n)}process(n,r){for(let e=0;e<16;e++,r+=4)Le[e]=n.getInt32(r,!1);Hr(this.S,Le)}roundClean(){for(let n=0;n<16;n++)Le[n]=0}destroy(){this.destroyed=!0,this.buffer.fill(0);for(let n=0;n<8;n++)this.S[n]=0}},On=class extends An{constructor(){super(32,mn)}};var qr=ws(Fe(()=>new On,He(1)),mn);window.DQ={ml_dsa44:Yn,ed25519:kr,sha256:qr};})();
 /*! Bundled license information:
 
@@ -130,15 +214,23 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
   (*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) *)
 */
 </script>
-<script>// DompetKuantum — inti ledger coin ORK (testnet percobaan)
+<script>// DompetKuantum — inti ledger coin ORKA (ORK) testnet percobaan
 // Suplai maksimum dikunci 100.000.000 ORK, tidak bisa dicetak melebihi itu.
+// Fitur: transfer, checkpoint Dilithium, swap AMM ORK<->tUSDT, staking,
+// faucet berbatas waktu, statistik & riwayat. Semua percobaan, tanpa uang asli.
 (function (global) {
   'use strict';
   const { ml_dsa44, ed25519, sha256 } = global.DQ;
 
-  const NAMA_COIN = 'DompetKuantum Coin';
+  const NAMA_COIN = 'ORKA';
   const SIMBOL = 'ORK';
+  const SIMBOL_PASANGAN = 'tUSDT'; // coin pasangan percobaan, bukan USDT asli
   const SUPLAI_MAKSIMUM = 100000000; // 100 juta, terkunci selamanya
+  const SUPLAI_T_MAKSIMUM = 10000000; // batas coin pasangan percobaan
+  const FAUCET_JUMLAH = 100;
+  const FAUCET_JEDA_MS = 24 * 60 * 60 * 1000; // 24 jam
+  const APR_STAKING = { 7: 5, 30: 12, 90: 25 }; // % per tahun, imbalan percobaan
+  const HARI_MS = 24 * 60 * 60 * 1000;
 
   const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
   const dariHex = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
@@ -179,19 +271,27 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
 
   class Ledger {
     constructor() {
-      this.akun = new Map();       // alamat -> {saldo, nonce, edPk, dqPk}
+      this.akun = new Map();       // alamat -> {saldo, saldoT, nonce, edPk, dqPk}
       this.blok = [];              // rantai blok
-      this.beredar = 0;            // total coin beredar
+      this.beredar = 0;            // total ORK beredar (termasuk pool & alokasi imbalan)
+      this.beredarT = 0;           // total tUSDT percobaan beredar
       this.hashTerakhir = new Uint8Array(16);
       this.belumCheckpoint = [];   // hash tx menunggu checkpoint Dilithium
+      this.pool = null;            // {cadanganOrk, cadanganT} pool AMM x*y=k
+      this.riwayatHarga = [];      // [{waktu, harga}] harga 1 ORK dalam tUSDT
+      this.stakes = [];            // daftar staking
+      this.idStakeBerikut = 1;
+      this.cadanganImbalan = 0;    // ORK yang sudah dicetak khusus imbalan staking
+      this.faucetTerakhir = {};    // alamat -> waktu klaim faucet terakhir
     }
     daftarDompet(dompet) {
       if (!this.akun.has(dompet.alamat)) {
-        this.akun.set(dompet.alamat, { saldo: 0, nonce: 0, edPk: dompet.edPk, dqPk: dompet.dqPk });
+        this.akun.set(dompet.alamat, { saldo: 0, saldoT: 0, nonce: 0, edPk: dompet.edPk, dqPk: dompet.dqPk });
       }
       return dompet.alamat;
     }
     saldo(alamat) { const a = this.akun.get(alamat); return a ? a.saldo : 0; }
+    saldoT(alamat) { const a = this.akun.get(alamat); return a ? (a.saldoT || 0) : 0; }
     sisaSuplai() { return SUPLAI_MAKSIMUM - this.beredar; }
 
     _catatBlok(jenis, data, hashTx) {
@@ -203,6 +303,7 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
       this.hashTerakhir = hashBlok.slice(0, 16);
       return blok;
     }
+    _hashTeks(teks) { return sha256(new TextEncoder().encode(teks + '|' + this.blok.length)); }
 
     // Cetak coin baru — DITOLAK kalau melewati suplai maksimum 100 juta.
     mint(alamat, jumlah, alasan) {
@@ -212,9 +313,27 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
       if (!a) throw new Error('ALAMAT_BELUM_TERDAFTAR');
       a.saldo += jumlah;
       this.beredar += jumlah;
-      const hashTx = sha256(new TextEncoder().encode('MINT|' + alamat + '|' + jumlah + '|' + this.blok.length));
+      const hashTx = this._hashTeks('MINT|' + alamat + '|' + jumlah);
       return this._catatBlok('mint', { ke: alamat, jumlah, alasan: alasan || 'faucet', hashTx: hex(hashTx) }, hashTx);
     }
+    _mintT(alamat, jumlah) {
+      if (this.beredarT + jumlah > SUPLAI_T_MAKSIMUM) throw new Error('SUPLAI_T_MAKSIMUM_TERCAPAI');
+      const a = this.akun.get(alamat);
+      a.saldoT = (a.saldoT || 0) + jumlah;
+      this.beredarT += jumlah;
+    }
+
+    // Faucet percobaan: 100 ORK + 100 tUSDT, maksimal sekali per 24 jam per alamat.
+    klaimFaucet(alamat, sekarang) {
+      sekarang = sekarang === undefined ? Date.now() : sekarang;
+      const terakhir = this.faucetTerakhir[alamat];
+      if (terakhir !== undefined && sekarang - terakhir < FAUCET_JEDA_MS) throw new Error('FAUCET_BELUM_SIAP');
+      const blok = this.mint(alamat, FAUCET_JUMLAH, 'faucet');
+      this._mintT(alamat, FAUCET_JUMLAH);
+      this.faucetTerakhir[alamat] = sekarang;
+      return blok;
+    }
+    faucetSiapPada(alamat) { return (this.faucetTerakhir[alamat] || 0) + FAUCET_JEDA_MS; }
 
     buatTransfer(dompet, tujuan, jumlah) {
       const a = this.akun.get(dompet.alamat);
@@ -250,6 +369,143 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
       return this._catatBlok('transfer', { dari, ke: tujuan, jumlah, byte: tx.length, hashTx: hex(komitmen), status: 'menunggu' }, komitmen);
     }
 
+    // ---------- Pool swap AMM (x*y=k) ORK <-> tUSDT percobaan ----------
+    // Likuiditas awal & alokasi imbalan staking dicetak dari suplai yang sama,
+    // jadi total beredar tetap tidak pernah melewati 100.000.000 ORK.
+    siapkanPool(cadanganOrk, cadanganT, alokasiImbalan) {
+      if (this.pool) return this.pool;
+      cadanganOrk = cadanganOrk === undefined ? 100000 : cadanganOrk;
+      cadanganT = cadanganT === undefined ? 100000 : cadanganT;
+      alokasiImbalan = alokasiImbalan === undefined ? 50000 : alokasiImbalan;
+      if (this.beredar + cadanganOrk + alokasiImbalan > SUPLAI_MAKSIMUM) throw new Error('SUPLAI_MAKSIMUM_TERCAPAI');
+      if (this.beredarT + cadanganT > SUPLAI_T_MAKSIMUM) throw new Error('SUPLAI_T_MAKSIMUM_TERCAPAI');
+      this.beredar += cadanganOrk + alokasiImbalan;
+      this.beredarT += cadanganT;
+      this.cadanganImbalan += alokasiImbalan;
+      this.pool = { cadanganOrk, cadanganT };
+      this.riwayatHarga.push({ waktu: Date.now(), harga: this.hargaPool() });
+      const hashTx = this._hashTeks('POOL|' + cadanganOrk + '|' + cadanganT + '|' + alokasiImbalan);
+      this._catatBlok('pool', { cadanganOrk, cadanganT, alokasiImbalan, hashTx: hex(hashTx) }, hashTx);
+      return this.pool;
+    }
+    hargaPool() { // harga 1 ORK dalam tUSDT
+      if (!this.pool || !this.pool.cadanganOrk) return 0;
+      return this.pool.cadanganT / this.pool.cadanganOrk;
+    }
+    // Kuotasi swap. arah: 'ork-ke-t' atau 't-ke-ork'. Biaya pool 0,3% tinggal di pool.
+    kuotasiSwap(arah, jumlahMasuk) {
+      if (!this.pool) throw new Error('POOL_BELUM_SIAP');
+      if (!Number.isInteger(jumlahMasuk) || jumlahMasuk <= 0) throw new Error('JUMLAH_TIDAK_VALID');
+      const masukOrk = arah === 'ork-ke-t';
+      if (!masukOrk && arah !== 't-ke-ork') throw new Error('ARAH_TIDAK_VALID');
+      const cadanganMasuk = masukOrk ? this.pool.cadanganOrk : this.pool.cadanganT;
+      const cadanganKeluar = masukOrk ? this.pool.cadanganT : this.pool.cadanganOrk;
+      const masukSetelahBiaya = Math.floor(jumlahMasuk * 997 / 1000);
+      const keluar = Math.floor(cadanganKeluar * masukSetelahBiaya / (cadanganMasuk + masukSetelahBiaya));
+      const hargaSpot = cadanganKeluar / cadanganMasuk; // keluar per 1 masuk, sebelum swap
+      const hargaEfektif = keluar / jumlahMasuk;
+      const slippagePersen = hargaSpot > 0 ? Math.max(0, (1 - hargaEfektif / hargaSpot) * 100) : 0;
+      return { keluar, hargaSpot, hargaEfektif, slippagePersen, biaya: jumlahMasuk - masukSetelahBiaya };
+    }
+    swap(alamat, arah, jumlahMasuk, minKeluar) {
+      const a = this.akun.get(alamat);
+      if (!a) throw new Error('ALAMAT_BELUM_TERDAFTAR');
+      const q = this.kuotasiSwap(arah, jumlahMasuk);
+      if (q.keluar <= 0) throw new Error('JUMLAH_TERLALU_KECIL');
+      if (minKeluar && q.keluar < minKeluar) throw new Error('SLIPPAGE_MELEWATI_BATAS');
+      if (arah === 'ork-ke-t') {
+        if (a.saldo < jumlahMasuk) throw new Error('SALDO_TIDAK_CUKUP');
+        a.saldo -= jumlahMasuk; a.saldoT = (a.saldoT || 0) + q.keluar;
+        this.pool.cadanganOrk += jumlahMasuk; this.pool.cadanganT -= q.keluar;
+      } else {
+        if ((a.saldoT || 0) < jumlahMasuk) throw new Error('SALDO_TIDAK_CUKUP');
+        a.saldoT -= jumlahMasuk; a.saldo += q.keluar;
+        this.pool.cadanganT += jumlahMasuk; this.pool.cadanganOrk -= q.keluar;
+      }
+      const harga = this.hargaPool();
+      this.riwayatHarga.push({ waktu: Date.now(), harga });
+      const hashTx = this._hashTeks('SWAP|' + alamat + '|' + arah + '|' + jumlahMasuk + '|' + q.keluar);
+      this.belumCheckpoint.push(hashTx);
+      const blok = this._catatBlok('swap', {
+        dari: alamat, arah, jumlahMasuk, jumlahKeluar: q.keluar,
+        slippagePersen: Math.round(q.slippagePersen * 100) / 100, hargaSesudah: harga,
+        hashTx: hex(hashTx), status: 'menunggu'
+      }, hashTx);
+      return { blok, keluar: q.keluar, slippagePersen: q.slippagePersen, hargaSesudah: harga };
+    }
+
+    // ---------- Staking ORK (imbalan percobaan dari alokasi terbatas) ----------
+    stake(alamat, jumlah, durasiHari, sekarang) {
+      sekarang = sekarang === undefined ? Date.now() : sekarang;
+      const a = this.akun.get(alamat);
+      if (!a) throw new Error('ALAMAT_BELUM_TERDAFTAR');
+      if (!Number.isInteger(jumlah) || jumlah <= 0) throw new Error('JUMLAH_TIDAK_VALID');
+      if (!APR_STAKING[durasiHari]) throw new Error('DURASI_TIDAK_VALID');
+      if (a.saldo < jumlah) throw new Error('SALDO_TIDAK_CUKUP');
+      a.saldo -= jumlah;
+      const s = {
+        id: this.idStakeBerikut++, alamat, jumlah, durasiHari,
+        aprPersen: APR_STAKING[durasiHari], mulai: sekarang,
+        jatuhTempo: sekarang + durasiHari * HARI_MS, status: 'terkunci', imbalanDibayar: 0
+      };
+      this.stakes.push(s);
+      const hashTx = this._hashTeks('STAKE|' + s.id + '|' + alamat + '|' + jumlah + '|' + durasiHari);
+      this.belumCheckpoint.push(hashTx);
+      this._catatBlok('stake', { dari: alamat, stakeId: s.id, jumlah, durasiHari, aprPersen: s.aprPersen, hashTx: hex(hashTx), status: 'menunggu' }, hashTx);
+      return s;
+    }
+    // Imbalan terakumulasi sampai waktu tertentu (dibatasi durasi & cadangan imbalan).
+    imbalanStake(s, sekarang) {
+      sekarang = sekarang === undefined ? Date.now() : sekarang;
+      const berjalan = Math.min(Math.max(sekarang - s.mulai, 0), s.durasiHari * HARI_MS);
+      const penuh = Math.floor(s.jumlah * s.aprPersen / 100 * (berjalan / (365 * HARI_MS)));
+      return Math.min(penuh, this.cadanganImbalan);
+    }
+    // Buka staking. Sebelum jatuh tempo: pokok kembali, imbalan hangus.
+    // Sesudah jatuh tempo: pokok + imbalan dari cadangan alokasi (bukan cetak baru).
+    unstake(stakeId, sekarang) {
+      sekarang = sekarang === undefined ? Date.now() : sekarang;
+      const s = this.stakes.find(x => x.id === stakeId);
+      if (!s) throw new Error('STAKE_TIDAK_DITEMUKAN');
+      if (s.status !== 'terkunci') throw new Error('STAKE_SUDAH_DIBUKA');
+      const a = this.akun.get(s.alamat);
+      const matang = sekarang >= s.jatuhTempo;
+      const imbalan = matang ? this.imbalanStake(s, sekarang) : 0;
+      this.cadanganImbalan -= imbalan;
+      a.saldo += s.jumlah + imbalan;
+      s.status = 'selesai';
+      s.imbalanDibayar = imbalan;
+      s.selesaiPada = sekarang;
+      const hashTx = this._hashTeks('UNSTAKE|' + s.id + '|' + s.jumlah + '|' + imbalan);
+      this.belumCheckpoint.push(hashTx);
+      this._catatBlok('unstake', { ke: s.alamat, stakeId: s.id, jumlah: s.jumlah, imbalan, matang, hashTx: hex(hashTx), status: 'menunggu' }, hashTx);
+      return { pokok: s.jumlah, imbalan, matang };
+    }
+    totalTerkunci() {
+      return this.stakes.filter(s => s.status === 'terkunci').reduce((t, s) => t + s.jumlah, 0);
+    }
+    stakesAlamat(alamat) { return this.stakes.filter(s => s.alamat === alamat); }
+
+    // ---------- Statistik & riwayat ----------
+    statistik() {
+      return {
+        tinggiBlok: this.blok.length,
+        totalTransaksi: this.blok.filter(b => ['transfer', 'swap', 'stake', 'unstake'].includes(b.jenis)).length,
+        beredar: this.beredar,
+        sisaSuplai: this.sisaSuplai(),
+        terkunciStaking: this.totalTerkunci(),
+        cadanganImbalan: this.cadanganImbalan,
+        cadanganPoolOrk: this.pool ? this.pool.cadanganOrk : 0,
+        cadanganPoolT: this.pool ? this.pool.cadanganT : 0,
+        hargaOrk: this.hargaPool(),
+        jumlahDompet: this.akun.size,
+        menungguCheckpoint: this.belumCheckpoint.length
+      };
+    }
+    riwayatAlamat(alamat) {
+      return this.blok.filter(b => b.dari === alamat || b.ke === alamat);
+    }
+
     akarMerkle(hashes) {
       let lapis = hashes.slice();
       while (lapis.length > 1) {
@@ -271,7 +527,7 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
       const pesan = new TextEncoder().encode('CHECKPOINT|' + dompet.alamat + '|' + hex(akar) + '|' + this.belumCheckpoint.length);
       const sig = ml_dsa44.sign(pesan, dompet.dqSk);
       const jumlahTx = this.belumCheckpoint.length;
-      this.blok.forEach(b => { if (b.jenis === 'transfer' && b.status === 'menunggu') b.status = 'final'; });
+      this.blok.forEach(b => { if (b.status === 'menunggu') b.status = 'final'; });
       this.belumCheckpoint = [];
       this._catatBlok('checkpoint', { oleh: dompet.alamat, jumlahTx, byte: sig.length }, sha256(sig));
       return { pesan, sig, jumlahTx, akar: hex(akar) };
@@ -280,84 +536,402 @@ footer{font-size:12px;color:var(--redup);text-align:center;padding:0 16px 28px;l
 
     ekspor() {
       return JSON.stringify({
-        beredar: this.beredar, hashTerakhir: hex(this.hashTerakhir),
-        akun: [...this.akun.entries()].map(([alamat, a]) => [alamat, { saldo: a.saldo, nonce: a.nonce, edPk: hex(a.edPk), dqPk: hex(a.dqPk) }]),
-        blok: this.blok
+        beredar: this.beredar, beredarT: this.beredarT, hashTerakhir: hex(this.hashTerakhir),
+        akun: [...this.akun.entries()].map(([alamat, a]) => [alamat, { saldo: a.saldo, saldoT: a.saldoT || 0, nonce: a.nonce, edPk: hex(a.edPk), dqPk: hex(a.dqPk) }]),
+        blok: this.blok, pool: this.pool, riwayatHarga: this.riwayatHarga,
+        stakes: this.stakes, idStakeBerikut: this.idStakeBerikut,
+        cadanganImbalan: this.cadanganImbalan, faucetTerakhir: this.faucetTerakhir,
+        belumCheckpoint: this.belumCheckpoint.map(hex)
       });
     }
     static impor(json) {
       const d = JSON.parse(json);
       const l = new Ledger();
       l.beredar = d.beredar;
+      l.beredarT = d.beredarT || 0;
       l.hashTerakhir = dariHex(d.hashTerakhir);
-      d.akun.forEach(([alamat, a]) => l.akun.set(alamat, { saldo: a.saldo, nonce: a.nonce, edPk: dariHex(a.edPk), dqPk: dariHex(a.dqPk) }));
+      d.akun.forEach(([alamat, a]) => l.akun.set(alamat, { saldo: a.saldo, saldoT: a.saldoT || 0, nonce: a.nonce, edPk: dariHex(a.edPk), dqPk: dariHex(a.dqPk) }));
       l.blok = d.blok;
+      l.pool = d.pool || null;
+      l.riwayatHarga = d.riwayatHarga || [];
+      l.stakes = d.stakes || [];
+      l.idStakeBerikut = d.idStakeBerikut || (l.stakes.length + 1);
+      l.cadanganImbalan = d.cadanganImbalan || 0;
+      l.faucetTerakhir = d.faucetTerakhir || {};
+      l.belumCheckpoint = (d.belumCheckpoint || []).map(dariHex);
       return l;
     }
   }
 
-  global.DQCore = { NAMA_COIN, SIMBOL, SUPLAI_MAKSIMUM, hex, dariHex, alamatDariPk, alamatValid, buatDompet, dompetDariSeed, Ledger };
+  global.DQCore = {
+    NAMA_COIN, SIMBOL, SIMBOL_PASANGAN, SUPLAI_MAKSIMUM, SUPLAI_T_MAKSIMUM,
+    FAUCET_JUMLAH, FAUCET_JEDA_MS, APR_STAKING,
+    hex, dariHex, alamatDariPk, alamatValid, buatDompet, dompetDariSeed, Ledger
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>// Pembuat QR sederhana (byte mode, koreksi error level M, versi 1-6, mask 0)
+// cukup untuk alamat dompet dq1... (43 karakter -> versi 4). Tanpa library luar.
+(function (global) {
+  'use strict';
+  // [totalCodeword, ecPerBlok, jumlahBlok, dataCodeword] untuk level M
+  const TABEL = {
+    1: [26, 10, 1, 16], 2: [44, 16, 1, 28], 3: [70, 26, 1, 44],
+    4: [100, 18, 2, 64], 5: [134, 24, 2, 86], 6: [172, 16, 4, 108]
+  };
+  const PUSAT = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34] };
+  const SISA_BIT = { 1: 0, 2: 7, 3: 7, 4: 7, 5: 7, 6: 7 };
+
+  // Tabel Galois GF(256) primitif 0x11d
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gmul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+
+  function polinomGenerator(n) {
+    let p = [1];
+    for (let i = 0; i < n; i++) {
+      const q = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) {
+        q[j] ^= gmul(p[j], EXP[i]);
+        q[j + 1] ^= p[j];
+      }
+      p = q;
+    }
+    return p.reverse(); // koefisien pangkat tertinggi dulu, tanpa suku x^n? lihat pemakaian
+  }
+  function ecCodeword(data, nEc) {
+    const gen = polinomGenerator(nEc); // panjang nEc+1, gen[0]=1
+    const hasil = new Array(nEc).fill(0);
+    for (const byte of data) {
+      const faktor = byte ^ hasil.shift();
+      hasil.push(0);
+      for (let i = 0; i < nEc; i++) hasil[i] ^= gmul(gen[i + 1], faktor);
+    }
+    return hasil;
+  }
+
+  function buatMatriksQr(teks) {
+    const bytes = new TextEncoder().encode(teks);
+    let versi = 0;
+    for (let v = 1; v <= 6; v++) {
+      const bitPerlu = 4 + (v <= 9 ? 8 : 16) + bytes.length * 8;
+      if (bitPerlu <= TABEL[v][3] * 8) { versi = v; break; }
+    }
+    if (!versi) throw new Error('TEKS_TERLALU_PANJANG_UNTUK_QR');
+    const [totalCw, ecPerBlok, jumlahBlok, dataCw] = TABEL[versi];
+
+    // Susun bit data: mode byte 0100, panjang 8 bit, data, terminator, padding
+    const bit = [];
+    const dorong = (nilai, n) => { for (let i = n - 1; i >= 0; i--) bit.push((nilai >> i) & 1); };
+    dorong(0b0100, 4); dorong(bytes.length, 8);
+    bytes.forEach(b => dorong(b, 8));
+    dorong(0, Math.min(4, dataCw * 8 - bit.length));
+    while (bit.length % 8) bit.push(0);
+    const data = [];
+    for (let i = 0; i < bit.length; i += 8) data.push(parseInt(bit.slice(i, i + 8).join(''), 2));
+    const pad = [0xec, 0x11];
+    for (let i = 0; data.length < dataCw; i++) data.push(pad[i % 2]);
+
+    // Bagi ke blok, hitung EC, selang-seling (interleave)
+    const perBlok = dataCw / jumlahBlok;
+    const blokData = [], blokEc = [];
+    for (let b = 0; b < jumlahBlok; b++) {
+      const isi = data.slice(b * perBlok, (b + 1) * perBlok);
+      blokData.push(isi); blokEc.push(ecCodeword(isi, ecPerBlok));
+    }
+    const urut = [];
+    for (let i = 0; i < perBlok; i++) for (let b = 0; b < jumlahBlok; b++) urut.push(blokData[b][i]);
+    for (let i = 0; i < ecPerBlok; i++) for (let b = 0; b < jumlahBlok; b++) urut.push(blokEc[b][i]);
+    const bitAkhir = [];
+    urut.forEach(cw => { for (let i = 7; i >= 0; i--) bitAkhir.push((cw >> i) & 1); });
+    for (let i = 0; i < SISA_BIT[versi]; i++) bitAkhir.push(0);
+
+    // Matriks modul
+    const n = 17 + 4 * versi;
+    const m = Array.from({ length: n }, () => new Array(n).fill(null));
+    const tetap = Array.from({ length: n }, () => new Array(n).fill(false));
+    const set = (r, c, v) => { if (r >= 0 && r < n && c >= 0 && c < n) { m[r][c] = v; tetap[r][c] = true; } };
+
+    const finder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        if (r < 0 || r >= n || c < 0 || c >= n) continue;
+        const hitam = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+          (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+          (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+        set(r, c, hitam ? 1 : 0);
+      }
+    };
+    finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+    // Pola timing
+    for (let i = 8; i < n - 8; i++) { set(6, i, i % 2 === 0 ? 1 : 0); set(i, 6, i % 2 === 0 ? 1 : 0); }
+    // Pola alignment
+    const pusat = PUSAT[versi];
+    for (const r of pusat) for (const c of pusat) {
+      if ((r === 6 && c === 6) || (r === 6 && c === n - 7) || (r === n - 7 && c === 6)) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+        set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0);
+    }
+    // Modul gelap + area format (diisi belakangan)
+    set(4 * versi + 9, 8, 1);
+    for (let i = 0; i < 9; i++) { if (!tetap[8][i]) set(8, i, 0); if (!tetap[i][8]) set(i, 8, 0); }
+    for (let i = 0; i < 8; i++) { set(8, n - 1 - i, 0); set(n - 1 - i, 8, 0); }
+
+    // Tempatkan bit data zigzag dari kanan bawah, lewati kolom timing 6, mask 0
+    let idx = 0, naik = true;
+    for (let c = n - 1; c > 0; c -= 2) {
+      if (c === 6) c = 5;
+      for (let k = 0; k < n; k++) {
+        const r = naik ? n - 1 - k : k;
+        for (const cc of [c, c - 1]) {
+          if (tetap[r][cc]) continue;
+          let v = idx < bitAkhir.length ? bitAkhir[idx++] : 0;
+          if ((r + cc) % 2 === 0) v ^= 1; // mask 0
+          m[r][cc] = v; tetap[r][cc] = true;
+        }
+      }
+      naik = !naik;
+    }
+
+    // Informasi format: level M = 00, mask 000 -> data 00000, BCH + mask 0x5412
+    let format = 0b00000 << 10;
+    let sisa = format;
+    for (let i = 14; i >= 10; i--) if (sisa & (1 << i)) sisa ^= 0b10100110111 << (i - 10);
+    format = ((0b00000 << 10) | sisa) ^ 0b101010000010010;
+    const fbit = i => (format >> i) & 1;
+    // Salinan pertama mengelilingi finder kiri atas
+    const pos1 = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+    pos1.forEach(([r, c], i) => { m[r][c] = fbit(14 - i); });
+    // Salinan kedua: baris 8 kanan + kolom 8 bawah
+    for (let i = 0; i < 8; i++) m[8][n - 1 - i] = fbit(14 - i);
+    for (let i = 8; i < 15; i++) m[n - 15 + i][8] = fbit(14 - i);
+    m[4 * versi + 9][8] = 1;
+
+    return { versi, ukuran: n, modul: m };
+  }
+
+  function gambarQrKeCanvas(canvas, teks, skala) {
+    const { ukuran, modul } = buatMatriksQr(teks);
+    const tenang = 4, total = ukuran + tenang * 2;
+    skala = skala || 6;
+    canvas.width = total * skala; canvas.height = total * skala;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0f2a3d';
+    for (let r = 0; r < ukuran; r++) for (let c = 0; c < ukuran; c++)
+      if (modul[r][c]) ctx.fillRect((c + tenang) * skala, (r + tenang) * skala, skala, skala);
+    return ukuran;
+  }
+
+  global.DQQr = { buatMatriksQr, gambarQrKeCanvas, _ecCodeword: ecCodeword, _EXP: EXP, _LOG: LOG };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>const C = window.DQCore;
 const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('id-ID');
+const fmt = n => Math.round(n).toLocaleString('id-ID');
+const fmtHarga = n => n.toLocaleString('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 let ledger, dompet = null, dompetDemo = null, cpTerakhir = null;
+let kontak = [];
 
 function simpan() {
   localStorage.setItem('dq-ledger', ledger.ekspor());
   if (dompet) localStorage.setItem('dq-dompet', JSON.stringify({ seed: C.hex(dompet.seed), edSk: C.hex(dompet.edSk) }));
   if (dompetDemo) localStorage.setItem('dq-demo', JSON.stringify({ seed: C.hex(dompetDemo.seed), edSk: C.hex(dompetDemo.edSk) }));
+  localStorage.setItem('dq-kontak', JSON.stringify(kontak));
 }
 function muat() {
   const l = localStorage.getItem('dq-ledger');
   ledger = l ? C.Ledger.impor(l) : new C.Ledger();
+  try { ledger.siapkanPool(); } catch (e) { /* suplai tidak cukup: pool tidak dibuat */ }
   const d = localStorage.getItem('dq-dompet');
   if (d) { const o = JSON.parse(d); dompet = C.dompetDariSeed(o.seed, o.edSk); ledger.daftarDompet(dompet); }
   const dm = localStorage.getItem('dq-demo');
   if (dm) { const o = JSON.parse(dm); dompetDemo = C.dompetDariSeed(o.seed, o.edSk); ledger.daftarDompet(dompetDemo); }
+  try { kontak = JSON.parse(localStorage.getItem('dq-kontak') || '[]'); } catch (e) { kontak = []; }
 }
+const pendek = a => '<span class="mono" style="padding:2px 6px">' + String(a).slice(0, 14) + '…</span>';
+const pesan = (id, ok, teks) => { $(id).innerHTML = '<span class="' + (ok ? 'ok' : 'gagal') + '">' + teks + '</span>'; };
+const ARTI = {
+  SALDO_TIDAK_CUKUP: 'Saldo tidak cukup.', ALAMAT_BELUM_TERDAFTAR: 'Alamat tujuan belum terdaftar di jaringan percobaan ini.',
+  TANDA_TANGAN_PALSU: 'Tanda tangan ditolak.', DOUBLE_SPEND_ATAU_REPLAY: 'Transaksi ganda ditolak.',
+  SUPLAI_MAKSIMUM_TERCAPAI: 'Suplai maksimum 100.000.000 ORK sudah tercapai, ditolak.',
+  FAUCET_BELUM_SIAP: 'Faucet belum siap, maksimal sekali per 24 jam.',
+  JUMLAH_TIDAK_VALID: 'Jumlah tidak valid.', JUMLAH_TERLALU_KECIL: 'Jumlah terlalu kecil untuk swap.',
+  SLIPPAGE_MELEWATI_BATAS: 'Harga bergerak melewati batas slippage, swap dibatalkan.',
+  POOL_BELUM_SIAP: 'Pool swap belum siap.', DURASI_TIDAK_VALID: 'Jangka waktu staking tidak valid.',
+  STAKE_SUDAH_DIBUKA: 'Staking ini sudah dibuka.'
+};
+const arti = e => ARTI[e.message] || ('Ditolak: ' + e.message);
+
+function teksBlok(b) {
+  const pill = b.status ? ' <span class="pill ' + (b.status === 'final' ? 'final' : 'tunggu') + '">' + (b.status === 'final' ? 'FINAL · ANTI-KUANTUM' : 'MENUNGGU CHECKPOINT') + '</span>' : '';
+  const kaki = '<div class="kecil">Blok #' + b.tinggi + ' · ' + new Date(b.waktu).toLocaleString('id-ID') + ' · hash ' + b.hash.slice(0, 16) + '…</div>';
+  if (b.jenis === 'mint') return '<div class="tx"><b>+' + fmt(b.jumlah) + ' ORK</b> ' + (b.alasan || 'faucet') + ' ke ' + pendek(b.ke) + kaki + '</div>';
+  if (b.jenis === 'pool') return '<div class="tx"><b>Pool swap dibuat</b> ' + fmt(b.cadanganOrk) + ' ORK + ' + fmt(b.cadanganT) + ' tUSDT, alokasi imbalan staking ' + fmt(b.alokasiImbalan) + ' ORK' + kaki + '</div>';
+  if (b.jenis === 'checkpoint') return '<div class="tx"><b>Checkpoint Dilithium</b> <span class="pill final">FINAL · ANTI-KUANTUM</span><div class="kecil">Blok #' + b.tinggi + ' · ' + b.jumlahTx + ' transaksi disahkan · tanda tangan ' + fmt(b.byte) + ' byte</div></div>';
+  if (b.jenis === 'swap') {
+    const masuk = b.arah === 'ork-ke-t' ? fmt(b.jumlahMasuk) + ' ORK → ' + fmt(b.jumlahKeluar) + ' tUSDT' : fmt(b.jumlahMasuk) + ' tUSDT → ' + fmt(b.jumlahKeluar) + ' ORK';
+    return '<div class="tx"><b>Swap ' + masuk + '</b>' + pill + '<div class="kecil">Blok #' + b.tinggi + ' · slippage ' + b.slippagePersen + '% · harga sesudah ' + fmtHarga(b.hargaSesudah) + ' tUSDT/ORK</div></div>';
+  }
+  if (b.jenis === 'stake') return '<div class="tx"><b>Staking ' + fmt(b.jumlah) + ' ORK</b> ' + b.durasiHari + ' hari (' + b.aprPersen + '%/tahun)' + pill + kaki + '</div>';
+  if (b.jenis === 'unstake') return '<div class="tx"><b>Buka staking +' + fmt(b.jumlah + b.imbalan) + ' ORK</b> (pokok ' + fmt(b.jumlah) + ' + imbalan ' + fmt(b.imbalan) + ')' + pill + kaki + '</div>';
+  const masuk = dompet && b.ke === dompet.alamat;
+  return '<div class="tx"><b>' + (masuk ? '+' : '−') + fmt(b.jumlah) + ' ORK</b> ' + (masuk ? 'dari ' + pendek(b.dari) : 'ke ' + pendek(b.ke)) + pill +
+    '<div class="kecil">Blok #' + b.tinggi + ' · transaksi ' + b.byte + ' byte · hash ' + (b.hashTx || b.hash).slice(0, 16) + '…</div></div>';
+}
+
+function gambarGrafik() {
+  const cv = $('grafikHarga'); if (!cv) return;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const data = ledger.riwayatHarga;
+  ctx.fillStyle = '#5b7a8d'; ctx.font = '22px system-ui';
+  if (!data.length) { ctx.fillText('Belum ada data harga.', 20, 40); return; }
+  const harga = data.map(d => d.harga);
+  let min = Math.min(...harga), maks = Math.max(...harga);
+  if (maks - min < 0.0001) { maks += 0.00005; min -= 0.00005; }
+  const pad = 30;
+  const X = i => data.length === 1 ? W / 2 : pad + i * (W - pad * 2) / (data.length - 1);
+  const Y = h => H - pad - (h - min) / (maks - min) * (H - pad * 2);
+  ctx.strokeStyle = '#d7e8f2'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, Y(min)); ctx.lineTo(W - pad, Y(min)); ctx.stroke();
+  ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 3; ctx.beginPath();
+  data.forEach((d, i) => i ? ctx.lineTo(X(i), Y(d.harga)) : ctx.moveTo(X(i), Y(d.harga)));
+  ctx.stroke();
+  ctx.fillStyle = '#06b6d4';
+  data.forEach((d, i) => { ctx.beginPath(); ctx.arc(X(i), Y(d.harga), 5, 0, 7); ctx.fill(); });
+  ctx.fillStyle = '#075985'; ctx.font = 'bold 22px system-ui';
+  ctx.fillText(fmtHarga(harga[harga.length - 1]) + ' tUSDT/ORK', pad, 28);
+  ctx.fillStyle = '#5b7a8d'; ctx.font = '18px system-ui';
+  ctx.fillText('terendah ' + fmtHarga(min) + ' · tertinggi ' + fmtHarga(maks) + ' · ' + data.length + ' titik', pad, H - 8);
+}
+
+function kuotasiTampil() {
+  if (!ledger.pool) { $('swapKuotasi').textContent = ''; return; }
+  const arah = $('swapArah').value, j = parseInt($('swapJumlah').value, 10);
+  if (!(j > 0)) { $('swapKuotasi').textContent = ''; return; }
+  try {
+    const q = ledger.kuotasiSwap(arah, j);
+    const satuanKeluar = arah === 'ork-ke-t' ? 'tUSDT' : 'ORK';
+    pesan('swapKuotasi', q.slippagePersen < 5,
+      'Perkiraan dapat: <b>' + fmt(q.keluar) + ' ' + satuanKeluar + '</b> · slippage ' + q.slippagePersen.toFixed(2) + '%' +
+      (q.slippagePersen >= 5 ? ' — besar, jumlah swap terlalu besar untuk pool ini.' : ''));
+  } catch (e) { pesan('swapKuotasi', false, arti(e)); }
+}
+function perkiraanStake() {
+  const j = parseInt($('stakeJumlah').value, 10), hari = parseInt($('stakeDurasi').value, 10);
+  if (!(j > 0) || !C.APR_STAKING[hari]) { $('stakePerkiraan').textContent = ''; return; }
+  const imbalan = Math.floor(j * C.APR_STAKING[hari] / 100 * hari / 365);
+  pesan('stakePerkiraan', true, 'Perkiraan imbalan percobaan saat jatuh tempo: <b>' + fmt(imbalan) + ' ORK</b> (dari alokasi terbatas, bukan uang asli).');
+}
+
 function gambar() {
+  const st = ledger.statistik();
   $('suplaiMaks').textContent = fmt(C.SUPLAI_MAKSIMUM) + ' ORK';
-  $('beredar').textContent = fmt(ledger.beredar) + ' ORK';
-  $('sisa').textContent = fmt(ledger.sisaSuplai()) + ' ORK';
-  $('barSuplai').style.width = Math.max(0.3, ledger.beredar / C.SUPLAI_MAKSIMUM * 100) + '%';
-  $('tinggiBlok').textContent = fmt(ledger.blok.length);
+  $('beredar').textContent = fmt(st.beredar) + ' ORK';
+  $('sisa').textContent = fmt(st.sisaSuplai) + ' ORK';
+  $('statTerkunci').textContent = fmt(st.terkunciStaking) + ' ORK';
+  $('statHarga').textContent = st.hargaOrk ? fmtHarga(st.hargaOrk) + ' tUSDT' : '-';
+  $('barSuplai').style.width = Math.max(0.3, st.beredar / C.SUPLAI_MAKSIMUM * 100) + '%';
+  $('tinggiBlok').textContent = fmt(st.tinggiBlok);
+  $('statTx').textContent = fmt(st.totalTransaksi);
+  $('statDompet').textContent = fmt(st.jumlahDompet);
   if (!dompet) return;
   $('kartuBuat').style.display = 'none'; $('isi').style.display = 'block';
   $('alamat').textContent = dompet.alamat;
   $('saldo').textContent = fmt(ledger.saldo(dompet.alamat));
+  $('saldoT').textContent = fmt(ledger.saldoT(dompet.alamat));
   if (dompetDemo) {
     $('alamatDemo').textContent = dompetDemo.alamat;
     $('saldoDemo').textContent = fmt(ledger.saldo(dompetDemo.alamat)) + ' ORK';
   }
+  try { window.DQQr.gambarQrKeCanvas($('qrCanvas'), dompet.alamat, 6); } catch (e) { /* QR gagal tidak menghalangi aplikasi */ }
+  const siap = ledger.faucetSiapPada(dompet.alamat);
+  $('btnFaucet').disabled = Date.now() < siap;
+  $('infoFaucet').textContent = Date.now() < siap
+    ? 'Faucet berikutnya siap ' + new Date(siap).toLocaleString('id-ID') + ' (maksimal sekali per 24 jam).'
+    : 'Faucet siap diambil. Maksimal sekali per 24 jam per alamat.';
+  // Pool & swap
+  if (ledger.pool) {
+    $('poolIsi').textContent = fmt(ledger.pool.cadanganOrk) + ' ORK + ' + fmt(ledger.pool.cadanganT) + ' tUSDT';
+    $('poolHarga').textContent = fmtHarga(ledger.hargaPool()) + ' tUSDT';
+  }
+  kuotasiTampil(); perkiraanStake(); gambarGrafik();
+  // Staking
+  $('stakeTotal').textContent = fmt(st.terkunciStaking) + ' ORK';
+  $('stakeCadangan').textContent = fmt(st.cadanganImbalan) + ' ORK';
+  const stakesSaya = ledger.stakesAlamat(dompet.alamat).slice().reverse();
+  $('daftarStake').innerHTML = stakesSaya.length ? stakesSaya.map(s => {
+    if (s.status === 'selesai')
+      return '<div class="tx"><b>' + fmt(s.jumlah) + ' ORK</b> ' + s.durasiHari + ' hari <span class="pill final">SELESAI</span><div class="kecil">Imbalan dibayar ' + fmt(s.imbalanDibayar) + ' ORK</div></div>';
+    const matang = Date.now() >= s.jatuhTempo;
+    return '<div class="tx"><b>' + fmt(s.jumlah) + ' ORK</b> ' + s.durasiHari + ' hari (' + s.aprPersen + '%/tahun) ' +
+      '<span class="pill ' + (matang ? 'final' : 'tunggu') + '">' + (matang ? 'JATUH TEMPO' : 'TERKUNCI') + '</span>' +
+      '<div class="kecil">Jatuh tempo ' + new Date(s.jatuhTempo).toLocaleString('id-ID') + ' · imbalan terakumulasi ±' + fmt(ledger.imbalanStake(s)) + ' ORK</div>' +
+      '<div class="baris"><button class="sekunder" data-unstake="' + s.id + '">' + (matang ? 'Buka + Ambil Imbalan' : 'Buka Sekarang (Imbalan Hangus)') + '</button></div></div>';
+  }).join('') : '<p class="catatan">Belum ada staking.</p>';
+  document.querySelectorAll('[data-unstake]').forEach(btn => btn.onclick = () => {
+    try {
+      const r = ledger.unstake(parseInt(btn.dataset.unstake, 10));
+      simpan(); gambar();
+      pesan('hasilStake', true, 'Staking dibuka: pokok ' + fmt(r.pokok) + ' ORK kembali' +
+        (r.matang ? ' + imbalan percobaan ' + fmt(r.imbalan) + ' ORK.' : '. Dibuka sebelum jatuh tempo, imbalan hangus.'));
+    } catch (e) { pesan('hasilStake', false, arti(e)); }
+  });
+  // Buku alamat
+  $('daftarKontak').innerHTML = kontak.length ? kontak.map((k, i) =>
+    '<div class="tx"><b>' + k.nama.replace(/</g, '&lt;') + '</b> ' + pendek(k.alamat) +
+    '<div class="baris"><button class="sekunder" data-kontak-pakai="' + i + '">Kirim ke Sini</button>' +
+    '<button class="sekunder" data-kontak-hapus="' + i + '">Hapus</button></div></div>').join('')
+    : '<p class="catatan">Belum ada kontak tersimpan.</p>';
+  document.querySelectorAll('[data-kontak-pakai]').forEach(btn => btn.onclick = () => {
+    $('tujuan').value = kontak[parseInt(btn.dataset.kontakPakai, 10)].alamat;
+    pesan('hasilKirim', true, 'Alamat tujuan diisi dari buku alamat.');
+  });
+  document.querySelectorAll('[data-kontak-hapus]').forEach(btn => btn.onclick = () => {
+    kontak.splice(parseInt(btn.dataset.kontakHapus, 10), 1); simpan(); gambar();
+  });
+  // Riwayat
   const menunggu = ledger.belumCheckpoint.length;
   $('btnCheckpoint').disabled = menunggu === 0;
   $('btnCheckpoint').textContent = 'Buat Checkpoint Dilithium' + (menunggu ? ' (' + menunggu + ' tx menunggu)' : '');
-  const riwayat = ledger.blok.slice(-15).reverse();
-  $('daftarTx').innerHTML = riwayat.length ? riwayat.map(b => {
-    if (b.jenis === 'mint') return '<div class="tx"><b>+' + fmt(b.jumlah) + ' ORK</b> faucet ke ' + pendek(b.ke) + '<div class="kecil">Blok #' + b.tinggi + ' · coin baru dicetak dari suplai · hash ' + b.hash.slice(0, 16) + '…</div></div>';
-    if (b.jenis === 'checkpoint') return '<div class="tx"><b>Checkpoint Dilithium</b> <span class="pill final">FINAL · ANTI-KUANTUM</span><div class="kecil">Blok #' + b.tinggi + ' · ' + b.jumlahTx + ' transaksi disahkan · tanda tangan ' + fmt(b.byte) + ' byte</div></div>';
-    const masuk = b.ke === dompet.alamat;
-    return '<div class="tx"><b>' + (masuk ? '+' : '−') + fmt(b.jumlah) + ' ORK</b> ' + (masuk ? 'dari ' + pendek(b.dari) : 'ke ' + pendek(b.ke)) +
-      ' <span class="pill ' + (b.status === 'final' ? 'final' : 'tunggu') + '">' + (b.status === 'final' ? 'FINAL · ANTI-KUANTUM' : 'MENUNGGU CHECKPOINT') + '</span>' +
-      '<div class="kecil">Blok #' + b.tinggi + ' · transaksi ' + b.byte + ' byte · hash ' + b.hashTx.slice(0, 16) + '…</div></div>';
-  }).join('') : '<p class="catatan">Belum ada transaksi.</p>';
+  const sumber = $('filterRiwayat').value === 'semua' ? ledger.blok : ledger.riwayatAlamat(dompet.alamat);
+  const riwayat = sumber.slice(-30).reverse();
+  $('daftarTx').innerHTML = riwayat.length ? riwayat.map(teksBlok).join('') : '<p class="catatan">Belum ada transaksi.</p>';
 }
-const pendek = a => '<span class="mono" style="padding:2px 6px">' + a.slice(0, 14) + '…</span>';
-const pesan = (id, ok, teks) => { $(id).innerHTML = '<span class="' + (ok ? 'ok' : 'gagal') + '">' + teks + '</span>'; };
 
+function siapkanDompetBaru() {
+  if (!dompetDemo) { dompetDemo = C.buatDompet(); ledger.daftarDompet(dompetDemo); }
+}
 $('btnBuat').onclick = () => {
   dompet = C.buatDompet(); ledger.daftarDompet(dompet);
-  if (!dompetDemo) { dompetDemo = C.buatDompet(); ledger.daftarDompet(dompetDemo); }
+  siapkanDompetBaru();
   ledger.mint(dompet.alamat, 1000, 'faucet awal');
   simpan(); gambar();
   pesan('hasilKirim', true, 'Dompet jadi, bonus faucet percobaan 1.000 ORK masuk.');
 };
+$('btnImpor').onclick = () => {
+  const teks = $('imporSeed').value.trim();
+  const bagian = teks.split(':');
+  if (bagian.length !== 2 || !/^[0-9a-f]{64}$/i.test(bagian[0]) || !/^[0-9a-f]{64}$/i.test(bagian[1]))
+    return pesan('hasilImpor', false, 'Format seed tidak benar. Harus seed:edSk, masing-masing 64 huruf hex.');
+  try {
+    dompet = C.dompetDariSeed(bagian[0].toLowerCase(), bagian[1].toLowerCase());
+    ledger.daftarDompet(dompet);
+    siapkanDompetBaru();
+    simpan(); gambar();
+    pesan('hasilKirim', true, 'Dompet berhasil diimpor: ' + dompet.alamat.slice(0, 14) + '…');
+  } catch (e) { pesan('hasilImpor', false, 'Impor gagal: ' + e.message); }
+};
 $('btnSalin').onclick = () => navigator.clipboard && navigator.clipboard.writeText(dompet.alamat);
 $('btnFaucet').onclick = () => {
-  try { ledger.mint(dompet.alamat, 100, 'faucet'); simpan(); gambar(); pesan('hasilKirim', true, '100 ORK dari faucet masuk. Beredar sekarang ' + fmt(ledger.beredar) + ' dari 100.000.000 ORK.'); }
-  catch (e) { pesan('hasilKirim', false, 'Ditolak: ' + e.message); }
+  try {
+    ledger.klaimFaucet(dompet.alamat);
+    simpan(); gambar();
+    pesan('hasilKirim', true, '100 ORK + 100 tUSDT dari faucet masuk. Faucet berikutnya 24 jam lagi.');
+  } catch (e) { pesan('hasilKirim', false, arti(e)); }
 };
 $('btnTujuanDemo').onclick = () => { $('tujuan').value = dompetDemo.alamat; };
 $('btnKirim').onclick = () => {
@@ -369,18 +943,59 @@ $('btnKirim').onclick = () => {
     ledger.terimaTransfer(tx);
     simpan(); gambar();
     pesan('hasilKirim', true, 'Terkirim ' + fmt(j) + ' ORK. Ukuran transaksi hanya <b>' + tx.length + ' byte</b>. Status: menunggu checkpoint Dilithium.');
-  } catch (e) {
-    const arti = { SALDO_TIDAK_CUKUP: 'Saldo tidak cukup.', ALAMAT_BELUM_TERDAFTAR: 'Alamat tujuan belum terdaftar di jaringan percobaan ini.', TANDA_TANGAN_PALSU: 'Tanda tangan ditolak.', DOUBLE_SPEND_ATAU_REPLAY: 'Transaksi ganda ditolak.' };
-    pesan('hasilKirim', false, arti[e.message] || ('Ditolak: ' + e.message));
-  }
+  } catch (e) { pesan('hasilKirim', false, arti(e)); }
 };
+$('btnKontakSimpan').onclick = () => {
+  const nama = $('kontakNama').value.trim(), alamat = $('kontakAlamat').value.trim();
+  if (!nama) return pesan('hasilKirim', false, 'Isi nama kontak dulu.');
+  if (!C.alamatValid(alamat)) return pesan('hasilKirim', false, 'Alamat kontak tidak valid.');
+  kontak.push({ nama, alamat });
+  $('kontakNama').value = ''; $('kontakAlamat').value = '';
+  simpan(); gambar();
+  pesan('hasilKirim', true, 'Kontak ' + nama.replace(/</g, '&lt;') + ' tersimpan di buku alamat.');
+};
+$('swapArah').onchange = kuotasiTampil;
+$('swapJumlah').oninput = kuotasiTampil;
+$('btnSwap').onclick = () => {
+  const arah = $('swapArah').value, j = parseInt($('swapJumlah').value, 10);
+  if (!(j > 0)) return pesan('hasilSwap', false, 'Jumlah swap harus lebih dari 0.');
+  try {
+    const q = ledger.kuotasiSwap(arah, j);
+    const r = ledger.swap(dompet.alamat, arah, j, Math.floor(q.keluar * 0.99));
+    simpan(); gambar();
+    const satuan = arah === 'ork-ke-t' ? 'tUSDT' : 'ORK';
+    pesan('hasilSwap', true, 'Swap berhasil: dapat <b>' + fmt(r.keluar) + ' ' + satuan + '</b>, slippage ' +
+      r.slippagePersen.toFixed(2) + '%, harga pool sekarang ' + fmtHarga(r.hargaSesudah) + ' tUSDT/ORK.');
+  } catch (e) { pesan('hasilSwap', false, arti(e)); }
+};
+$('stakeJumlah').oninput = perkiraanStake;
+$('stakeDurasi').onchange = perkiraanStake;
+$('btnStake').onclick = () => {
+  const j = parseInt($('stakeJumlah').value, 10), hari = parseInt($('stakeDurasi').value, 10);
+  if (!(j > 0)) return pesan('hasilStake', false, 'Jumlah staking harus lebih dari 0.');
+  try {
+    const s = ledger.stake(dompet.alamat, j, hari);
+    simpan(); gambar();
+    pesan('hasilStake', true, 'Staking terkunci: ' + fmt(j) + ' ORK selama ' + hari + ' hari (' + s.aprPersen +
+      '%/tahun). Jatuh tempo ' + new Date(s.jatuhTempo).toLocaleString('id-ID') + '.');
+  } catch (e) { pesan('hasilStake', false, arti(e)); }
+};
+$('btnSeed').onclick = () => {
+  const el = $('seedTampil');
+  if (el.style.display === 'none') {
+    el.textContent = C.hex(dompet.seed) + ':' + C.hex(dompet.edSk);
+    el.style.display = 'block';
+    $('btnSeed').textContent = 'Sembunyikan Seed';
+  } else { el.style.display = 'none'; el.textContent = ''; $('btnSeed').textContent = 'Tampilkan Seed Saya'; }
+};
+$('filterRiwayat').onchange = gambar;
 $('btnCheckpoint').onclick = () => {
   try {
     cpTerakhir = ledger.checkpoint(dompet);
     simpan(); gambar();
     $('btnVerif').disabled = false; $('btnPalsu').disabled = false;
     pesan('hasilCheckpoint', true, 'Checkpoint jadi. Satu tanda tangan Dilithium <b>' + fmt(cpTerakhir.sig.length) + ' byte</b> mengesahkan <b>' + cpTerakhir.jumlahTx + ' transaksi</b> = <b>±' + Math.round(cpTerakhir.sig.length / cpTerakhir.jumlahTx) + ' byte per transaksi</b>. Semua final anti-kuantum.');
-  } catch (e) { pesan('hasilCheckpoint', false, 'Ditolak: ' + e.message); }
+  } catch (e) { pesan('hasilCheckpoint', false, arti(e)); }
 };
 $('btnVerif').onclick = () => pesan('hasilVerif', ledger.verifikasiCheckpoint(cpTerakhir, dompet.dqPk),
   ledger.verifikasiCheckpoint(cpTerakhir, dompet.dqPk) ? 'Verifikasi lulus: tanda tangan Dilithium asli dan cocok.' : 'Verifikasi gagal.');
@@ -389,7 +1004,10 @@ $('btnPalsu').onclick = () => {
   const ok = ledger.verifikasiCheckpoint({ pesan: cpTerakhir.pesan, sig: palsu }, dompet.dqPk);
   pesan('hasilVerif', !ok, ok ? 'Bahaya: tanda tangan palsu diterima!' : 'Tanda tangan palsu ditolak. Ubah 1 byte saja verifikasi Dilithium gagal.');
 };
-$('btnReset').onclick = () => { localStorage.removeItem('dq-ledger'); localStorage.removeItem('dq-dompet'); localStorage.removeItem('dq-demo'); location.reload(); };
+$('btnReset').onclick = () => {
+  ['dq-ledger', 'dq-dompet', 'dq-demo', 'dq-kontak'].forEach(k => localStorage.removeItem(k));
+  location.reload();
+};
 
 muat(); gambar();
 </script>
