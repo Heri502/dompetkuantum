@@ -400,6 +400,23 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div>
 </section>
 
+<section class="bagian" id="bagianKontrak">
+<h2>Smart Contract ORKA</h2>
+<div class="kartu">
+<p class="catatan" style="margin-top:0">Kontrak dapat diprogram seperti Ethereum/Solana: Token, NFT, Escrow, Voting, dan kontrak kustom terstruktur. Panggilan yang tidak bertabrakan jalan di <b>lane paralel</b>, gas membatasi loop, revert mengembalikan state, dan kontrak tidak bisa mencetak ORK melebihi suplai terkunci 100.000.000. Data di bawah dari server testnet antar HP; bila server tidak terjangkau, tampil kontrak lokal perangkat ini.</p>
+<table>
+<tr><td class="label" style="padding:13px 0">Kontrak terdeploy</td><td class="nilai" id="kontrakTotal">-</td></tr>
+<tr><td class="label" style="padding:13px 0">Total panggilan kontrak</td><td class="nilai" id="kontrakPanggilan">-</td></tr>
+<tr><td class="label" style="padding:13px 0">Sumber data</td><td class="nilai" id="kontrakSumber">memeriksa…</td></tr>
+</table>
+<h3 style="margin:16px 0 8px">Kontrak Terbaru</h3>
+<div id="daftarKontrakExplorer"><p class="catatan">Memuat kontrak…</p></div>
+<h3 style="margin:16px 0 8px">Panggilan Kontrak Terbaru</h3>
+<div id="daftarPanggilanExplorer"><p class="catatan">Memuat panggilan…</p></div>
+<div class="baris"><a href="index.html" style="flex:1;text-decoration:none"><button class="utama" style="width:100%">Deploy Kontrak di Wallet ORKA</button></a></div>
+</div>
+</section>
+
 <section class="bagian" id="bagianBlok">
 <div class="kartu" style="padding:0;overflow:hidden">
 <div class="kepalaDaftar"><span class="judulDaftar">BLOK TERBARU</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
@@ -705,7 +722,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
     statistik() {
       return {
         tinggiBlok: this.blok.length,
-        totalTransaksi: this.blok.filter(b => ['transfer', 'swap', 'stake', 'unstake'].includes(b.jenis)).length,
+        totalTransaksi: this.blok.filter(b => ['transfer', 'swap', 'stake', 'unstake', 'kontrak-deploy', 'kontrak-panggil', 'kontrak-revert'].includes(b.jenis)).length,
         beredar: this.beredar,
         sisaSuplai: this.sisaSuplai(),
         terkunciStaking: this.totalTerkunci(),
@@ -714,6 +731,8 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
         cadanganPoolT: this.pool ? this.pool.cadanganT : 0,
         hargaOrk: this.hargaPool(),
         jumlahDompet: this.akun.size,
+        jumlahKontrak: this.kontrak ? this.kontrak.size : 0,
+        totalPanggilanKontrak: this.totalPanggilanKontrak || 0,
         menungguCheckpoint: this.belumCheckpoint.length
       };
     }
@@ -756,6 +775,9 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
         blok: this.blok, pool: this.pool, riwayatHarga: this.riwayatHarga,
         stakes: this.stakes, idStakeBerikut: this.idStakeBerikut,
         cadanganImbalan: this.cadanganImbalan, faucetTerakhir: this.faucetTerakhir,
+        kontrak: this.kontrak ? [...this.kontrak.entries()] : [],
+        idKontrakBerikut: this.idKontrakBerikut || 1,
+        totalPanggilanKontrak: this.totalPanggilanKontrak || 0,
         belumCheckpoint: this.belumCheckpoint.map(hex)
       });
     }
@@ -773,6 +795,9 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
       l.idStakeBerikut = d.idStakeBerikut || (l.stakes.length + 1);
       l.cadanganImbalan = d.cadanganImbalan || 0;
       l.faucetTerakhir = d.faucetTerakhir || {};
+      l.kontrak = new Map(d.kontrak || []);
+      l.idKontrakBerikut = d.idKontrakBerikut || 1;
+      l.totalPanggilanKontrak = d.totalPanggilanKontrak || 0;
       l.belumCheckpoint = (d.belumCheckpoint || []).map(dariHex);
       return l;
     }
@@ -858,7 +883,8 @@ function simpanLedger() {
 // ---------- Label jenis ----------
 const LABEL = {
   mint: 'Faucet / Mint', pool: 'Pool Swap Dibuat', transfer: 'Transfer', swap: 'Swap',
-  stake: 'Staking', unstake: 'Buka Staking', checkpoint: 'Checkpoint Dilithium', jembatan: 'Jembatan'
+  stake: 'Staking', unstake: 'Buka Staking', checkpoint: 'Checkpoint Dilithium', jembatan: 'Jembatan',
+  'kontrak-deploy': 'Deploy Kontrak', 'kontrak-panggil': 'Panggil Kontrak', 'kontrak-revert': 'Kontrak Revert'
 };
 const IKON = { mint: 'F', pool: 'P', transfer: '→', swap: '⇄', stake: 'S', unstake: 'U', checkpoint: '✓', jembatan: 'J' };
 const jenisTampil = b => (b.hashTx && metaJenis[b.hashTx]) || b.jenis;
@@ -1768,6 +1794,49 @@ async function muatServer() {
 }
 muatServer();
 setInterval(muatServer, 15000);
+
+// ---------- Smart contract: server antar HP + cadangan lokal ----------
+async function muatKontrakExplorer() {
+  const elK = $('daftarKontrakExplorer'), elP = $('daftarPanggilanExplorer');
+  if (!elK || !elP) return;
+  try {
+    const [rk, rp] = await Promise.all([
+      fetch(API_SERVER + '/contracts?limit=10'), fetch(API_SERVER + '/contracts/calls?limit=10')
+    ]);
+    const dk = await rk.json(), dp = await rp.json();
+    if (!dk.ok || !dp.ok) throw new Error('server kontrak error');
+    $('kontrakTotal').textContent = fmt(dk.totalKontrak);
+    $('kontrakPanggilan').textContent = fmt(dk.totalPanggilan);
+    $('kontrakSumber').textContent = 'server testnet antar HP';
+    elK.innerHTML = dk.items.length ? dk.items.map(k =>
+      '<div class="tx"><b>' + esc(k.nama) + '</b> <span class="pill bot">' + esc(k.template.toUpperCase()) + '</span>' +
+      '<div class="kecil">' + pendekAlamat(k.alamat) + ' · pemilik ' + pendekAlamat(k.pemilik) + ' · ' + fmt(k.panggilan) +
+      ' panggilan · saldo server ' + fmt(k.saldoOrk) + ' ORK</div></div>').join('')
+      : '<p class="catatan">Belum ada kontrak di server. Deploy dari Wallet ORKA.</p>';
+    elP.innerHTML = dp.items.length ? dp.items.map(p =>
+      '<div class="tx"><b>' + (p.sukses ? 'Panggil' : 'REVERT') + ' .' + esc(p.method) + '()</b>' +
+      '<div class="kecil">' + pendekAlamat(p.alamat) + ' · gas ' + fmt(p.gas) +
+      (p.events && p.events.length ? ' · event ' + p.events.map(e => esc(e.nama)).join(', ') : '') +
+      (p.pesan ? ' · ' + esc(p.pesan) : '') + '</div></div>').join('')
+      : '<p class="catatan">Belum ada panggilan kontrak di server.</p>';
+  } catch (e) {
+    const lokal = ledger && ledger.kontrak ? [...ledger.kontrak.values()] : [];
+    $('kontrakTotal').textContent = fmt(lokal.length);
+    $('kontrakPanggilan').textContent = fmt((ledger && ledger.totalPanggilanKontrak) || 0);
+    $('kontrakSumber').textContent = 'ledger lokal perangkat ini';
+    elK.innerHTML = lokal.length ? lokal.slice(-10).reverse().map(k =>
+      '<div class="tx"><b>' + esc(k.nama) + '</b> <span class="pill bot">' + esc(k.template.toUpperCase()) + '</span>' +
+      '<div class="kecil">' + pendekAlamat(k.alamat) + ' · ' + fmt(k.panggilan) + ' panggilan</div></div>').join('')
+      : '<p class="catatan">Belum ada kontrak lokal. Deploy dari Wallet ORKA.</p>';
+    const panggilanLokal = ledger ? ledger.blok.filter(b => b.jenis && b.jenis.startsWith('kontrak-')).slice(-10).reverse() : [];
+    elP.innerHTML = panggilanLokal.length ? panggilanLokal.map(b =>
+      '<div class="tx"><b>' + esc(labelJenis(b)) + (b.method ? ' .' + esc(b.method) + '()' : '') + '</b>' +
+      '<div class="kecil">Blok #' + b.tinggi + ' · gas ' + fmt(b.gasTerpakai || 0) + '</div></div>').join('')
+      : '<p class="catatan">Belum ada panggilan kontrak lokal.</p>';
+  }
+}
+muatKontrakExplorer();
+setInterval(muatKontrakExplorer, 20000);
 </script>
 </body>
 </html>

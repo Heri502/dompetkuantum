@@ -30,3 +30,11 @@ Ini **jaringan percobaan/testnet** yang berjalan di perangkat pengguna. Coin ORK
 Kriptografi: ML-DSA-44 via @noble/post-quantum, Ed25519 + SHA-256 via @noble.
 
 Tampilan gaya Rabby Wallet: beranda Total Saldo + grid menu (Tukar, Jembatan, Kirim, Menerima, Perps, Peminjaman, Setoran Gas, Transaksi, Staking, Statistik), layar Swap dengan slider persen, toleransi slippage, dan saklar Perlindungan MEV. Semua menu berfungsi sebatas testnet percobaan ini.
+
+## Smart Contract (19 Des 2026)
+- Mesin kontrak `kontrak.js`: template Token (mirip ERC-20), NFT, Escrow, Voting, dan Kontrak Kustom DSL JSON terstruktur tervalidasi (tanpa eval bebas, tanpa operasi mint ORK).
+- Keamanan: deploy/panggil tulis wajib tanda tangan Dilithium ML-DSA-44 + nonce anti-replay (batch 1 tanda tangan per pemanggil), kunci anti-reentrancy, gas + batas langkah, revert atomik, aritmetika BigInt anti overflow/underflow, variabel pemilik kustom terkunci, cek izin pemilik, input divalidasi. Server: tanda tangan + nonce + rate limit (deploy 10/menit, panggil 60/menit per alamat+IP).
+- Skala: lane paralel ala Solana (konflik state antre, tak bertabrakan satu gelombang), batch ditutup 1 checkpoint Dilithium. Throughput terukur lokal di `test-kontrak.mjs` (2.000 panggilan tulis, 100 lane).
+- Server: `GET /contracts`, `GET /contracts/calls`, `POST /contracts/deploy`, `POST /contracts/call` di Worker orka-testnet yang sama; bot 1.105 tx/menit tetap jalan.
+- Uji: `node test-kontrak.mjs`, `node test-keamanan.mjs` (serangan lokal), `node test-keamanan-server.mjs` (serangan endpoint live).
+- Jujur: desain menutup pola serangan umum Ethereum/Solana (reentrancy, overflow, replay, mint liar, loop gas), tapi BELUM audit eksternal — tidak diklaim mustahil diretas. Testnet, bukan mainnet.
