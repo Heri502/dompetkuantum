@@ -23,3 +23,5 @@ Ini **jaringan percobaan/testnet** yang berjalan di perangkat pengguna. Coin ORK
 - `test-browser.mjs` — uji alur penuh di browser headless (31 uji).
 
 Kriptografi: ML-DSA-44 via @noble/post-quantum, Ed25519 + SHA-256 via @noble.
+
+Tampilan gaya Rabby Wallet: beranda Total Saldo + grid menu (Tukar, Jembatan, Kirim, Menerima, Perps, Peminjaman, Setoran Gas, Transaksi, Staking, Statistik), layar Swap dengan slider persen, toleransi slippage, dan saklar Perlindungan MEV. Semua menu berfungsi sebatas testnet percobaan ini.
