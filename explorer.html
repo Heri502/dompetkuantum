@@ -4,184 +4,381 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ORKA Explorer — Blockchain Live 3D (Testnet)</title>
-<meta name="description" content="Blockchain explorer live 3D coin ORKA (ORK) anti-kuantum Dilithium, suplai tetap 100.000.000. Jaringan testnet percobaan, coin belum ada harga pasar, tidak dijual.">
+<meta name="description" content="Blockchain explorer coin ORKA (ORK) anti-kuantum Dilithium, suplai tetap 100.000.000. Jaringan testnet percobaan, coin belum ada harga pasar, tidak dijual.">
 <style>
 :root{
---bg0:#050d24;--bg1:#0a1a3f;--bg2:#0d2a5e;
---kartu:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.045) 55%,rgba(255,255,255,.02));
---inset:rgba(4,12,34,.55);
---teks:#f2f7ff;--redup:#9db4dd;--redup2:#6f87b8;--garis:rgba(140,180,255,.16);
---cyan:#22d3ee;--biru:#2f7bff;--pink:#ff5fa2;--ungu:#7c5cff;
---hijau:#2ee6a8;--merah:#ff6b81;--oranye:#ffb020;
---grad:linear-gradient(120deg,#22d3ee,#2f7bff 45%,#7c5cff 75%,#ff5fa2);
---bayang:0 18px 34px -12px rgba(0,0,0,.65),0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35);
---bayangKecil:0 10px 22px -8px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.3);
+--bg:#0c100f;--bgHeader:#101614;--kartu:#161c1a;--kartu2:#1a211e;--inset:#0e1311;
+--teks:#f4f7f5;--redup:#9db0a7;--redup2:#71837a;--garis:#2b3531;--garis2:#222b27;
+--mint:#1fe89b;--mintGelap:#0e9f6e;--merah:#ff7a7a;--kuning:#e8c15a;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg0)}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);min-height:100vh;
-background:
- radial-gradient(560px 380px at 88% -6%,rgba(255,95,162,.30),transparent 62%),
- radial-gradient(640px 460px at -12% 8%,rgba(34,211,238,.34),transparent 60%),
- radial-gradient(520px 520px at 50% 108%,rgba(47,123,255,.30),transparent 62%),
- linear-gradient(168deg,var(--bg2) 0%,var(--bg1) 42%,var(--bg0) 100%);
-background-attachment:fixed}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 44px}
-.badge{display:inline-flex;align-items:center;background:linear-gradient(120deg,#ffb020,#ff7a45);color:#2a1400;font-weight:800;font-size:10px;padding:4px 10px;border-radius:999px;vertical-align:middle;margin-left:8px;letter-spacing:.07em;box-shadow:0 6px 14px -4px rgba(255,150,40,.75),inset 0 1px 0 rgba(255,255,255,.55)}
-.badge.live{background:linear-gradient(120deg,#2ee6a8,#0ea5e9);color:#03251a;box-shadow:0 6px 14px -4px rgba(46,230,168,.7),inset 0 1px 0 rgba(255,255,255,.55)}
-.titikLive{display:inline-block;width:8px;height:8px;border-radius:50%;background:#065f46;margin-right:6px;animation:denyut 1.2s ease-in-out infinite}
-@keyframes denyut{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
-.kepala{display:flex;align-items:center;gap:10px;padding:22px 0 6px;flex-wrap:wrap}
-.kepala h1{margin:0;font-size:25px;font-weight:900;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(34,211,238,.4)}
-.kepala h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.kepala .kanan{margin-left:auto;display:flex;gap:9px}
-.btnKecil{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:11px 15px;cursor:pointer;color:#bfe3ff;font-weight:800;font-size:14px;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;box-shadow:var(--bayangKecil);transition:transform .12s}
-.btnKecil:active{transform:translateY(2px) scale(.97)}
-.subJudul{color:var(--redup);font-size:14px;line-height:1.6;margin:2px 0 16px}
-.subJudul b{color:var(--teks)}
-.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:26px;padding:20px;margin-bottom:16px;box-shadow:var(--bayang);backdrop-filter:blur(8px)}
-.kartu h2{margin:0 0 6px;font-size:17.5px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.kartu h2 .kanan{margin-left:auto}
-.catatan{font-size:13.5px;color:var(--redup);line-height:1.65}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--teks);background:var(--bg);min-height:100vh}
+a{color:var(--mint);text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 40px}
+/* Header ala explorer profesional */
+header{position:sticky;top:0;z-index:30;background:var(--bgHeader);border-bottom:1px solid var(--garis2)}
+.headerDalam{max-width:760px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--teks);flex:none}
+.logoGaris{display:flex;flex-direction:column;gap:3.5px}
+.logoGaris i{display:block;width:30px;height:7px;border-radius:2px;transform:skewX(-32deg)}
+.logoGaris i:nth-child(1){background:#1fe89b}
+.logoGaris i:nth-child(2){background:#12c98a;margin-left:5px}
+.logoGaris i:nth-child(3){background:#0b9d6c}
+.logoTeks{line-height:1.08;font-weight:800;letter-spacing:.14em;font-size:15px}
+.logoTeks small{display:block;font-size:11.5px;letter-spacing:.30em;color:var(--teks);font-weight:700}
+.headerKanan{margin-left:auto;display:flex;gap:9px;align-items:center}
+.btnIkon{width:46px;height:46px;border:1px solid var(--garis);border-radius:9px;background:var(--kartu2);color:var(--teks);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.btnIkon:active{background:#232c28}
+.btnIkon svg{width:21px;height:21px}
+.pilihJaringan{height:46px;border:1px solid var(--garis);border-radius:9px;background:var(--kartu2);color:var(--teks);cursor:pointer;font-family:inherit;padding:4px 12px;text-align:left;display:flex;align-items:center;gap:10px}
+.pilihJaringan .atas{font-size:14.5px;font-weight:600;line-height:1.15}
+.pilihJaringan .bawah{font-size:10.5px;letter-spacing:.14em;color:var(--redup);font-weight:700;line-height:1.15}
+.pilihJaringan .panah{color:var(--redup);font-size:13px}
+.menuTurun{position:absolute;top:calc(100% + 6px);right:0;min-width:210px;background:#1b221f;border:1px solid var(--garis);border-radius:10px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:40}
+.menuTurun a,.menuTurun span{display:block;padding:11px 13px;border-radius:7px;color:var(--teks);font-size:15px}
+.menuTurun a:active{background:#26302b}
+.menuTurun .aktif{color:var(--mint);font-weight:700}
+.menuTurun .catatanMenu{color:var(--redup);font-size:13px;line-height:1.5}
+.rel{position:relative}
+.badgeLive{display:inline-flex;align-items:center;gap:6px;color:var(--mint);font-size:11.5px;font-weight:800;letter-spacing:.12em}
+.badgeLive i{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:denyut 1.4s ease-in-out infinite}
+@keyframes denyut{0%,100%{opacity:1}50%{opacity:.35}}
+/* Bagian & kartu */
+.bagian{margin-top:34px}
+.bagian>h2{margin:0 0 16px;font-size:25px;font-weight:650;letter-spacing:-.015em;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.bagian>h2:before{content:'';width:4px;height:22px;border-radius:3px;background:linear-gradient(180deg,#1fe89b,#0b9d6c);align-self:center;box-shadow:0 0 12px rgba(31,232,155,.45)}
+.bagian>h2 .tautanJudul{font-size:16.5px;font-weight:600;color:var(--mint);cursor:pointer}
+.kartu{background:linear-gradient(180deg,#1a211e,#141a17);border:1px solid var(--garis2);border-radius:14px;padding:20px;box-shadow:0 14px 30px -18px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.055)}
+.angkaBesar{font-size:44px;font-weight:650;letter-spacing:-.02em;line-height:1.12;font-variant-numeric:tabular-nums}
+.angkaBesar .dari{font-size:23px;color:var(--redup);font-weight:550}
+.barisBawah{margin-top:12px;font-size:16.5px;color:var(--redup)}
+.barisBawah b{color:var(--teks);font-weight:650}
+.catatan{font-size:14px;color:var(--redup);line-height:1.65}
 .catatan b{color:var(--teks)}
-/* Panggung 3D */
-.panggung{position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(140,200,255,.28);
-background:radial-gradient(420px 220px at 18% 0%,rgba(34,211,238,.28),transparent 60%),radial-gradient(420px 240px at 88% 12%,rgba(255,95,162,.24),transparent 60%),linear-gradient(180deg,#0b2150,#050f2c 78%);
-box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -24px 40px rgba(0,0,20,.55),0 22px 38px -16px rgba(0,0,0,.8)}
-canvas#rantai3d{display:block;width:100%;height:240px;cursor:pointer;touch-action:manipulation}
-.panggung .petunjuk{position:absolute;left:14px;bottom:10px;font-size:12px;font-weight:700;color:rgba(200,228,255,.85);text-shadow:0 1px 6px rgba(0,0,30,.8);pointer-events:none}
-.panggung .statusLive{position:absolute;right:14px;top:12px;font-size:12px;font-weight:900;color:#7dffd4;background:rgba(3,40,30,.55);border:1px solid rgba(46,230,168,.5);padding:5px 11px;border-radius:999px;backdrop-filter:blur(4px)}
-/* Statistik */
-.gridStat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:640px){.gridStat{grid-template-columns:repeat(4,1fr)}}
-.stat{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.04));border:1px solid var(--garis);border-radius:20px;padding:15px 16px;box-shadow:var(--bayangKecil);position:relative;overflow:hidden}
-.stat:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad);opacity:.85}
-.stat .label{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--redup);text-transform:uppercase}
-.stat .angka{font-size:21px;font-weight:900;letter-spacing:-.02em;margin-top:5px;white-space:nowrap}
-.stat .angka.kecil{font-size:17px;padding-top:3px}
-.stat .sub{font-size:12px;color:var(--redup2);font-weight:700;margin-top:3px}
-@keyframes kedip{0%{background:rgba(34,211,238,.4)}100%{background:transparent}}
-.stat.berubah{animation:kedip .9s ease}
-.barLuar{height:13px;background:rgba(4,12,34,.7);border:1px solid var(--garis);border-radius:999px;overflow:hidden;margin:14px 0 5px;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-.barDalam{height:100%;background:var(--grad);border-radius:999px;transition:width .5s;box-shadow:0 0 12px rgba(34,211,238,.8),inset 0 1px 0 rgba(255,255,255,.6)}
-/* Cari */
+.subJudul{color:var(--redup);font-size:14.5px;line-height:1.65;margin:18px 0 0}
+.subJudul b{color:var(--teks)}
+table{width:100%;border-collapse:collapse}
+.tabelKartu{padding:4px 20px}
+.tabelKartu td{padding:17px 0;border-bottom:1px solid var(--garis2);vertical-align:top}
+.tabelKartu tr:last-child td{border-bottom:none}
+td.label{color:var(--redup);font-size:16.5px;width:44%;padding-right:14px}
+td.nilai{color:var(--teks);font-size:16.5px;font-weight:550;word-break:break-word;font-variant-numeric:tabular-nums}
+td.nilai .kecil{color:var(--redup);font-size:13.5px;font-weight:500}
+.monoNilai{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.01em}
+.hijau{color:var(--mint)}
+.salin{color:var(--redup);cursor:pointer;margin-right:8px;font-size:15px;vertical-align:-1px}
+.salin:active{color:var(--mint)}
+@keyframes kedip{0%{background:rgba(31,232,155,.14)}100%{background:transparent}}
+.berubah{animation:kedip .9s ease}
+/* Grafik TPS */
+.barisRiwayat{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.barisRiwayat .label{color:var(--redup);font-size:16.5px;margin-right:auto}
+.btnRentang{border:1px solid var(--garis);background:transparent;color:var(--teks);border-radius:8px;padding:9px 15px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btnRentang.aktif{background:#050807;border-color:#3a4741}
+.grafikWrap{position:relative;margin-top:18px}
+canvas#grafikTps{display:block;width:100%;height:190px}
+.sumbuX{display:flex;justify-content:space-between;color:var(--redup);font-size:12.5px;margin-top:8px;padding-right:52px}
+.kakiKartu{margin-top:18px;color:var(--redup);font-size:15.5px;line-height:1.6}
+/* Rantai 3D, satu bagian rapi */
+.panggung{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--garis2);background:#0e1311}
+canvas#rantai3d{display:block;width:100%;height:195px;cursor:pointer;touch-action:manipulation}
+.panggung .petunjuk{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--redup);pointer-events:none}
+.panggung .statusLive{position:absolute;right:14px;top:12px;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--mint)}
+/* Cari & tombol */
 .cariBaris{display:flex;gap:10px}
 .cariBaris input{flex:1;min-width:0}
-input{padding:14px 15px;border:1px solid var(--garis);border-radius:16px;font-size:15px;background:var(--inset);font-family:inherit;color:var(--teks);box-shadow:inset 0 3px 8px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.08);outline:none}
-input:focus{border-color:var(--cyan);box-shadow:inset 0 3px 8px rgba(0,0,0,.45),0 0 0 3px rgba(34,211,238,.25)}
+input{padding:14px 15px;border:1px solid var(--garis);border-radius:9px;font-size:15px;background:var(--inset);font-family:inherit;color:var(--teks);outline:none}
+input:focus{border-color:var(--mintGelap)}
 input::placeholder{color:var(--redup2)}
-button.utama{background:linear-gradient(120deg,#0ea5e9,#2f7bff 45%,#7c5cff 80%,#ff5fa2);color:#fff;border:1px solid rgba(170,220,255,.4);border-radius:16px;padding:14px 20px;font-size:15.5px;font-weight:900;cursor:pointer;font-family:inherit;
-box-shadow:0 14px 24px -9px rgba(47,123,255,.95),0 3px 0 #16337d,inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,15,70,.3);transition:transform .12s,box-shadow .12s}
-button.utama:active{transform:translateY(3px);box-shadow:0 5px 12px -6px rgba(47,123,255,.9),inset 0 2px 8px rgba(0,15,70,.45)}
-button.sekunder{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));color:#bfe3ff;border:1px solid var(--garis);border-radius:16px;padding:14px 18px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 10px 18px -8px rgba(0,0,0,.65),0 3px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)}
-button.sekunder:active{transform:translateY(3px)}
-button:disabled{opacity:.45;cursor:default;transform:none}
+button.utama{background:var(--mint);color:#04241a;border:1px solid var(--mint);border-radius:9px;padding:14px 20px;font-size:15.5px;font-weight:750;cursor:pointer;font-family:inherit}
+button.utama:active{background:#17c983}
+button.sekunder{background:var(--kartu2);color:var(--teks);border:1px solid var(--garis);border-radius:9px;padding:14px 18px;font-size:15px;font-weight:650;cursor:pointer;font-family:inherit}
+button.sekunder:active{background:#232c28}
+button:disabled{opacity:.4;cursor:default}
 .baris{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
 .baris button{flex:1}
+.hasil{margin-top:11px;font-size:14.5px;line-height:1.6}
+.ok{color:var(--mint)}.gagal{color:var(--merah)}
 /* Daftar blok & tx */
-.barisItem{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--garis);border-radius:18px;padding:13px 15px;margin-bottom:10px;cursor:pointer;color:var(--teks);font-family:inherit;box-shadow:var(--bayangKecil);transition:transform .12s}
-.barisItem:active{transform:translateY(2px) scale(.99)}
-.barisItem.baru{animation:masukBaru .7s ease;border-color:rgba(46,230,168,.65)}
-@keyframes masukBaru{0%{opacity:0;transform:translateY(-12px) scale(.97);background:rgba(46,230,168,.28)}100%{opacity:1;transform:none}}
-.kubusIkon{width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;position:relative;overflow:hidden;
-background:linear-gradient(145deg,#38bdf8,#2563eb 55%,#1d3fae);box-shadow:0 10px 18px -6px rgba(37,99,235,.9),0 3px 0 #122a73,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,10,60,.35)}
-.kubusIkon:after{content:"";position:absolute;left:3px;right:3px;top:2px;height:44%;border-radius:10px 10px 16px 16px;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
-.kubusIkon.swap{background:linear-gradient(145deg,#ff8fbd,#f43f8e 55%,#b3125f);box-shadow:0 10px 18px -6px rgba(244,63,142,.85),0 3px 0 #5e0a33,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(70,0,35,.35)}
-.kubusIkon.stake{background:linear-gradient(145deg,#c4b5fd,#7c5cff 55%,#4c1d95);box-shadow:0 10px 18px -6px rgba(124,92,255,.85),0 3px 0 #2a1060,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(30,0,80,.35)}
-.kubusIkon.unstake{background:linear-gradient(145deg,#6ee7b7,#059669 55%,#064e3b);box-shadow:0 10px 18px -6px rgba(5,150,105,.85),0 3px 0 #04382a,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,40,25,.35)}
-.kubusIkon.mint{background:linear-gradient(145deg,#ffb020,#ff7a45 60%,#e04e1a);box-shadow:0 10px 18px -6px rgba(255,122,69,.85),0 3px 0 #7a2c08,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(80,20,0,.35)}
-.kubusIkon.checkpoint{background:linear-gradient(145deg,#fde68a,#d97706 55%,#92400e);box-shadow:0 10px 18px -6px rgba(217,119,6,.85),0 3px 0 #5c2d06,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(60,30,0,.35)}
-.kubusIkon.jembatan{background:linear-gradient(145deg,#5eead4,#06b6d4 55%,#0369a1);box-shadow:0 10px 18px -6px rgba(6,182,212,.85),0 3px 0 #083f5c,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(0,40,60,.35)}
+.barisItem{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--garis2);padding:15px 2px;cursor:pointer;color:var(--teks);font-family:inherit}
+.barisItem:last-child{border-bottom:none}
+.barisItem:active{background:#1a211e}
+.barisItem.baru{animation:masukBaru .7s ease}
+@keyframes masukBaru{0%{opacity:0;background:rgba(31,232,155,.16)}100%{opacity:1}}
+.kubusIkon{width:42px;height:42px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--mint);font-weight:750;font-size:15px;background:#1d2622;border:1px solid var(--garis)}
+.kubusIkon.swap,.kubusIkon.stake{color:#7ee8c3}
+.kubusIkon.checkpoint{color:var(--kuning)}
 .isiItem{flex:1;min-width:0}
-.judulItem{font-weight:850;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kecilItem{color:var(--redup);font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nilaiItem{font-weight:900;font-size:15px;white-space:nowrap;text-align:right}
-.nilaiItem .kecilItem{font-weight:700}
-.pill{display:inline-block;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em;vertical-align:1px}
-.pill.tunggu{background:rgba(255,176,32,.22);color:#ffd27a;border:1px solid rgba(255,176,32,.5)}
-.pill.final{background:rgba(46,230,168,.18);color:#7dffd4;border:1px solid rgba(46,230,168,.5)}
-.pill.bot{background:rgba(34,211,238,.18);color:#a5f3fc;border:1px solid rgba(34,211,238,.5)}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;font-size:12.5px;background:var(--inset);border:1px solid var(--garis);border-radius:13px;padding:11px 12px;box-shadow:inset 0 3px 8px rgba(0,0,0,.45)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td{padding:10px 4px;border-bottom:1px solid var(--garis);text-align:left;color:var(--redup);font-weight:600;vertical-align:top}
-td:last-child{text-align:right;font-weight:800;color:var(--teks)}
-.tautan{color:var(--cyan);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.hasil{margin-top:11px;font-size:14px;font-weight:650;line-height:1.6}
-.ok{color:var(--hijau)}.gagal{color:var(--merah)}
+.judulItem{font-weight:650;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kecilItem{color:var(--redup);font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nilaiItem{font-weight:650;font-size:15px;white-space:nowrap;text-align:right}
+.nilaiItem .kecilItem{font-weight:500}
+.pill{display:inline-block;font-size:10px;font-weight:750;padding:3px 8px;border-radius:999px;letter-spacing:.04em;vertical-align:1px;border:1px solid var(--garis);color:var(--redup)}
+.pill.final{color:var(--mint);border-color:rgba(31,232,155,.45)}
+.pill.tunggu{color:var(--kuning);border-color:rgba(232,193,90,.45)}
+.pill.bot{color:#8fd8ff;border-color:rgba(120,190,255,.4)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;font-size:13px;background:var(--inset);border:1px solid var(--garis2);border-radius:9px;padding:12px}
+#isiDetail td{padding:13px 0;border-bottom:1px solid var(--garis2);vertical-align:top;font-size:15px}
+#isiDetail td:first-child{color:var(--redup);width:42%;padding-right:14px}
+#isiDetail td:last-child{font-weight:600}
+.pill{margin-left:6px}
+.tautan{color:var(--mint);cursor:pointer}
 /* Panel bot */
-.botKepala{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.botBesar{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1}
-.botBesar small{font-size:15px;color:var(--redup);font-weight:800}
-.lampuBot{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid var(--garis);background:rgba(255,255,255,.06)}
-.lampuBot i{width:10px;height:10px;border-radius:50%;background:#64748b;box-shadow:0 0 0 3px rgba(100,116,139,.25)}
-.lampuBot.jalan{color:#7dffd4;border-color:rgba(46,230,168,.55)}
-.lampuBot.jalan i{background:#2ee6a8;box-shadow:0 0 12px rgba(46,230,168,.95);animation:denyut 1s ease-in-out infinite}
-.aliranBot{margin-top:13px;display:flex;flex-direction:column;gap:7px;min-height:20px}
-.aliranBot .barisAlir{font-size:13px;color:var(--redup);background:rgba(4,12,34,.5);border:1px solid rgba(140,180,255,.12);border-radius:12px;padding:8px 12px;animation:masukBaru .55s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aliranBot .barisAlir b{color:var(--teks)}
-footer{font-size:12px;color:var(--redup2);text-align:center;padding:8px 16px 32px;line-height:1.65;max-width:760px;margin:0 auto}
+.botKepala{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.botBesar{font-size:42px;font-weight:650;letter-spacing:-.02em;line-height:1}
+.botBesar small{font-size:15px;color:var(--redup);font-weight:550}
+.lampuBot{display:inline-flex;align-items:center;gap:8px;font-weight:750;font-size:12.5px;letter-spacing:.06em;padding:7px 13px;border-radius:999px;border:1px solid var(--garis);color:var(--redup)}
+.lampuBot i{width:9px;height:9px;border-radius:50%;background:#5c6d64}
+.lampuBot.jalan{color:var(--mint);border-color:rgba(31,232,155,.5)}
+.lampuBot.jalan i{background:var(--mint);animation:denyut 1.2s ease-in-out infinite}
+.aliranBot{margin-top:13px;display:flex;flex-direction:column}
+.aliranBot .barisAlir{font-size:13.5px;color:var(--redup);border-bottom:1px solid var(--garis2);padding:9px 2px;animation:masukBaru .55s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aliranBot .barisAlir b{color:var(--teks);font-weight:650}
+/* Kartu statistik gaya Snowtrace, adaptasi gelap */
+.gridKartuStat{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+.kartuStat{position:relative;overflow:hidden;background:linear-gradient(165deg,#1c2420,#141a17 60%);border:1px solid var(--garis2);border-radius:16px;padding:20px;display:flex;gap:16px;align-items:flex-start;box-shadow:0 16px 32px -18px rgba(0,0,0,.9),0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)}
+.kartuStat:before{content:'';position:absolute;left:20px;right:20px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(31,232,155,.55),transparent)}
+.kartuStat .ikonLingkaran{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#123528;border:1px solid rgba(31,232,155,.35)}
+.kartuStat .ikonLingkaran.abu{background:#222b27;border-color:var(--garis);color:var(--redup)}
+.kartuStat .isiStat{flex:1;min-width:0}
+.labelKecil{font-size:12.5px;font-weight:700;letter-spacing:.22em;color:var(--redup);text-transform:uppercase}
+.nilaiStat{font-size:29px;font-weight:700;letter-spacing:-.02em;margin-top:7px;line-height:1.2;font-variant-numeric:tabular-nums}
+.nilaiStat .satuan{font-size:16px;color:var(--redup);font-weight:600}
+.nilaiStat .persenNaik{font-size:16px;color:var(--mint);font-weight:650}
+.nilaiStat .persenTurun{font-size:16px;color:var(--merah);font-weight:650}
+.subStat{color:var(--redup);font-size:14.5px;margin-top:6px;line-height:1.5}
+.duaKolom{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.duaKolom .kanan{text-align:right}
+.duaKolom .kanan .nilaiStat{font-size:26px}
+canvas#grafikHarian{display:block;width:100%;height:120px;margin-top:14px}
+.pillDelta{display:inline-block;background:#222b27;border:1px solid var(--garis);border-radius:999px;padding:3px 11px;font-size:14px;font-weight:650;color:var(--redup);vertical-align:4px;margin-left:8px}
+/* Blok terbaru gaya Snowtrace */
+.kepalaDaftar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--garis2)}
+.kepalaDaftar .judulDaftar{font-size:14px;font-weight:800;letter-spacing:.18em}
+.kepalaDaftar a{font-size:14.5px;font-weight:600}
+.barisBlok{display:flex;gap:15px;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--garis2);padding:17px 20px;cursor:pointer;color:var(--teks);font-family:inherit}
+.barisBlok:last-child{border-bottom:none}
+.barisBlok:active{background:#1a211e}
+.barisBlok.baru{animation:masukBaru .7s ease;background:linear-gradient(90deg,rgba(31,232,155,.10),transparent 65%)}
+.barisBlok:first-child .nomorBlok:after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-left:9px;vertical-align:2px;animation:denyut 1.3s ease-in-out infinite}
+.ikonBlok{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#123528;border:1px solid rgba(31,232,155,.35);color:var(--mint)}
+.isiBlok{flex:1;min-width:0}
+.barisAtasBlok{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.nomorBlok{color:#5ea8ff;font-size:17px;font-weight:650;white-space:nowrap}
+.waktuLalu{color:var(--redup);font-size:14.5px;white-space:nowrap}
+.hashBlok{color:var(--redup);font-size:14.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hashBlok .monoNilai{color:#5ea8ff}
+.isiBlokTx{font-size:14.5px;margin-top:4px;color:var(--redup)}
+.isiBlokTx b{color:#5ea8ff;font-weight:600}
+.pillBiaya{display:inline-block;background:#222b27;border:1px solid var(--garis2);border-radius:7px;padding:5px 11px;font-size:13.5px;font-weight:650;margin-top:9px;color:var(--teks)}
+footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 34px;line-height:1.7;max-width:760px;margin:0 auto}
 .sembunyi{display:none!important}
-@media(max-width:420px){.kepala h1{font-size:22px}canvas#rantai3d{height:215px}.stat .angka{font-size:18.5px}.botBesar{font-size:34px}}
+@media(max-width:420px){
+ .angkaBesar{font-size:36px}.angkaBesar .dari{font-size:19px}
+ .bagian>h2{font-size:23px}
+ td.label,td.nilai{font-size:15.5px}
+ .logoTeks{font-size:13px}.pilihJaringan{padding:4px 9px}
+ canvas#rantai3d{height:175px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-<div class="kepala">
-<h1>ORKA <span class="grad">Explorer</span></h1>
-<span class="badge">TESTNET</span>
-<span class="badge live" id="badgeLive"><span class="titikLive"></span>LIVE</span>
-<div class="kanan"><a class="btnKecil" href="index.html">&#8249; Dompet ORKA</a></div>
+<header>
+<div class="headerDalam">
+<a class="logo" href="explorer.html" aria-label="ORKA Explorer">
+<span class="logoGaris"><i></i><i></i><i></i></span>
+<span class="logoTeks">ORKA<small>EXPLORER</small></span>
+</a>
+<div class="headerKanan">
+<button class="btnIkon" id="btnCariHeader" aria-label="Cari">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+</button>
+<div class="rel">
+<button class="pilihJaringan" id="btnJaringan">
+<span><span class="atas">Jaringan</span><br><span class="bawah">TESTNET</span></span>
+<span class="panah">&#9662;</span>
+</button>
+<div class="menuTurun sembunyi" id="menuJaringan">
+<span class="aktif">Testnet &#10003;</span>
+<span class="catatanMenu">Mainnet belum ada. ORKA masih jaringan percobaan di perangkat ini, belum ada server validator 24 jam.</span>
 </div>
-<p class="subJudul">Blockchain explorer <b>live 3D</b> jaringan ORKA anti-kuantum Dilithium (ML-DSA-44), suplai terkunci <b>100.000.000 ORK</b>. Membaca ledger yang sama dengan aplikasi dompet di browser ini. Ini jaringan percobaan: coin belum ada harga pasar, tidak dijual, tidak ada uang asli.</p>
+</div>
+<div class="rel">
+<button class="btnIkon" id="btnMenu" aria-label="Menu">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+<div class="menuTurun sembunyi" id="menuUtama">
+<a href="index.html">Dompet ORKA</a>
+<a href="#bagianBot">Bot Testnet</a>
+<a href="#bagianBlok">Blok Terbaru</a>
+<a href="#bagianTx">Transaksi Terbaru</a>
+<a href="#bagianCari">Pencarian</a>
+</div>
+</div>
+</div>
+</div>
+</header>
+
+<div class="wrap">
+<p class="subJudul"><span class="badgeLive"><i></i>LIVE</span> &nbsp;Blockchain explorer jaringan ORKA anti-kuantum Dilithium (ML-DSA-44), membaca ledger yang sama dengan aplikasi dompet di browser ini. Ini jaringan percobaan: coin belum ada harga pasar, tidak dijual, tidak ada uang asli.</p>
 <p class="subJudul sembunyi" id="infoContoh"><b>Data contoh testnet:</b> belum ada ledger dari aplikasi di browser ini, jadi yang tampil rantai genesis + transaksi contoh berlabel. Buka aplikasi dompet di browser yang sama, atau jalankan bot di bawah, maka explorer tersambung live ke ledger sungguhan perangkat ini.</p>
 
+<div class="gridKartuStat">
+<div class="kartuStat">
+<div class="ikonLingkaran"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M4 18L12 5l8 13h-5.2L12 13.4 9.2 18H4z" fill="#1fe89b"/></svg></div>
+<div class="isiStat">
+<div class="labelKecil">Harga ORK</div>
+<div class="nilaiStat"><span id="hargaOrkKartu">-</span> <span class="satuan">tUSDT</span></div>
+<div class="subStat" id="hargaOrkDelta"></div>
+<div class="subStat">Harga pool swap testnet, bukan dolar asli. ORK belum ada harga pasar.</div>
+</div>
+</div>
+<div class="kartuStat">
+<div class="ikonLingkaran abu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z"/></svg></div>
+<div class="isiStat">
+<div class="labelKecil">Kapitalisasi Pasar</div>
+<div class="nilaiStat"><span id="kapitalisasiKartu">-</span> <span class="satuan">tUSDT percobaan</span></div>
+<div class="subStat"><span id="kapitalisasiBeredar">0</span> ORK beredar &middot; harga pool &times; beredar, nilai testnet bukan uang asli</div>
+</div>
+</div>
+<div class="kartuStat"><div class="duaKolom">
+<div>
+<div class="labelKecil">Transaksi</div>
+<div class="nilaiStat" id="transaksiKartu">0</div>
+<div class="subStat"><span id="tpsKartu">0</span> transaksi/detik</div>
+</div>
+<div class="kanan">
+<div class="labelKecil">Harga Gas</div>
+<div class="nilaiStat">1 <span class="satuan">ORK</span></div>
+<div class="subStat">estimasi per transaksi testnet</div>
+</div>
+</div></div>
+<div class="kartuStat"><div class="duaKolom">
+<div>
+<div class="labelKecil">Transaksi &middot; 14D</div>
+<div class="nilaiStat" id="transaksi14d">0</div>
+<div class="subStat">14 hari terakhir di ledger ini</div>
+</div>
+<div class="kanan">
+<div class="labelKecil">Biaya Terbakar</div>
+<div class="nilaiStat">0 <span class="satuan">ORK</span></div>
+<div class="subStat">ledger testnet belum membakar biaya</div>
+</div>
+</div></div>
+<div class="kartuStat"><div class="isiStat">
+<div class="labelKecil">Transaksi &middot; Harian</div>
+<div class="nilaiStat"><span id="transaksiHarian">0</span><span class="pillDelta" id="deltaHarian">-</span></div>
+<div class="subStat" id="infoHarian">Hari ini, dibanding kemarin di ledger perangkat ini</div>
+<canvas id="grafikHarian" aria-label="Grafik transaksi harian 14 hari"></canvas>
+<div class="sumbuX" id="sumbuHarian" style="padding-right:0"></div>
+</div></div>
+</div>
+
+<section class="bagian">
+<h2>Pasokan yang Beredar</h2>
 <div class="kartu">
-<h2>Rantai Blok Live 3D <span class="kanan catatan" id="infoRantai"></span></h2>
+<div class="angkaBesar"><span id="pasokanBeredar">0</span> <span class="dari">/ 100 juta</span></div>
+<div class="barisBawah"><b id="pasokanPersen">0,000 %</b> beredar &middot; <span id="statBeredar">0</span> ORK dari suplai maksimum terkunci 100.000.000 ORK</div>
+</div>
+<p class="catatan" id="infoSuplai" style="margin-top:12px">Suplai maksimum terkunci 100.000.000 ORK, mencetak melebihi itu otomatis ditolak ledger.</p>
+</section>
+
+<section class="bagian">
+<h2>Kepemilikan Aktif</h2>
+<div class="kartu">
+<div class="angkaBesar"><span id="kepemilikanAktif">0</span> <span class="dari">/ 100 juta</span></div>
+<div class="barisBawah">Tunggakan: <b id="tunggakanPersen">0,0 %</b> &middot; <span id="statStaking">0</span> ORK terkunci staking bot &amp; pengguna</div>
+</div>
+</section>
+
+<section class="bagian">
+<h2>Statistik Klaster Langsung</h2>
+<div class="kartu tabelKartu">
+<table>
+<tr id="statTinggiBox"><td class="label">Slot</td><td class="nilai"><span class="salin" data-salin="slotNilai" title="Salin">&#10697;</span><span class="hijau monoNilai" id="slotNilai">0</span></td></tr>
+<tr><td class="label">Tinggi blok</td><td class="nilai monoNilai" id="statTinggi">0</td></tr>
+<tr><td class="label">Waktu klaster</td><td class="nilai" id="waktuKlaster">-</td></tr>
+<tr><td class="label">Waktu slot (rata-rata 1 menit)</td><td class="nilai" id="waktuSlot">-</td></tr>
+<tr><td class="label">Masa (epoch)</td><td class="nilai"><span class="salin" data-salin="epochNilai" title="Salin">&#10697;</span><span class="hijau monoNilai" id="epochNilai">0</span> <span class="kecil">(1 epoch = 1.000 blok testnet)</span></td></tr>
+<tr><td class="label">Kemajuan zaman</td><td class="nilai" id="kemajuanEpoch">0,0%</td></tr>
+<tr><td class="label">Waktu epoch tersisa (kira-kira)</td><td class="nilai" id="sisaEpoch">-</td></tr>
+<tr><td class="label">Blok terakhir</td><td class="nilai" id="statBlokTerakhir">-</td></tr>
+<tr><td class="label">Dompet terdaftar</td><td class="nilai"><span id="statDompet">0</span> <span class="kecil">termasuk 100 bot testnet</span></td></tr>
+<tr><td class="label">Menunggu checkpoint</td><td class="nilai"><span id="statCheckpoint">0</span> <span class="kecil">tx belum final Dilithium</span></td></tr>
+</table>
+</div>
+</section>
+
+<section class="bagian">
+<h2>Statistik Transaksi Langsung</h2>
+<div class="kartu tabelKartu">
+<table>
+<tr id="statTxBox"><td class="label">Jumlah transaksi</td><td class="nilai monoNilai" id="statTx">0</td></tr>
+<tr><td class="label">Transaksi per detik (TPS)</td><td class="nilai" id="tpsNilai">0</td></tr>
+<tr><td class="label">Harga pool</td><td class="nilai"><span id="statHarga">-</span> <span class="kecil">tUSDT per 1 ORK (percobaan)</span></td></tr>
+<tr><td class="label">Pool swap</td><td class="nilai"><span id="statPool">-</span> <span class="kecil">ORK + tUSDT percobaan</span></td></tr>
+</table>
+<div style="padding:18px 0 20px">
+<div class="barisRiwayat">
+<span class="label">Riwayat TPS</span>
+<button class="btnRentang aktif" data-rentang="30">30 menit</button>
+<button class="btnRentang" data-rentang="120">2 jam</button>
+<button class="btnRentang" data-rentang="360">6 jam</button>
+</div>
+<div class="grafikWrap"><canvas id="grafikTps" aria-label="Grafik riwayat TPS"></canvas></div>
+<div class="sumbuX" id="sumbuGrafik"><span>30m</span><span>25m</span><span>20m</span><span>15m</span><span>10m</span><span>5m</span><span>sekarang</span></div>
+<p class="kakiKartu" id="infoGrafik">Riwayat TPS dihitung dari waktu transaksi nyata di ledger perangkat ini. Rentang yang belum ada datanya tampil kosong apa adanya. <span id="statTxMenit">0 tx/menit terakhir</span>.</p>
+</div>
+</div>
+</section>
+
+<section class="bagian">
+<h2>Dilithium di Testnet <span class="tautanJudul" id="tautanKonsensus">Tentang peningkatan</span></h2>
+<div class="kartu tabelKartu">
+<table>
+<tr><td class="label">Konsensus</td><td class="nilai">ML-DSA-44 (Dilithium, NIST FIPS 204)</td></tr>
+<tr><td class="label">Slot Genesis</td><td class="nilai"><span class="salin" data-salin="slotGenesis" title="Salin">&#10697;</span><span class="hijau monoNilai" id="slotGenesis">0</span></td></tr>
+<tr><td class="label">Blok bersertifikat</td><td class="nilai"><span class="salin" data-salin="blokBersertifikat" title="Salin">&#10697;</span><span class="monoNilai" id="blokBersertifikat">belum ada checkpoint</span><div class="kecil" id="infoBersertifikat" style="color:var(--redup);font-size:13.5px;margin-top:4px">Hash checkpoint Dilithium terakhir yang mengesahkan transaksi.</div></td></tr>
+</table>
+</div>
+<p class="catatan sembunyi" id="infoKonsensus" style="margin-top:12px">Transaksi harian ORKA kecil (133 byte, tanda tangan Ed25519 ringkas), lalu satu tanda tangan Dilithium ML-DSA-44 sebesar 2.420 byte mengesahkan banyak transaksi sekaligus lewat checkpoint. Transaksi berstatus <b>FINAL</b> sesudah checkpoint itu, sebelumnya <b>MENUNGGU CHECKPOINT</b>. Tanda tangan Dilithium dirancang tahan komputer kuantum.</p>
+</section>
+
+<section class="bagian">
+<h2>Rantai Blok Live 3D <span class="catatan" id="infoRantai" style="font-size:14px"></span></h2>
 <div class="panggung">
 <canvas id="rantai3d" aria-label="Visual 3D rantai blok ORKA"></canvas>
-<div class="statusLive" id="statusLive">● LIVE</div>
+<div class="statusLive" id="statusLive">&#9679; LIVE</div>
 <div class="petunjuk">Ketuk blok 3D untuk detailnya</div>
 </div>
-</div>
+</section>
 
-<div class="kartu">
-<h2>Statistik Jaringan</h2>
-<div class="gridStat">
-<div class="stat" id="statTinggiBox"><div class="label">Tinggi Blok</div><div class="angka" id="statTinggi">0</div><div class="sub" id="statBlokTerakhir">blok terakhir -</div></div>
-<div class="stat" id="statTxBox"><div class="label">Total Transaksi</div><div class="angka" id="statTx">0</div><div class="sub" id="statTxMenit">0 tx/menit</div></div>
-<div class="stat" id="statBeredarBox"><div class="label">Beredar</div><div class="angka" id="statBeredar">0</div><div class="sub">dari maks 100.000.000 ORK</div></div>
-<div class="stat" id="statHargaBox"><div class="label">Harga Pool</div><div class="angka kecil" id="statHarga">-</div><div class="sub">tUSDT per 1 ORK (percobaan)</div></div>
-<div class="stat" id="statStakingBox"><div class="label">Terkunci Staking</div><div class="angka" id="statStaking">0</div><div class="sub">ORK dikunci bot &amp; pengguna</div></div>
-<div class="stat" id="statDompetBox"><div class="label">Dompet Terdaftar</div><div class="angka" id="statDompet">0</div><div class="sub">termasuk 100 bot testnet</div></div>
-<div class="stat" id="statCheckpointBox"><div class="label">Menunggu Checkpoint</div><div class="angka" id="statCheckpoint">0</div><div class="sub">tx belum final Dilithium</div></div>
-<div class="stat" id="statPoolBox"><div class="label">Pool Swap</div><div class="angka kecil" id="statPool">-</div><div class="sub">ORK + tUSDT percobaan</div></div>
-</div>
-<div class="barLuar"><div class="barDalam" id="barSuplai" style="width:0.3%"></div></div>
-<p class="catatan" id="infoSuplai">Suplai maksimum terkunci 100.000.000 ORK, mencetak melebihi itu otomatis ditolak ledger.</p>
-</div>
-
-<div class="kartu">
+<section class="bagian" id="bagianCari">
 <h2>Pencarian</h2>
-<p class="catatan">Tempel <b>hash transaksi</b>, <b>nomor blok</b>, atau <b>alamat dq1…</b></p>
+<div class="kartu">
+<p class="catatan" style="margin-top:0">Tempel <b>hash transaksi</b>, <b>nomor blok</b>, atau <b>alamat dq1…</b></p>
 <div class="cariBaris">
 <input id="cariInput" placeholder="Contoh: 12 atau dq1… atau hash transaksi" autocomplete="off">
 <button class="utama" id="btnCari">Cari</button>
 </div>
 <div class="hasil" id="hasilCari"></div>
 </div>
+</section>
 
+<section class="bagian" id="bagianBot">
+<h2>Bot Testnet Penguji Jaringan</h2>
 <div class="kartu" id="kartuBot">
-<h2>Bot Testnet Penguji Jaringan <span class="pill bot">BOT PERCOBAAN</span></h2>
 <div class="botKepala">
 <div class="botBesar"><span id="botAktif">0</span><small> / 100 bot aktif</small></div>
 <span class="lampuBot" id="lampuBot"><i></i><span id="teksLampuBot">JEDA</span></span>
+<span class="pill bot">BOT PERCOBAAN</span>
 </div>
-<table>
-<tr><td>Transaksi bot (sesi ini)</td><td id="botTxSesi">0</td></tr>
-<tr><td>Kecepatan bot</td><td id="botTxMenit">0 tx/menit</td></tr>
-<tr><td>Bot teraktif</td><td id="botTeraktif">-</td></tr>
-<tr><td>Blok terakhir</td><td id="botBlokTerakhir">-</td></tr>
+<table style="margin-top:10px">
+<tr><td class="label" style="padding:13px 0">Transaksi bot (sesi ini)</td><td class="nilai" id="botTxSesi">0</td></tr>
+<tr><td class="label" style="padding:13px 0">Kecepatan bot</td><td class="nilai" id="botTxMenit">0 tx/menit</td></tr>
+<tr><td class="label" style="padding:13px 0">Bot teraktif</td><td class="nilai" id="botTeraktif">-</td></tr>
+<tr><td class="label" style="padding:13px 0">Blok terakhir</td><td class="nilai" id="botBlokTerakhir">-</td></tr>
 </table>
 <div class="baris">
 <button class="utama" id="btnBotJalan">Jalankan 100 Bot</button>
@@ -194,22 +391,27 @@ footer{font-size:12px;color:var(--redup2);text-align:center;padding:8px 16px 32p
 <div class="aliranBot" id="aliranBot"></div>
 <p class="catatan">100 bot dompet testnet beralamat dq1… sendiri-sendiri, aktif menguji jaringan: transfer antar bot, swap pool, staking/buka staking, jembatan percobaan, dan faucet terbatas. Semua transaksi nyata di ledger percobaan ini, tanda tangan diverifikasi, saldo tidak bisa minus, dan suplai tetap terkunci 100.000.000 ORK. Ini <b>bot percobaan testnet, bukan pengguna asli</b>, dan bukan untuk memalsukan volume ke publik. Bot berjalan di browser saat halaman ini terbuka dan <b>berhenti saat halaman ditutup</b>, karena belum ada server validator 24 jam. Ritme diatur bergiliran beberapa transaksi per detik supaya HP tidak berat.</p>
 </div>
+</section>
 
-<div class="kartu sembunyi" id="kartuDetail">
+<section class="bagian sembunyi" id="kartuDetail">
 <h2 id="judulDetail">Detail</h2>
+<div class="kartu">
 <div id="isiDetail"></div>
 <div class="baris"><button class="sekunder" id="btnTutupDetail">Tutup Detail</button></div>
 </div>
+</section>
 
-<div class="kartu">
-<h2>Blok Terbaru</h2>
+<section class="bagian" id="bagianBlok">
+<div class="kartu" style="padding:0;overflow:hidden">
+<div class="kepalaDaftar"><span class="judulDaftar">BLOK TERBARU</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
 <div id="daftarBlok"></div>
 </div>
+</section>
 
-<div class="kartu">
+<section class="bagian" id="bagianTx">
 <h2>Transaksi Terbaru</h2>
-<div id="daftarTx"></div>
-</div>
+<div class="kartu" style="padding:6px 20px"><div id="daftarTx"></div></div>
+</section>
 
 </div>
 <footer>ORKA Explorer — testnet percobaan. Kriptografi: ML-DSA-44 (Dilithium, standar NIST FIPS 204) via @noble/post-quantum, Ed25519 + SHA-256 via @noble. Suplai maksimum 100.000.000 ORK terkunci di kode. Bot di halaman ini bot percobaan testnet, bukan pengguna asli.</footer>
@@ -710,24 +912,204 @@ function txPerMenitDariBlok() {
   const batas = Date.now() - 60000;
   return ledger.blok.filter(b => b.waktu >= batas && ['transfer', 'swap', 'stake', 'unstake'].includes(b.jenis)).length;
 }
+const EPOCH_BLOK = 1000; // 1 epoch testnet = 1.000 blok
+const fmtJuta = n => n >= 1000000
+  ? (n / 1000000).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' juta'
+  : fmt(n);
+const fmtPersen = (n, des = 1) => n.toFixed(des).replace('.', ',') + '%';
+function tpsSekarang() {
+  const batas = Date.now() - 60000;
+  const n = ledger.blok.filter(b => b.waktu >= batas && ['transfer', 'swap', 'stake', 'unstake'].includes(b.jenis)).length;
+  return n / 60;
+}
+function waktuSlotRataRata() {
+  const akhir = ledger.blok.slice(-31);
+  const selang = [];
+  for (let i = 1; i < akhir.length; i++) {
+    const d = akhir[i].waktu - akhir[i - 1].waktu;
+    if (d >= 50) selang.push(d);
+  }
+  if (!selang.length) return null;
+  selang.sort((a, b) => a - b);
+  return selang[Math.floor(selang.length / 2)];
+}
 function gambarStatistik() {
   const st = ledger.statistik();
-  setAngka('statTinggi', 'statTinggiBox', fmt(st.tinggiBlok));
   const terakhir = ledger.blok[ledger.blok.length - 1];
-  $('statBlokTerakhir').textContent = terakhir ? 'blok terakhir #' + terakhir.tinggi + ' · ' + waktuSingkat(terakhir.waktu) : 'belum ada blok';
-  setAngka('statTx', 'statTxBox', fmt(st.totalTransaksi));
-  $('statTxMenit').textContent = fmt(txPerMenitDariBlok()) + ' tx/menit terakhir';
-  setAngka('statBeredar', 'statBeredarBox', fmt(st.beredar));
-  setAngka('statHarga', 'statHargaBox', st.hargaOrk ? fmtHarga(st.hargaOrk) : '-');
-  setAngka('statStaking', 'statStakingBox', fmt(st.terkunciStaking));
-  setAngka('statDompet', 'statDompetBox', fmt(st.jumlahDompet));
-  setAngka('statCheckpoint', 'statCheckpointBox', fmt(st.menungguCheckpoint));
-  setAngka('statPool', 'statPoolBox', ledger.pool ? fmt(st.cadanganPoolOrk) + ' + ' + fmt(st.cadanganPoolT) : '-');
-  $('barSuplai').style.width = Math.max(0.3, st.beredar / C.SUPLAI_MAKSIMUM * 100) + '%';
+  const tps = tpsSekarang();
+  // Pasokan & kepemilikan (pola Solana)
+  $('pasokanBeredar').textContent = fmtJuta(st.beredar);
+  $('pasokanPersen').textContent = fmtPersen(st.beredar / C.SUPLAI_MAKSIMUM * 100, 3).replace('%', ' %');
+  setAngka('statBeredar', null, fmt(st.beredar));
+  $('kepemilikanAktif').textContent = fmtJuta(st.terkunciStaking);
+  $('tunggakanPersen').textContent = '0,0 %';
+  setAngka('statStaking', null, fmt(st.terkunciStaking));
   $('infoSuplai').innerHTML = 'Beredar <b>' + fmt(st.beredar) + ' ORK</b> dari suplai maksimum terkunci <b>100.000.000 ORK</b> (' +
-    (st.beredar / C.SUPLAI_MAKSIMUM * 100).toFixed(3).replace('.', ',') + '%). Mencetak melebihi itu otomatis ditolak ledger.';
+    fmtPersen(st.beredar / C.SUPLAI_MAKSIMUM * 100, 3) + '). Mencetak melebihi itu otomatis ditolak ledger.';
+  // Kartu statistik (pola Snowtrace, data testnet jujur)
+  $('hargaOrkKartu').textContent = st.hargaOrk ? fmtHarga(st.hargaOrk) : '-';
+  const hargaAwalSesi = hargaPertamaSesi();
+  $('hargaOrkDelta').innerHTML = (st.hargaOrk && hargaAwalSesi)
+    ? '<span class="' + (st.hargaOrk >= hargaAwalSesi ? 'persenNaik' : 'persenTurun') + '">( ' +
+      (st.hargaOrk >= hargaAwalSesi ? '+' : '') + fmtPersen((st.hargaOrk / hargaAwalSesi - 1) * 100, 2) + ' sesi ini )</span>'
+    : '';
+  $('kapitalisasiKartu').textContent = st.hargaOrk ? fmtJuta(Math.round(st.hargaOrk * st.beredar)) : '-';
+  $('kapitalisasiBeredar').textContent = fmt(st.beredar);
+  $('transaksiKartu').textContent = fmt(st.totalTransaksi);
+  $('tpsKartu').textContent = tps.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+  const batas14 = Date.now() - 14 * 86400000;
+  $('transaksi14d').textContent = fmt(ledger.blok.filter(b => b.waktu >= batas14 && b.jenis !== 'pool').length);
+  gambarHarian();
+  // Statistik klaster (pola Solana)
+  setAngka('slotNilai', 'statTinggiBox', fmt(st.tinggiBlok));
+  setAngka('statTinggi', null, fmt(st.tinggiBlok));
+  $('waktuKlaster').innerHTML = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) +
+    '<br>pukul ' + new Date().toISOString().slice(11, 19) + ' UTC';
+  const slotMs = waktuSlotRataRata();
+  $('waktuSlot').textContent = slotMs === null ? '- (belum cukup blok)'
+    : slotMs >= 1000 ? (slotMs / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' detik'
+    : fmt(slotMs) + ' ms';
+  const epoch = Math.floor(st.tinggiBlok / EPOCH_BLOK);
+  const dalamEpoch = st.tinggiBlok % EPOCH_BLOK;
+  $('epochNilai').textContent = fmt(epoch);
+  $('kemajuanEpoch').textContent = fmtPersen(dalamEpoch / EPOCH_BLOK * 100, 1);
+  if (slotMs) {
+    const sisaDetik = Math.round((EPOCH_BLOK - dalamEpoch) * slotMs / 1000);
+    const jam = Math.floor(sisaDetik / 3600), menit = Math.floor(sisaDetik % 3600 / 60), detik = sisaDetik % 60;
+    $('sisaEpoch').textContent = '~ ' + (jam ? jam + ' jam ' : '') + menit + ' menit ' + detik + ' detik';
+  } else $('sisaEpoch').textContent = '- (menunggu blok baru)';
+  $('statBlokTerakhir').textContent = terakhir ? '#' + terakhir.tinggi + ' ' + labelJenis(terakhir) + ' · ' + waktuSingkat(terakhir.waktu) : 'belum ada blok';
+  setAngka('statDompet', null, fmt(st.jumlahDompet));
+  setAngka('statCheckpoint', null, fmt(st.menungguCheckpoint));
+  // Statistik transaksi
+  setAngka('statTx', 'statTxBox', fmt(st.totalTransaksi));
+  $('tpsNilai').textContent = tps.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+  $('statTxMenit').textContent = fmt(txPerMenitDariBlok()) + ' tx/menit terakhir';
+  setAngka('statHarga', null, st.hargaOrk ? fmtHarga(st.hargaOrk) : '-');
+  setAngka('statPool', null, ledger.pool ? fmt(st.cadanganPoolOrk) + ' + ' + fmt(st.cadanganPoolT) : '-');
+  catatSampelTps(tps);
+  gambarGrafikTps();
+  // Kartu konsensus
+  const genesis = ledger.blok[0];
+  $('slotGenesis').textContent = genesis ? fmt(genesis.tinggi) : '0';
+  const cp = ledger.blok.slice().reverse().find(b => b.jenis === 'checkpoint');
+  $('blokBersertifikat').textContent = cp ? cp.hash : 'belum ada checkpoint';
+  $('infoBersertifikat').textContent = cp
+    ? 'Checkpoint blok #' + cp.tinggi + ' mengesahkan ' + fmt(cp.jumlahTx) + ' transaksi · tanda tangan Dilithium ' + fmt(cp.byte) + ' byte · ' + waktuSingkat(cp.waktu)
+    : 'Hash checkpoint Dilithium terakhir yang mengesahkan transaksi. Jalankan bot untuk membuat checkpoint.';
   $('infoRantai').textContent = st.tinggiBlok + ' blok · ' + fmt(st.totalTransaksi) + ' transaksi';
   $('botBlokTerakhir').textContent = terakhir ? '#' + terakhir.tinggi + ' ' + labelJenis(terakhir) + ' · ' + waktuSingkat(terakhir.waktu) : '-';
+}
+let _hargaAwal = null;
+function hargaPertamaSesi() {
+  const h = ledger.hargaPool ? ledger.hargaPool() : null;
+  if (_hargaAwal === null && h) _hargaAwal = h;
+  return _hargaAwal;
+}
+// Riwayat TPS sesi nyata, dicatat tiap 5 detik, disimpan lokal.
+let sampelTps = [];
+try { sampelTps = JSON.parse(localStorage.getItem('dq-tps-history') || '[]'); } catch (e) { sampelTps = []; }
+let rentangTpsMenit = 30;
+function catatSampelTps(tps) {
+  const kini = Date.now();
+  const terakhir = sampelTps[sampelTps.length - 1];
+  if (!terakhir || kini - terakhir.t >= 5000) {
+    sampelTps.push({ t: kini, tps: Math.round(tps * 100) / 100 });
+    sampelTps = sampelTps.filter(s => kini - s.t <= 6 * 3600000);
+    try { localStorage.setItem('dq-tps-history', JSON.stringify(sampelTps)); } catch (e) {}
+  }
+}
+function gambarGrafikTps() {
+  const cv = $('grafikTps');
+  if (!cv) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const L = cv.clientWidth, T = cv.clientHeight;
+  if (!L) return;
+  if (cv.width !== Math.round(L * dpr)) { cv.width = Math.round(L * dpr); cv.height = Math.round(T * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, L, T);
+  const lebarSumbu = 52, lebarGrafik = L - lebarSumbu;
+  const kini = Date.now(), mulai = kini - rentangTpsMenit * 60000;
+  const jumlahBatang = 30, lebarEmber = rentangTpsMenit * 60000 / jumlahBatang;
+  const ember = new Array(jumlahBatang).fill(null);
+  const hitung = new Array(jumlahBatang).fill(0);
+  let adaData = false;
+  ledger.blok.forEach(b => {
+    if (b.waktu < mulai || !['transfer', 'swap', 'stake', 'unstake'].includes(b.jenis)) return;
+    const i = Math.min(jumlahBatang - 1, Math.floor((b.waktu - mulai) / lebarEmber));
+    hitung[i]++; adaData = true;
+  });
+  if (adaData) {
+    const emberDetik = lebarEmber / 1000;
+    for (let i = 0; i < jumlahBatang; i++) ember[i] = Math.round(hitung[i] / emberDetik * 100) / 100;
+  }
+  const maks = Math.max(1, ...ember.filter(v => v !== null));
+  const atas = Math.ceil(maks * 1.25 * 2) / 2;
+  ctx.font = '12px system-ui'; ctx.fillStyle = '#9db0a7'; ctx.textAlign = 'left';
+  [1, 0.75, 0.5, 0.25, 0].forEach(f => {
+    const y = 8 + (1 - f) * (T - 22);
+    ctx.fillText((atas * f).toLocaleString('id-ID', { maximumFractionDigits: 2 }), lebarGrafik + 9, y + 4);
+  });
+  const lebarBatang = lebarGrafik / jumlahBatang;
+  ember.forEach((v, i) => {
+    if (v === null) return; // belum ada data: kosong apa adanya
+    const h = Math.max(2, v / atas * (T - 22));
+    ctx.fillStyle = '#14d98f';
+    ctx.fillRect(i * lebarBatang + 1.5, T - 14 - h, lebarBatang - 3, h);
+  });
+  const label = rentangTpsMenit === 30
+    ? ['30m', '25m', '20m', '15m', '10m', '5m', 'sekarang']
+    : rentangTpsMenit === 120
+      ? ['2 jam', '100m', '80m', '60m', '40m', '20m', 'sekarang']
+      : ['6 jam', '5 jam', '4 jam', '3 jam', '2 jam', '1 jam', 'sekarang'];
+  $('sumbuGrafik').innerHTML = label.map(s => '<span>' + s + '</span>').join('');
+}
+// Transaksi harian 14 hari + grafik garis ungu (pola Snowtrace, data ledger nyata).
+function gambarHarian() {
+  const hariMs = 86400000;
+  const awalHariIni = new Date(); awalHariIni.setHours(0, 0, 0, 0);
+  const perHari = [];
+  for (let d = 13; d >= 0; d--) {
+    const mulai = awalHariIni.getTime() - d * hariMs;
+    perHari.push({
+      tanggal: new Date(mulai),
+      n: ledger.blok.filter(b => b.jenis !== 'pool' && b.waktu >= mulai && b.waktu < mulai + hariMs).length
+    });
+  }
+  const hariIni = perHari[13].n, kemarin = perHari[12].n;
+  $('transaksiHarian').textContent = fmt(hariIni);
+  $('deltaHarian').textContent = kemarin > 0
+    ? (hariIni >= kemarin ? '↗ ' : '↘ ') + fmtPersen(Math.abs(hariIni / kemarin - 1) * 100, 1)
+    : '-';
+  $('infoHarian').textContent = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) +
+    ' · dibanding kemarin (' + fmt(kemarin) + ' transaksi) di ledger perangkat ini';
+  const cv = $('grafikHarian');
+  if (!cv || !cv.clientWidth) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const L = cv.clientWidth, T = cv.clientHeight;
+  if (cv.width !== Math.round(L * dpr)) { cv.width = Math.round(L * dpr); cv.height = Math.round(T * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, L, T);
+  const maks = Math.max(1, ...perHari.map(p => p.n));
+  ctx.strokeStyle = 'rgba(157,176,167,.18)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(f => {
+    ctx.beginPath(); ctx.moveTo(0, T * f); ctx.lineTo(L, T * f); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  const titik = perHari.map((p, i) => [i / 13 * (L - 14) + 4, T - 10 - (p.n / maks) * (T - 26)]);
+  ctx.beginPath();
+  titik.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.strokeStyle = '#7c5cff'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.lineTo(titik[13][0], T); ctx.lineTo(titik[0][0], T); ctx.closePath();
+  ctx.fillStyle = 'rgba(124,92,255,.16)'; ctx.fill();
+  const akhir = titik[13];
+  ctx.fillStyle = '#7c5cff';
+  ctx.beginPath(); ctx.arc(akhir[0], akhir[1], 4.5, 0, 7); ctx.fill();
+  const namaBulan = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+  $('sumbuHarian').innerHTML = [0, 3, 6, 9, 13].map(i =>
+    '<span>' + namaBulan[perHari[i].tanggal.getMonth()] + ' ' + perHari[i].tanggal.getDate() + '</span>').join('');
 }
 function itemHtml(b, baru) {
   const j = jenisTampil(b);
@@ -738,12 +1120,41 @@ function itemHtml(b, baru) {
     '<div class="kecilItem">hash ' + pendekHash(b.hashTx || b.hash) + ' · ' + waktuSingkat(b.waktu) + '</div></span>' +
     '<span class="nilaiItem">' + nilaiBlok(b) + '<div class="kecilItem">' + pillStatus(b) + '</div></span></button>';
 }
+function waktuRelatif(t) {
+  const d = Math.max(0, Math.round((Date.now() - t) / 1000));
+  if (d < 2) return 'baru saja';
+  if (d < 60) return d + ' detik yang lalu';
+  const m = Math.floor(d / 60);
+  if (m < 60) return m + ' menit yang lalu';
+  const j = Math.floor(m / 60);
+  if (j < 24) return j + ' jam yang lalu';
+  return Math.floor(j / 24) + ' hari yang lalu';
+}
+// Baris blok gaya Snowtrace: ikon lingkaran, nomor biru, waktu lalu, hash, isi, pill biaya.
+function itemBlokHtml(b, baru) {
+  const j = jenisTampil(b);
+  const prev = ledger.blok[b.tinggi - 1];
+  const selang = prev ? Math.max(0, Math.round((b.waktu - prev.waktu) / 1000)) : 0;
+  const hashPendek = b.hash.slice(0, 8) + '…' + b.hash.slice(-6);
+  const isi = j === 'checkpoint'
+    ? '<b>' + fmt(b.jumlahTx) + ' transaksi</b> disahkan Dilithium'
+    : '<b>1 transaksi</b> ' + labelJenis(b).toLowerCase() + (selang <= 1 ? ' dalam &lt; 1 detik' : ' dalam ' + selang + ' detik');
+  return '<button class="barisBlok' + (baru ? ' baru' : '') + '" data-blok="' + b.tinggi + '">' +
+    '<span class="ikonBlok"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 18L12 5l8 13h-5.2L12 13.4 9.2 18H4z" fill="currentColor"/></svg></span>' +
+    '<span class="isiBlok">' +
+    '<span class="barisAtasBlok"><span class="nomorBlok">Blok ' + fmt(b.tinggi) + '</span>' +
+    '<span class="waktuLalu">' + waktuRelatif(b.waktu) + '</span></span>' +
+    '<div class="hashBlok">Hash <span class="monoNilai">' + hashPendek + '</span>' + pillBot(b) + pillStatus(b) + '</div>' +
+     '<div class="isiBlokTx">' + isi + (namaBotDariAlamat(b.dari) || namaBotDariAlamat(b.ke) ? ' &middot; ' + (namaBotDariAlamat(b.dari) || namaBotDariAlamat(b.ke)) : '') + '</div>' +
+    '<span class="pillBiaya">' + nilaiBlok(b) + ' &middot; gas 1 ORK</span>' +
+    '</span></button>';
+}
 function gambarDaftar() {
   const semua = ledger.blok.slice().reverse();
   const tinggiBaru = semua.length ? semua[0].tinggi : -1;
   const adaBaru = tinggiBaru > tinggiTerakhirDilihat && tinggiTerakhirDilihat >= 0;
-  $('daftarBlok').innerHTML = semua.slice(0, 12).map((b, i) => itemHtml(b, adaBaru && i === 0)).join('') ||
-    '<p class="catatan">Belum ada blok.</p>';
+  $('daftarBlok').innerHTML = semua.slice(0, 12).map((b, i) => itemBlokHtml(b, adaBaru && i === 0)).join('') ||
+    '<p class="catatan" style="padding:16px 20px">Belum ada blok.</p>';
   const txs = semua.filter(b => b.jenis !== 'pool').slice(0, 12);
   $('daftarTx').innerHTML = txs.map((b, i) => itemHtml(b, adaBaru && i === 0)).join('') ||
     '<p class="catatan">Belum ada transaksi. Jalankan bot testnet atau buat transaksi dari aplikasi dompet.</p>';
@@ -881,10 +1292,10 @@ $('cariInput').addEventListener('keydown', e => { if (e.key === 'Enter') cari();
 
 // ---------- Visual 3D rantai blok (canvas, kubus isometrik bergradasi) ----------
 const WARNA_JENIS = {
-  transfer: ['#7dd3fc', '#2563eb', '#122a73'], swap: ['#fda4c8', '#f43f8e', '#7a0f42'],
-  stake: ['#c4b5fd', '#7c5cff', '#341a7a'], unstake: ['#6ee7b7', '#059669', '#04402e'],
-  mint: ['#ffd27a', '#ff7a45', '#8a3408'], pool: ['#93c5fd', '#2f7bff', '#16337d'],
-  checkpoint: ['#fde68a', '#d97706', '#6b3605'], jembatan: ['#5eead4', '#06b6d4', '#084a63']
+  transfer: ['#3ddc97', '#159a6c', '#0a4a34'], swap: ['#8fd8ff', '#2f7fc4', '#173f63'],
+  stake: ['#b7a6ff', '#6a55c9', '#33255f'], unstake: ['#6ee7b7', '#159a6c', '#0a4a34'],
+  mint: ['#e8d28a', '#b39a3e', '#5c4c14'], pool: ['#9db0a7', '#4c5d55', '#222b27'],
+  checkpoint: ['#f0d48a', '#c9a227', '#5f4a08'], jembatan: ['#5eead4', '#149a8a', '#07453d']
 };
 let kotakKlik = [];
 let denyutBaru = 0; // waktu blok baru muncul, untuk animasi
@@ -900,11 +1311,11 @@ function gambarRantai3D(waktu) {
   for (let i = 0; i < 42; i++) {
     const x = (i * 97.3) % lebarCss, y = (i * 53.7) % (tinggiCss * 0.8);
     const kedip = 0.25 + 0.55 * Math.abs(Math.sin(waktu / 900 + i * 1.7));
-    ctx.fillStyle = 'rgba(165,220,255,' + kedip.toFixed(2) + ')';
+    ctx.fillStyle = 'rgba(170,200,188,' + (kedip*0.6).toFixed(2) + ')';
     ctx.beginPath(); ctx.arc(x, y, i % 5 === 0 ? 1.8 : 1.1, 0, 7); ctx.fill();
   }
   // Lantai grid perspektif
-  ctx.strokeStyle = 'rgba(80,160,255,.16)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(120,160,145,.14)'; ctx.lineWidth = 1;
   const horizon = tinggiCss * 0.72;
   for (let i = 0; i <= 10; i++) {
     const y = horizon + Math.pow(i / 10, 1.7) * (tinggiCss - horizon);
@@ -918,7 +1329,7 @@ function gambarRantai3D(waktu) {
   }
   const blokTampil = ledger.blok.slice(-7);
   if (!blokTampil.length) {
-    ctx.fillStyle = '#9db4dd'; ctx.font = '700 15px system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#9db0a7'; ctx.font = '700 15px system-ui'; ctx.textAlign = 'center';
     ctx.fillText('Belum ada blok. Jalankan bot testnet untuk memulai rantai.', lebarCss / 2, tinggiCss / 2);
     kotakKlik = [];
     return;
@@ -937,16 +1348,16 @@ function gambarRantai3D(waktu) {
   for (let i = 0; i < titik.length - 1; i++) {
     const a = titik[i], c = titik[i + 1];
     const grad = ctx.createLinearGradient(a.x, a.y, c.x, c.y);
-    grad.addColorStop(0, 'rgba(34,211,238,.15)');
-    grad.addColorStop(0.5, 'rgba(124,92,255,.85)');
-    grad.addColorStop(1, 'rgba(255,95,162,.9)');
+    grad.addColorStop(0, 'rgba(31,232,155,.12)');
+    grad.addColorStop(0.5, 'rgba(31,232,155,.55)');
+    grad.addColorStop(1, 'rgba(31,232,155,.9)');
     ctx.strokeStyle = grad; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.shadowColor = 'rgba(124,92,255,.9)'; ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(31,232,155,.7)'; ctx.shadowBlur = 8;
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
     ctx.shadowBlur = 0;
     const t = ((waktu / 1100) + i * 0.37) % 1;
     const px = a.x + (c.x - a.x) * t, py = a.y + (c.y - a.y) * t;
-    ctx.fillStyle = '#a5f3fc'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#bff5dc'; ctx.shadowColor = '#1fe89b'; ctx.shadowBlur = 14;
     ctx.beginPath(); ctx.arc(px, py, 3.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
   }
   kotakKlik = [];
@@ -965,7 +1376,7 @@ function gambarRantai3D(waktu) {
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(x, y, s * (0.9 + umur * 0.9), 0, 7); ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(125,255,212,.55)'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(31,232,155,.5)'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(x, y, s * 1.02 + Math.sin(waktu / 380) * 2.5, 0, 7); ctx.stroke();
     }
     const muka = (titikArr, warna1, warna2) => {
@@ -996,9 +1407,9 @@ function gambarRantai3D(waktu) {
     ctx.fillText(IKON[j] || '•', x - w / 2, y + h * 0.32);
     ctx.shadowBlur = 0;
     ctx.font = '900 ' + (terbaru ? 13.5 : 12) + 'px system-ui';
-    ctx.fillStyle = terbaru ? '#7dffd4' : '#dbeafe';
+    ctx.fillStyle = terbaru ? '#1fe89b' : '#d7e2dc';
     ctx.fillText('#' + b.tinggi, x - w / 2 + d / 2, y + h + 19);
-    ctx.font = '700 9.5px system-ui'; ctx.fillStyle = 'rgba(157,180,221,.95)';
+    ctx.font = '700 9.5px system-ui'; ctx.fillStyle = 'rgba(157,176,167,.95)';
     const labelSingkat = { transfer: 'Kirim', jembatan: 'Jembatan', checkpoint: 'Checkpoint', unstake: 'Unstake', stake: 'Staking', swap: 'Swap', mint: 'Faucet', pool: 'Pool' }[j] || labelJenis(b);
     ctx.fillText(labelSingkat, x - w / 2 + d / 2, y + h + (i % 2 ? 47 : 34));
     kotakKlik.push({ x: x - w / 2 + d / 2, y, r: Math.max(s * 0.95, 30), tinggi: b.tinggi });
@@ -1287,6 +1698,42 @@ function cekLedgerLuar() {
 window.addEventListener('storage', e => { if (e.key === 'dq-ledger') cekLedgerLuar(); });
 setInterval(cekLedgerLuar, 1000);
 setInterval(() => { gambarStatistik(); gambarPanelBot(); }, 5000);
+
+/* Header: cari, jaringan, menu */
+$('btnCariHeader').onclick = () => {
+  $('bagianCari').scrollIntoView({ behavior: 'smooth' });
+  setTimeout(() => $('cariInput').focus(), 450);
+};
+const tutupMenu = () => { $('menuJaringan').classList.add('sembunyi'); $('menuUtama').classList.add('sembunyi'); };
+$('btnJaringan').onclick = e => {
+  e.stopPropagation();
+  const buka = $('menuJaringan').classList.contains('sembunyi');
+  tutupMenu();
+  if (buka) $('menuJaringan').classList.remove('sembunyi');
+};
+$('btnMenu').onclick = e => {
+  e.stopPropagation();
+  const buka = $('menuUtama').classList.contains('sembunyi');
+  tutupMenu();
+  if (buka) $('menuUtama').classList.remove('sembunyi');
+};
+document.addEventListener('click', tutupMenu);
+$('tautanKonsensus').onclick = () => $('infoKonsensus').classList.toggle('sembunyi');
+document.querySelectorAll('[data-salin]').forEach(el => {
+  el.onclick = () => {
+    const teks = $(el.getAttribute('data-salin')).textContent.trim();
+    if (navigator.clipboard) navigator.clipboard.writeText(teks).catch(() => {});
+    el.textContent = '✓';
+    setTimeout(() => { el.innerHTML = '&#10697;'; }, 1200);
+  };
+});
+document.querySelectorAll('[data-rentang]').forEach(el => {
+  el.onclick = () => {
+    rentangTpsMenit = parseInt(el.getAttribute('data-rentang'), 10);
+    document.querySelectorAll('[data-rentang]').forEach(x => x.classList.toggle('aktif', x === el));
+    gambarGrafikTps();
+  };
+});
 
 // ---------- Mulai ----------
 muatLedger();
