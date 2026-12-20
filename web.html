@@ -310,16 +310,16 @@ footer{border-top:1px solid var(--garis);padding:36px 0 46px;color:var(--abu2);f
     <div class="bungkus">
       <div class="label-bagian">SMART CONTRACT</div>
       <h2>Dapat diprogram. Jalan paralel. Anti-kuantum.</h2>
-      <p class="pembuka">ORKA bukan cuma coin kirim-terima. Siapa pun bisa deploy kontrak sendiri seperti di Ethereum dan Solana — token, NFT, escrow, voting, sampai logika kustom — lalu panggilan kontrak disahkan checkpoint Dilithium yang sama.</p>
+      <p class="pembuka">ORKA bukan cuma coin kirim-terima. Siapa pun bisa deploy kontrak sendiri — token, NFT, escrow, voting, sampai logika kustom — lalu panggilan kontrak disahkan checkpoint Dilithium yang sama.</p>
       <div class="kartu-grid">
         <div class="kartu">
           <div class="ikon-kotak i-cyan"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></div>
           <h3>Template Siap Pakai</h3>
-          <p>Token mirip ERC-20, NFT, Escrow penitipan, dan Voting terdeploy dalam beberapa ketuk dari wallet, tanpa menulis kode.</p>
+          <p>Token, NFT, Escrow penitipan, dan Voting terdeploy dalam beberapa ketuk dari wallet, tanpa menulis kode.</p>
         </div>
         <div class="kartu">
           <div class="ikon-kotak i-mint"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.6"/><circle cx="16" cy="12" r="1.6"/><circle cx="11" cy="18" r="1.6"/></svg></div>
-          <h3>Lane Paralel ala Solana</h3>
+          <h3>Lane Paralel ORKA</h3>
           <p>Panggilan ke kontrak yang berbeda jalan bersamaan di lane terpisah. Yang menyentuh state yang sama antre rapi, jadi tidak saling menimpa.</p>
         </div>
         <div class="kartu">
@@ -340,7 +340,7 @@ footer{border-top:1px solid var(--garis);padding:36px 0 46px;color:var(--abu2);f
         <div class="kartu">
           <div class="ikon-kotak i-emas"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
           <h3>Terbuka di Explorer</h3>
-          <p>Kontrak terdeploy dan panggilan terbaru tampil di Explorer dari server testnet, bisa diperiksa siapa saja antar HP.</p>
+          <p>Kontrak terdeploy dan panggilan terbaru tampil di Explorer dari server testnet, bisa diperiksa siapa saja dari server testnet ORKA.</p>
         </div>
       </div>
       <p class="pembuka" style="margin-top:22px">Jujurnya: ini testnet. Mesin kontraknya sungguhan dan teruji, tapi validatornya masih server testnet terpusat, coin belum ada harga pasar, dan belum mainnet. <a href="index.html">Coba deploy kontrak pertamamu →</a></p>
@@ -457,7 +457,7 @@ curl -H "Authorization: Bearer orka_live_..." \
       <p class="pembuka">Jawaban apa adanya, tanpa dibesar-besarkan.</p>
       <div class="faq">
         <details><summary>Apakah ORKA sudah bisa dibeli?</summary><p>Belum. ORKA masih testnet percobaan, belum dijual, dan belum punya harga pasar. Yang bisa dicoba sekarang adalah wallet dan explorer testnet-nya, gratis.</p></details>
-        <details><summary>Apa bedanya dengan Bitcoin?</summary><p>Bitcoin memakai tanda tangan ECDSA yang suatu hari bisa dipecahkan komputer kuantum. ORKA memakai Dilithium ML-DSA-44, standar pasca-kuantum NIST, sejak awal. Alamat ORKA diawali dq1 dan tidak bisa menerima Bitcoin.</p></details>
+        <details><summary>Apa bedanya dengan coin lama?</summary><p>Coin lama memakai tanda tangan ECDSA yang suatu hari bisa dipecahkan komputer kuantum. ORKA memakai Dilithium ML-DSA-44, standar pasca-kuantum NIST, sejak awal. Alamat ORKA diawali dq1 dan tidak bisa menerima Bitcoin.</p></details>
         <details><summary>Kenapa transaksi bisa tetap kecil?</summary><p>Transaksi harian hanya 133 byte. Tanda tangan Dilithium yang besar, 2.420 byte, dipakai sekali sebagai checkpoint untuk mengesahkan banyak transaksi sekaligus lewat akar Merkle.</p></details>
         <details><summary>Berapa suplai ORKA?</summary><p>Terkunci 100.000.000 ORK selamanya. Ledger otomatis menolak pencetakan melebihi batas itu, termasuk untuk pool dan imbalan staking.</p></details>
         <details><summary>Apakah 50.000 bot itu pengguna asli?</summary><p>Bukan. Itu bot percobaan testnet untuk menguji jaringan, berlabel jelas di explorer: 50.000 terdaftar di server, 5.000 aktif bergilir tiap menit, dan belum ada server validator desentralisasi.</p></details>
