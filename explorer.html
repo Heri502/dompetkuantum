@@ -1572,6 +1572,7 @@ async function siapkanBots() {
   simpanBots();
   bots.forEach(b => ledger.daftarDompet(b));
   botSiap = true;
+  if (!botJalan) jalankanBot(); // otomatis, tidak perlu pencet tombol
   gambarPanelBot();
 }
 function botTerdaftar() { return bots.filter(b => ledger.akun.has(b.alamat)).length; }
