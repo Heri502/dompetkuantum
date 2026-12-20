@@ -388,7 +388,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div>
 <div class="hasil" id="hasilBot"></div>
 <div class="aliranBot" id="aliranBot"></div>
-<p class="catatan">100 bot dompet testnet beralamat dq1… sendiri-sendiri, aktif menguji jaringan: transfer antar bot, swap pool, staking/buka staking, jembatan percobaan, dan faucet terbatas. Semua transaksi nyata di ledger percobaan ini, tanda tangan diverifikasi, saldo tidak bisa minus, dan suplai tetap terkunci 100.000.000 ORK. Ini <b>bot percobaan testnet, bukan pengguna asli</b>, dan bukan untuk memalsukan volume ke publik. 100 bot server berjalan <b>aktif terus 24 jam</b> di server testnet Cloudflare Heri (cron tiap 1 menit), tidak berhenti saat halaman ditutup. Tombol Jalankan/Jeda di atas hanya untuk bot tambahan mode browser di perangkat ini. Server ini testnet terpusat, <b>belum validator desentralisasi/mainnet</b>.</p>
+<p class="catatan">100 bot dompet testnet beralamat dq1… sendiri-sendiri, aktif menguji jaringan: transfer antar bot, swap pool, staking/buka staking, jembatan percobaan, dan faucet terbatas. Semua transaksi nyata di ledger percobaan ini, tanda tangan diverifikasi, saldo tidak bisa minus, dan suplai tetap terkunci 100.000.000 ORK. Ini <b>bot percobaan testnet, bukan pengguna asli</b>, dan bukan untuk memalsukan volume ke publik. 50.000 bot server terdaftar berjalan <b>aktif terus 24 jam</b> di server testnet Cloudflare Heri (5.000 aktif bergilir tiap menit, cron tiap 1 menit, semua bot bertransaksi tiap 10 menit), tidak berhenti saat halaman ditutup. Tombol Jalankan/Jeda di atas hanya untuk bot tambahan mode browser di perangkat ini. Server ini testnet terpusat, <b>belum validator desentralisasi/mainnet</b>.</p>
 </div>
 </section>
 
@@ -1779,12 +1779,12 @@ async function muatServer() {
     const d = await r.json();
     if (!d.ok) throw new Error(d.error || 'server error');
     serverStats = d;
-    $('botServer').textContent = d.aktif24Jam ? 'AKTIF 24 JAM · ' + d.botAktif + ' bot · ' + d.txPerMenit + ' tx/menit' : 'server hidup, cron belum jalan';
+    $('botServer').textContent = d.aktif24Jam ? 'AKTIF 24 JAM · ' + fmt(d.botTerdaftar || d.botAktif) + ' bot terdaftar · ' + fmt(d.botAktifPerMenit || d.botAktif) + ' aktif bergilir/menit · ' + fmt(d.txPerMenit) + ' tx/menit' : 'server hidup, cron belum jalan';
     $('botServerTx').textContent = fmt(d.totalTx) + ' tx · blok #' + fmt(d.tinggiBlok);
     if (d.aktif24Jam && !botJalan) {
       $('lampuBot').classList.add('jalan');
       $('teksLampuBot').textContent = 'AKTIF 24 JAM';
-      $('botAktif').textContent = String(d.botAktif);
+      $('botAktif').textContent = fmt(d.botTerdaftar || d.botAktif);
     }
   } catch (e) {
     serverStats = null;
