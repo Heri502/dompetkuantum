@@ -1330,6 +1330,39 @@ function tampilPesanDetail(teks) {
 $('btnTutupDetail').onclick = () => $('kartuDetail').classList.add('sembunyi');
 
 // ---------- Pencarian ----------
+async function cariServer(q) {
+  const hasil = $('hasilCari');
+  hasil.innerHTML = 'Mencari di server testnet ORKA…';
+  try {
+    if (/^dq1[0-9a-f]{40}$/i.test(q)) {
+      const rk = await fetch(API_SERVER + '/contracts/' + encodeURIComponent(q));
+      const dk = await rk.json();
+      if (dk.ok && dk.kontrak) { kontrakTerakhir = [dk.kontrak]; hasil.innerHTML = '<span class="ok">Kontrak ditemukan.</span>'; tampilDetailKontrak(0); return; }
+    }
+    const r = await fetch(API_SERVER + '/search?q=' + encodeURIComponent(q));
+    const d = await r.json();
+    if (!d.ok) { hasil.innerHTML = '<span class="gagal">Tidak ditemukan di server maupun ledger perangkat ini. Periksa lagi alamat/hash lengkapnya.</span>'; return; }
+    if (d.jenis === 'blok' && d.blok) {
+      txServerTerakhir = [{ height: d.blok.height || d.blok.tinggi, hash: d.blok.hash, ts: d.blok.ts || d.blok.waktu, jenis: d.blok.type || d.blok.jenis }];
+      hasil.innerHTML = '<span class="ok">Blok/transaksi ditemukan di server.</span>'; tampilDetailTxServer(0); return;
+    }
+    if (d.jenis === 'alamat') {
+      $('judulDetail').textContent = 'Detail Alamat';
+      $('isiDetail').innerHTML = '<div class="mono">' + esc(d.alamat) + '</div><table style="margin-top:10px">' +
+        (d.saldoOrk !== undefined ? barisDetail('Saldo ORK', fmt(d.saldoOrk) + ' ORK') : '') +
+        (d.saldoServerOrk !== undefined ? barisDetail('Saldo server', fmt(d.saldoServerOrk) + ' ORK') : '') +
+        (d.saldoTusdt !== undefined ? barisDetail('Saldo tUSDT', fmt(d.saldoTusdt) + ' tUSDT') : '') +
+        (d.nonce !== undefined ? barisDetail('Nonce / total transaksi', fmt(d.nonce)) : '') +
+        (d.bot !== undefined ? barisDetail('Bot testnet', 'Bot #' + fmt(d.bot)) : '') +
+        '</table>';
+      $('kartuDetail').classList.remove('sembunyi');
+      $('kartuDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      hasil.innerHTML = '<span class="ok">Alamat ditemukan di server.</span>'; return;
+    }
+    hasil.innerHTML = '<span class="gagal">Tidak ditemukan.</span>';
+  } catch (e) { hasil.innerHTML = '<span class="gagal">Server tidak terjangkau, coba lagi.</span>'; }
+}
+
 function cari() {
   const q = $('cariInput').value.trim();
   const hasil = $('hasilCari');
@@ -1340,7 +1373,7 @@ function cari() {
       hasil.innerHTML = '<span class="ok">Blok #' + tinggi + ' ditemukan.</span>';
       tampilDetailBlok(tinggi);
     } else {
-      hasil.innerHTML = '<span class="gagal">Blok #' + tinggi + ' tidak ada. Tinggi rantai sekarang ' + ledger.blok.length + ' blok.</span>';
+      cariServer(q);
     }
     return;
   }
@@ -1366,7 +1399,7 @@ function cari() {
     hasil.innerHTML = '<span class="ok">' + cocok.length + ' blok cocok dengan awalan hash itu, menampilkan yang terbaru.</span>';
     tampilDetailBlok(cocok[cocok.length - 1].tinggi);
   } else {
-    hasil.innerHTML = '<span class="gagal">Tidak ditemukan. Periksa lagi hash, nomor blok, atau alamat dq1…-nya.</span>';
+    cariServer(q);
   }
 }
 $('btnCari').onclick = cari;
