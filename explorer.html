@@ -178,6 +178,12 @@ canvas#grafikHarian{display:block;width:100%;height:120px;margin-top:14px}
 #isiDetail td:first-child{width:38%}
 #isiDetail .mono{word-break:break-all;line-height:1.6}
 .judulItem{white-space:normal}
+
+/* Bersih seperti BNB: satu kolom, kartu sama, jarak sama */
+.bagian{margin:22px auto;padding:0 14px;max-width:860px}
+.bagian>h2{margin:0 2px 10px}
+.kartu{border-radius:14px}
+.barisBlok,.barisItem{min-height:64px}
 footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 34px;line-height:1.7;max-width:760px;margin:0 auto}
 .sembunyi{display:none!important}
 @media(max-width:420px){
@@ -373,6 +379,22 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div>
 </section>
 
+<section class="bagian" id="bagianBlok">
+<div class="kartu" style="padding:0;overflow:hidden">
+<div class="kepalaDaftar"><span class="judulDaftar">Blocks</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
+<div id="daftarBlok"></div>
+</div>
+</section>
+
+<section class="bagian" id="bagianTx">
+<h2>Transactions</h2>
+<p class="catatan">Ketuk transaksi untuk memeriksa detailnya: pengirim, penerima, jumlah, hash, dan status checkpoint Dilithium.</p>
+<div class="kartu" style="padding:6px 20px"><div id="daftarTx"></div></div>
+<h3 style="margin:18px 0 8px">Transaksi Server Testnet</h3>
+<p class="catatan">Transaksi bot server yang terikat akar Merkle bloknya. Ketuk untuk memeriksa.</p>
+<div class="kartu" style="padding:6px 20px"><div id="daftarTxServer"><p class="catatan">Memuat transaksi server…</p></div></div>
+</section>
+
 <section class="bagian" id="bagianBot">
 <h2>Bot Testnet Penguji Jaringan</h2>
 <div class="kartu" id="kartuBot">
@@ -444,21 +466,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div>
 </section>
 
-<section class="bagian" id="bagianBlok">
-<div class="kartu" style="padding:0;overflow:hidden">
-<div class="kepalaDaftar"><span class="judulDaftar">Blocks</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
-<div id="daftarBlok"></div>
-</div>
-</section>
 
-<section class="bagian" id="bagianTx">
-<h2>Transactions</h2>
-<p class="catatan">Ketuk transaksi untuk memeriksa detailnya: pengirim, penerima, jumlah, hash, dan status checkpoint Dilithium.</p>
-<div class="kartu" style="padding:6px 20px"><div id="daftarTx"></div></div>
-<h3 style="margin:18px 0 8px">Transaksi Server Testnet</h3>
-<p class="catatan">Transaksi bot server yang terikat akar Merkle bloknya. Ketuk untuk memeriksa.</p>
-<div class="kartu" style="padding:6px 20px"><div id="daftarTxServer"><p class="catatan">Memuat transaksi server…</p></div></div>
-</section>
 
 </div>
 <footer>ORKA Explorer — testnet percobaan. Kriptografi: ML-DSA-44 (Dilithium, standar NIST FIPS 204) via @noble/post-quantum, Ed25519 + SHA-256 via @noble. Suplai maksimum 100.000.000 ORK terkunci di kode. Bot di halaman ini bot percobaan testnet, bukan pengguna asli.</footer>
