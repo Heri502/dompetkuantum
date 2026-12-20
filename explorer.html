@@ -302,7 +302,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 <tr><td class="label">Kemajuan zaman</td><td class="nilai" id="kemajuanEpoch">0,0%</td></tr>
 <tr><td class="label">Waktu epoch tersisa (kira-kira)</td><td class="nilai" id="sisaEpoch">-</td></tr>
 <tr><td class="label">Blok terakhir</td><td class="nilai" id="statBlokTerakhir">-</td></tr>
-<tr><td class="label">Dompet terdaftar</td><td class="nilai"><span id="statDompet">0</span> <span class="kecil">termasuk 100 bot testnet</span></td></tr>
+<tr><td class="label">Dompet terdaftar</td><td class="nilai"><span id="statDompet">0</span> <span class="kecil">termasuk bot testnet</span></td></tr>
 <tr><td class="label">Menunggu checkpoint</td><td class="nilai"><span id="statCheckpoint">0</span> <span class="kecil">tx belum final Dilithium</span></td></tr>
 </table>
 </div>
@@ -368,7 +368,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 <h2>Bot Testnet Penguji Jaringan</h2>
 <div class="kartu" id="kartuBot">
 <div class="botKepala">
-<div class="botBesar"><span id="botAktif">0</span><small> / 100 bot aktif</small></div>
+<div class="botBesar"><span id="botAktif">0</span><small> bot browser tambahan aktif</small></div>
 <span class="lampuBot" id="lampuBot"><i></i><span id="teksLampuBot">JEDA</span></span>
 <span class="pill bot">BOT PERCOBAAN</span>
 </div>
@@ -381,7 +381,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 <tr><td class="label" style="padding:13px 0">Transaksi server</td><td class="nilai" id="botServerTx">-</td></tr>
 </table>
 <div class="baris">
-<button class="utama" id="btnBotJalan">Jalankan 100 Bot</button>
+<button class="utama" id="btnBotJalan">Jalankan Bot Browser Tambahan</button>
 <button class="sekunder" id="btnBotJeda" disabled>Jeda Bot</button>
 </div>
 <div class="baris">
@@ -389,7 +389,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div>
 <div class="hasil" id="hasilBot"></div>
 <div class="aliranBot" id="aliranBot"></div>
-<p class="catatan">100 bot dompet testnet beralamat dq1… sendiri-sendiri, aktif menguji jaringan: transfer antar bot, swap pool, staking/buka staking, jembatan percobaan, dan faucet terbatas. Semua transaksi nyata di ledger percobaan ini, tanda tangan diverifikasi, saldo tidak bisa minus, dan suplai tetap terkunci 100.000.000 ORK. Ini <b>bot percobaan testnet, bukan pengguna asli</b>, dan bukan untuk memalsukan volume ke publik. 50.000 bot server terdaftar berjalan <b>aktif terus 24 jam</b> di server testnet Cloudflare Heri (5.000 aktif bergilir tiap menit, cron tiap 1 menit, semua bot bertransaksi tiap 10 menit), tidak berhenti saat halaman ditutup. Tombol Jalankan/Jeda di atas hanya untuk bot tambahan mode browser di perangkat ini. Server ini testnet terpusat, <b>belum validator desentralisasi/mainnet</b>.</p>
+<p class="catatan">Bot browser tambahan beralamat dq1… sendiri-sendiri, aktif menguji jaringan: transfer antar bot, swap pool, staking/buka staking, jembatan percobaan, dan faucet terbatas. Semua transaksi nyata di ledger percobaan ini, tanda tangan diverifikasi, saldo tidak bisa minus, dan suplai tetap terkunci 100.000.000 ORK. Ini <b>bot percobaan testnet, bukan pengguna asli</b>, dan bukan untuk memalsukan volume ke publik. 50.000 bot server terdaftar berjalan <b>aktif terus 24 jam</b> di server testnet Cloudflare Heri (5.000 aktif bergilir tiap menit, cron tiap 1 menit, semua bot bertransaksi tiap 10 menit), tidak berhenti saat halaman ditutup. Tombol Jalankan/Jeda di atas hanya untuk bot tambahan mode browser di perangkat ini. Server ini testnet terpusat, <b>belum validator desentralisasi/mainnet</b>.</p>
 </div>
 </section>
 
@@ -827,9 +827,9 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<script>// ORKA Explorer live 3D + 100 bot testnet penguji jaringan.
+<script>// ORKA Explorer live 3D + 50.000 bot testnet terdaftar.
 // Membaca ledger yang sama dengan aplikasi dompet (localStorage 'dq-ledger').
-// Bot percobaan testnet, bukan pengguna asli. 100 bot server aktif 24 jam di Cloudflare.
+// Bot percobaan testnet, bukan pengguna asli. 50.000 bot terdaftar, 5.000 aktif bergilir tiap menit di Cloudflare.
 const C = window.DQCore;
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('id-ID');
@@ -1473,7 +1473,7 @@ $('rantai3d').addEventListener('click', e => {
   if (kena) tampilDetailBlok(kena.tinggi);
 });
 
-// ---------- 100 bot testnet ----------
+// ---------- bot browser tambahan ----------
 const JUMLAH_BOT = 100;
 let bots = [];
 let botSiap = false;
@@ -1650,7 +1650,7 @@ function langkahBot() {
     try { ledger = C.Ledger.impor(raw); rawTerakhir = raw; bots.forEach(b => ledger.daftarDompet(b)); } catch (e) {}
   }
   let berhasil = 0;
-  for (let k = 0; k < 2; k++) { // 2 tx per langkah, bergiliran dari 100 bot
+  for (let k = 0; k < 2; k++) { // 2 tx per langkah, bergiliran dari bot browser
     const indeks = botGiliran % bots.length;
     botGiliran++;
     const teks = aksiBot(bots[indeks], indeks);
@@ -1681,13 +1681,13 @@ function langkahBot() {
   segarkanSemua();
 }
 function jalankanBot() {
-  if (!botSiap) { pesanBot(false, '100 bot sedang disiapkan, tunggu sebentar lalu tekan lagi.'); return; }
+  if (!botSiap) { pesanBot(false, 'Bot browser tambahan sedang disiapkan, tunggu sebentar lalu tekan lagi.'); return; }
   bots.forEach(b => ledger.daftarDompet(b));
   const terdanai = pastikanBotTerdanai();
   if (terdanai || modeContoh) simpanLedger();
   botJalan = true;
   denyutBaru = performance.now();
-  pesanBot(true, '100 bot testnet aktif menguji jaringan: transfer, swap, staking, jembatan, faucet terbatas. Tekan Jeda Bot untuk menghentikan.');
+  pesanBot(true, 'Bot browser tambahan aktif menguji jaringan: transfer, swap, staking, jembatan, faucet terbatas. Tekan Jeda Bot untuk menghentikan.');
   segarkanSemua();
   clearInterval(botTimer);
   botTimer = setInterval(langkahBot, 1100); // ±2 tx/detik bergiliran, HP tetap ringan
@@ -1720,7 +1720,7 @@ $('btnTxPercobaan').onclick = () => {
     denyutBaru = performance.now();
     pesanBot(true, 'Transaksi percobaan masuk live: ' + teks.replace(/<[^>]+>/g, '') + '. Lihat blok 3D dan daftar transaksi di bawah.');
   } else {
-    pesanBot(false, 'Transaksi percobaan ditolak ledger (saldo bot kosong). Jalankan 100 Bot untuk pendanaan faucet dulu.');
+    pesanBot(false, 'Transaksi percobaan ditolak ledger (saldo bot kosong). Jalankan Bot Browser Tambahan untuk pendanaan faucet dulu.');
   }
   segarkanSemua();
 };
@@ -1788,7 +1788,7 @@ requestAnimationFrame(loopAnim);
 siapkanBots().then(() => {
   bots.forEach(b => ledger.daftarDompet(b));
   segarkanSemua();
-  pesanBot(true, '100 bot testnet siap (beralamat dq1… sendiri-sendiri). Tekan Jalankan 100 Bot untuk mulai menguji jaringan.');
+  pesanBot(true, 'Bot browser tambahan siap. Tekan Jalankan Bot Browser Tambahan untuk mulai menguji jaringan.');
 });
 
 // ---------- Server testnet 24 jam (Cloudflare Worker + D1) ----------
