@@ -82,6 +82,105 @@
     return { tugas, agen, checkpoint };
   }
 
+  // Agen bekerja NYATA di smart contract: escrow cair ke agen, agen menandatangani
+  // Dilithium sendiri untuk deploy kontrak Token + NFT, mengirim hasilnya ke
+  // pengguna, membayar gas dari pendapatannya, lalu satu checkpoint Dilithium
+  // mengesahkan semua transaksi tugas ini. Gagal di tengah: sisa escrow yang
+  // belum terbakar gas dikembalikan ke pengguna.
+  function kerjakanKontrak(ledger, data, dompetPengguna, tugasId, pekerjaan) {
+    const K = global.DQKontrak;
+    if (!K) throw new Error('KONTRAK_BELUM_DIMUAT');
+    const tugas = data.tugas.find(t => t.id === tugasId);
+    if (!tugas) throw new Error('TUGAS_TIDAK_ADA');
+    if (tugas.status !== 'escrow') throw new Error('TUGAS_SUDAH_SELESAI');
+    const agen = data.agen.find(a => a.id === tugas.agenId);
+    if (!agen) throw new Error('AGEN_TIDAK_ADA');
+    pekerjaan = pekerjaan || {};
+    const namaToken = String(pekerjaan.namaToken || 'ORKA Agent Token').trim();
+    const simbolToken = String(pekerjaan.simbolToken || 'OAGT').trim().toUpperCase();
+    const suplaiToken = Math.floor(Number(pekerjaan.suplaiToken || 1000000));
+    const namaKoleksi = String(pekerjaan.namaKoleksi || 'Orca Agen ORKA').trim();
+    const namaNft = String(pekerjaan.namaNft || 'Orca Agen #1').trim();
+    const dompetAgen = C.dompetDariSeed(agen.seed, agen.edSk);
+    const escrow = C.dompetDariSeed(tugas.escrowSeed, tugas.escrowEdSk);
+    ledger.daftarDompet(dompetAgen);
+    ledger.daftarDompet(escrow);
+    const hashTx = [];
+    const catat = blok => { if (blok && blok.hashTx) hashTx.push({ jenis: blok.jenis, tinggi: blok.tinggi, hashTx: blok.hashTx }); };
+    // 1) Escrow cair ke agen supaya agen punya ORK membayar gas kontrak.
+    catat(ledger.terimaTransfer(ledger.buatTransfer(escrow, agen.alamat, tugas.harga)));
+    let gasTotalOrk = 0;
+    try {
+      // 2) Agen deploy kontrak Token (tanda tangan Dilithium agen), suplai ke pengguna.
+      const depToken = K.deployKontrak(ledger, agen.alamat, 'token',
+        { nama: namaToken, simbol: simbolToken, suplai: suplaiToken, suplaiMaks: suplaiToken },
+        { dompet: dompetAgen });
+      gasTotalOrk += depToken.biayaGasOrk; catat(depToken.blok);
+      const alamatToken = depToken.kontrak.alamat;
+      const kirimToken = K.panggilKontrak(ledger, agen.alamat, alamatToken, 'transfer',
+        { ke: dompetPengguna.alamat, jumlah: suplaiToken }, { dompet: dompetAgen });
+      if (!kirimToken.sukses) throw new Error('TRANSFER_TOKEN_GAGAL: ' + kirimToken.pesan);
+      gasTotalOrk += kirimToken.biayaGasOrk; catat(kirimToken.blok);
+      // 3) Agen deploy koleksi NFT, mint 1 NFT, kirim ke pengguna.
+      const depNft = K.deployKontrak(ledger, agen.alamat, 'nft',
+        { nama: namaKoleksi, simbol: 'ORCA' }, { dompet: dompetAgen });
+      gasTotalOrk += depNft.biayaGasOrk; catat(depNft.blok);
+      const alamatNft = depNft.kontrak.alamat;
+      const mint = K.panggilKontrak(ledger, agen.alamat, alamatNft, 'mint',
+        { namaNft }, { dompet: dompetAgen });
+      if (!mint.sukses) throw new Error('MINT_NFT_GAGAL: ' + mint.pesan);
+      gasTotalOrk += mint.biayaGasOrk; catat(mint.blok);
+      const kirimNft = K.panggilKontrak(ledger, agen.alamat, alamatNft, 'transfer',
+        { id: mint.kembali.id, ke: dompetPengguna.alamat }, { dompet: dompetAgen });
+      if (!kirimNft.sukses) throw new Error('TRANSFER_NFT_GAGAL: ' + kirimNft.pesan);
+      gasTotalOrk += kirimNft.biayaGasOrk; catat(kirimNft.blok);
+      // Bukti baca gratis dari kontraknya sendiri.
+      const saldoTokenPengguna = K.panggilKontrak(ledger, dompetPengguna.alamat, alamatToken, 'saldoSaya', {}).kembali.saldo;
+      const pemilikNft = K.panggilKontrak(ledger, dompetPengguna.alamat, alamatNft, 'pemilikDari', { id: mint.kembali.id }).kembali.pemilik;
+      tugas.kontrak = {
+        token: { alamat: alamatToken, nama: namaToken, simbol: simbolToken, suplai: suplaiToken, saldoPengguna: saldoTokenPengguna },
+        nft: { alamat: alamatNft, koleksi: namaKoleksi, id: mint.kembali.id, nama: namaNft, pemilik: pemilikNft },
+        gasTotalOrk, hashTx
+      };
+      tugas.hasil = 'Agen ' + agen.nama + ' deploy kontrak Token ' + namaToken + ' (' + simbolToken + ') ' +
+        alamatToken + ', mengirim ' + suplaiToken + ' ' + simbolToken + ' ke dompetmu, lalu deploy koleksi NFT ' +
+        namaKoleksi + ' ' + alamatNft + ' dan mengirim NFT "' + namaNft +
+        '" ke dompetmu. Gas kontrak ' + gasTotalOrk + ' ORK dibayar agen dari pendapatannya.';
+      tugas.sumberAI = agen.contoh ? 'SIMULASI agen contoh, kontrak testnet nyata' : 'Agen saya, kontrak testnet nyata';
+    } catch (e) {
+      // Gagal: kembalikan sisa pembayaran yang masih ada di agen ke pengguna.
+      const kembali = Math.min(tugas.harga, ledger.saldo(agen.alamat));
+      if (kembali > 0) catat(ledger.terimaTransfer(ledger.buatTransfer(dompetAgen, dompetPengguna.alamat, kembali)));
+      let checkpointGagal = null;
+      try { checkpointGagal = ledger.checkpoint(dompetPengguna); } catch (e2) { /* kosong */ }
+      tugas.status = 'gagal'; tugas.selesaiPada = Date.now();
+      tugas.alasanGagal = 'Kerja kontrak gagal: ' + e.message + '. ' + kembali + ' ORK dikembalikan.';
+      tugas.kontrak = { gasTotalOrk, hashTx };
+      return { tugas, agen, checkpoint: checkpointGagal, gagal: true };
+    }
+    // 4) Satu checkpoint Dilithium mengesahkan escrow + deploy + mint + transfer.
+    let checkpoint = null;
+    try { checkpoint = ledger.checkpoint(dompetPengguna); } catch (e) { /* belum ada yang menunggu */ }
+    tugas.status = 'selesai'; tugas.langkah = LANGKAH.length - 1; tugas.selesaiPada = Date.now();
+    agen.tugasSelesai += 1; agen.pendapatan += tugas.harga;
+    return { tugas, agen, checkpoint, kontrak: tugas.kontrak };
+  }
+
+  // Batalkan tugas: escrow kembali ke pengguna (mis. AI luar gagal menjawab).
+  function batalkanTugas(ledger, data, dompetPengguna, tugasId, alasan) {
+    const tugas = data.tugas.find(t => t.id === tugasId);
+    if (!tugas) throw new Error('TUGAS_TIDAK_ADA');
+    if (tugas.status !== 'escrow') throw new Error('TUGAS_SUDAH_SELESAI');
+    const escrow = C.dompetDariSeed(tugas.escrowSeed, tugas.escrowEdSk);
+    ledger.daftarDompet(escrow);
+    ledger.terimaTransfer(ledger.buatTransfer(escrow, dompetPengguna.alamat, tugas.harga));
+    let checkpoint = null;
+    try { checkpoint = ledger.checkpoint(dompetPengguna); } catch (e) { /* belum ada yang menunggu */ }
+    tugas.status = 'gagal'; tugas.selesaiPada = Date.now();
+    tugas.alasanGagal = String(alasan || '').slice(0, 300);
+    return { tugas, checkpoint };
+  }
+
   function statistikAgen(data) {
     const selesai = data.tugas.filter(t => t.status === 'selesai');
     return {
@@ -94,5 +193,5 @@
     };
   }
 
-  global.DQAgen = { AGEN_CONTOH, LANGKAH, buatAgen, siapkanContoh, beriTugas, selesaikanTugas, statistikAgen };
+  global.DQAgen = { AGEN_CONTOH, LANGKAH, buatAgen, siapkanContoh, beriTugas, selesaikanTugas, kerjakanKontrak, batalkanTugas, statistikAgen };
 })(typeof window !== 'undefined' ? window : globalThis);
