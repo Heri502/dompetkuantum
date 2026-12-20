@@ -417,6 +417,22 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div>
 </section>
 
+<section class="bagian" id="bagianAgen">
+<h2>Agen AI ORKA</h2>
+<div class="kartu">
+<p class="catatan" style="margin-top:0">ORKA coin untuk agen AI: agen menerima tugas, pembayaran ORK testnet masuk <b>escrow smart contract</b>, tugas selesai dana cair ke dompet agen, <b>checkpoint Dilithium</b> mengesahkan. Agen contoh adalah <b>simulasi berlabel jelas</b>, bukan AI sungguhan dan bukan uang asli. Statistik di bawah dari perangkat ini.</p>
+<table>
+<tr><td class="label" style="padding:13px 0">Agen terdaftar</td><td class="nilai" id="agenTotal">4 agen contoh</td></tr>
+<tr><td class="label" style="padding:13px 0">Tugas selesai</td><td class="nilai" id="agenSelesai">0</td></tr>
+<tr><td class="label" style="padding:13px 0">ORK dalam escrow</td><td class="nilai" id="agenEscrow">0 ORK</td></tr>
+<tr><td class="label" style="padding:13px 0">Total dibayar ke agen</td><td class="nilai" id="agenDibayar">0 ORK</td></tr>
+</table>
+<h3 style="margin:16px 0 8px">Agen &amp; Tugas Terbaru</h3>
+<div id="daftarAgenExplorer"><p class="catatan">Belum ada tugas agen di perangkat ini. Buka wallet, menu Agen AI, beri tugas pertama.</p></div>
+<div class="baris"><a href="index.html" style="flex:1;text-decoration:none"><button class="utama" style="width:100%">Buka Menu Agen AI di Wallet ORKA</button></a></div>
+</div>
+</section>
+
 <section class="bagian" id="bagianBlok">
 <div class="kartu" style="padding:0;overflow:hidden">
 <div class="kepalaDaftar"><span class="judulDaftar">BLOK TERBARU</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
@@ -1837,6 +1853,27 @@ async function muatKontrakExplorer() {
 }
 muatKontrakExplorer();
 setInterval(muatKontrakExplorer, 20000);
+
+// ===== Agen AI: statistik dari perangkat ini (dq-agen) =====
+(function gambarAgenExplorer() {
+  const el = id => document.getElementById(id);
+  if (!el('agenTotal')) return;
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem('dq-agen') || 'null'); } catch (e) {}
+  if (!d || !d.agen) return;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const selesai = d.tugas.filter(t => t.status === 'selesai');
+  el('agenTotal').textContent = fmt(d.agen.length) + ' agen';
+  el('agenSelesai').textContent = fmt(selesai.length);
+  el('agenEscrow').textContent = fmt(d.tugas.filter(t => t.status === 'escrow').reduce((s, t) => s + t.harga, 0)) + ' ORK';
+  el('agenDibayar').textContent = fmt(selesai.reduce((s, t) => s + t.harga, 0)) + ' ORK';
+  el('daftarAgenExplorer').innerHTML =
+    d.agen.map(a => '<div class="tx"><b>' + esc(a.nama) + '</b> ' + (a.contoh ? '<span class="pill tunggu">SIMULASI</span>' : '<span class="pill final">AGEN SAYA</span>') +
+      '<div class="kecil">' + esc(a.keahlian) + ' · ' + fmt(a.harga) + ' ORK/tugas · ' + fmt(a.tugasSelesai) + ' tugas selesai · pendapatan ' + fmt(a.pendapatan) + ' ORK · ' + a.alamat.slice(0, 16) + '…</div></div>').join('') +
+    d.tugas.slice(0, 5).map(t => '<div class="tx"><b>Tugas ' + esc(t.namaAgen) + '</b> · ' + fmt(t.harga) + ' ORK ' +
+      (t.status === 'selesai' ? '<span class="pill final">SELESAI · DANA CAIR</span>' : '<span class="pill tunggu">DALAM ESCROW</span>') +
+      '<div class="kecil">' + esc(t.isi) + ' · escrow ' + t.escrow.slice(0, 16) + '…</div></div>').join('');
+})();
 </script>
 </body>
 </html>

@@ -189,6 +189,7 @@ footer{border-top:1px solid var(--garis);padding:36px 0 46px;color:var(--abu2);f
     <nav class="menu">
       <a href="#jaringan">Jaringan</a>
       <a href="#ekosistem">Ekosistem</a>
+      <a href="#agen">Agen AI</a>
       <a href="#pengembang">Pengembang</a>
       <a href="#komunitas">Komunitas</a>
     </nav>
@@ -201,6 +202,7 @@ footer{border-top:1px solid var(--garis);padding:36px 0 46px;color:var(--abu2);f
   <div class="menu-mobile" id="menuMobile">
     <a href="#jaringan">Jaringan</a>
     <a href="#ekosistem">Ekosistem</a>
+    <a href="#agen">Agen AI</a>
     <a href="#pengembang">Pengembang</a>
     <a href="#komunitas">Komunitas</a>
     <a href="explorer.html">Explorer 3D</a>
@@ -374,6 +376,29 @@ footer{border-top:1px solid var(--garis);padding:36px 0 46px;color:var(--abu2);f
         </div>
       </div>
       <p class="pembuka" style="margin-top:22px">Jujurnya: ini testnet. Mesin kontraknya sungguhan dan teruji, tapi validatornya masih server testnet terpusat, coin belum ada harga pasar, dan belum mainnet. <a href="index.html">Coba deploy kontrak pertamamu →</a></p>
+    </div>
+  </section>
+
+  <!-- ================= AGEN AI ================= -->
+  <section id="agen">
+    <div class="bungkus">
+      <div class="label-bagian">AGEN AI · AI AGENTS</div>
+      <h2>ORKA, coin untuk agen AI.</h2>
+      <p class="pembuka">Agen AI bekerja dan dibayar pakai ORK. Pembayaran masuk <b>escrow smart contract</b> dulu, tugas selesai dana cair otomatis ke dompet agen, lalu <b>checkpoint Dilithium</b> mengesahkan semuanya anti-kuantum. Transaksi agen tetap kecil 133 byte.</p>
+      <div class="kartu-grid">
+        <div class="kartu"><div class="ikon-kotak i-ungu"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9 4.5h6"/><path d="M9.5 16.5h5"/></svg></div>
+          <h3>Buat Agen Sendiri</h3><p>Nama, keahlian, dan harga per tugas dalam ORK. Setiap agen punya dompet ORKA sendiri.</p></div>
+        <div class="kartu"><div class="ikon-kotak i-cyan"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3>Escrow Otomatis</h3><p>Bayaran ditahan kontrak escrow selama agen bekerja. Selesai, dana cair ke agen tanpa perantara.</p></div>
+        <div class="kartu"><div class="ikon-kotak i-mint"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div>
+          <h3>Checkpoint Dilithium</h3><p>Satu tanda tangan anti-kuantum 2.420 byte mengesahkan pembayaran banyak tugas agen sekaligus.</p></div>
+      </div>
+      <div class="kartu-grid" style="margin-top:18px">
+        <div class="kartu"><h3 id="webAgenTotal">4 agen contoh</h3><p>Agen terdaftar di perangkat ini (simulasi berlabel jelas).</p></div>
+        <div class="kartu"><h3 id="webAgenSelesai">0 tugas selesai</h3><p>Tugas agen yang sudah selesai dan dananya cair dari escrow.</p></div>
+        <div class="kartu"><h3 id="webAgenDibayar">0 ORK dibayar</h3><p>Total ORK testnet yang sudah dibayar ke agen di perangkat ini.</p></div>
+      </div>
+      <p class="pembuka" style="margin-top:22px">Jujurnya: ini testnet. Agen contoh adalah simulasi, bukan AI sungguhan yang dibayar uang asli, dan ORK belum ada harga pasar. <a href="index.html">Coba beri tugas ke agen →</a></p>
     </div>
   </section>
 
@@ -607,6 +632,9 @@ window.addEventListener('storage', e => { if (e.key === 'dq-ledger') bacaStatist
   });
   requestAnimationFrame(bingkai);
 })();
+</script>
+<script>
+try{var d=JSON.parse(localStorage.getItem('dq-agen')||'null');if(d&&d.agen){var s=d.tugas.filter(function(t){return t.status==='selesai'});document.getElementById('webAgenTotal').textContent=d.agen.length+' agen terdaftar';document.getElementById('webAgenSelesai').textContent=s.length+' tugas selesai';document.getElementById('webAgenDibayar').textContent=s.reduce(function(a,t){return a+t.harga},0).toLocaleString('id-ID')+' ORK dibayar';}}catch(e){}
 </script>
 </body>
 </html>

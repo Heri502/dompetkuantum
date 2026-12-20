@@ -174,13 +174,23 @@ background:linear-gradient(120deg,rgba(56,189,248,.45),rgba(47,123,255,.45) 50%,
 .kontrakItem{border:1px solid var(--garis);border-radius:19px;padding:15px;margin-bottom:11px;background:rgba(255,255,255,.055);box-shadow:var(--bayangKecil);cursor:pointer;width:100%;text-align:left;color:var(--teks);font-family:inherit}
 .kontrakItem:active{transform:translateY(2px)}
 .kontrakItem .atasK{display:flex;align-items:center;gap:10px}
-.chipTpl{font-size:10px;font-weight:900;letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:rgba(34,211,238,.18);color:#7dd3fc;border:1px solid rgba(34,211,238,.45)}
+.chipTpl{white-space:nowrap;font-size:10px;font-weight:900;letter-spacing:.06em;padding:4px 9px;border-radius:999px;background:rgba(34,211,238,.18);color:#7dd3fc;border:1px solid rgba(34,211,238,.45)}
 .stateBox{background:var(--inset);border:1px solid var(--garis);border-radius:16px;padding:13px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
 .methodBox{border:1px solid var(--garis);border-radius:18px;padding:15px;margin-bottom:11px;background:rgba(255,255,255,.045)}
 .methodBox .namaMethod{font-weight:800;font-size:15.5px}
 .laneBar{display:flex;gap:5px;margin:10px 0}
 .laneBar i{flex:1;height:9px;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--biru));box-shadow:0 0 9px rgba(34,211,238,.7)}
 textarea.kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55}
+.agenItem{border:1px solid var(--garis);border-radius:19px;padding:15px;margin-bottom:11px;background:rgba(255,255,255,.055);box-shadow:var(--bayangKecil)}
+.agenItem .atasA{display:flex;align-items:center;gap:12px}
+.avatarAgen{width:48px;height:48px;border-radius:15px;color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex:none;background:linear-gradient(145deg,#5eead4,#06b6d4 55%,#0369a1);box-shadow:0 10px 18px -7px rgba(6,182,212,.85),inset 0 1px 0 rgba(255,255,255,.65)}
+.avatarAgen.pink{background:linear-gradient(145deg,#ff8fbd,#f43f8e 55%,#b3125f);box-shadow:0 10px 18px -7px rgba(244,63,142,.85),inset 0 1px 0 rgba(255,255,255,.65)}
+.avatarAgen.ungu{background:linear-gradient(145deg,#c4b5fd,#7c5cff 55%,#4c1d95);box-shadow:0 10px 18px -7px rgba(124,92,255,.85),inset 0 1px 0 rgba(255,255,255,.65)}
+.hargaAgen{margin-left:auto;text-align:right;font-weight:900;color:#5eead4;white-space:nowrap}
+.hargaAgen small{display:block;color:var(--redup);font-weight:700;font-size:11px}
+.langkahBar{display:flex;gap:5px;margin:10px 0 4px}
+.langkahBar i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.14)}
+.langkahBar i.on{background:linear-gradient(90deg,var(--cyan,#22d3ee),#2dd4bf);box-shadow:0 0 9px rgba(34,211,238,.7)}
 .sembunyi{display:none!important}
 @media (max-width:420px){.totalSaldo{font-size:36px}.menu .nama{font-size:17px}.jumlahBesar{font-size:32px}.tabSwap .tab{font-size:23px}.alamatChip{display:none}}
 </style>
@@ -249,6 +259,7 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
 <button class="menu" data-ke="staking"><span class="ikon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 15.2v1.6"/></svg></span><span class="nama">Staking</span></button>
 <button class="menu" data-ke="statistik"><span class="ikon ungu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="nama">Statistik</span></button>
 <button class="menu" data-ke="kontrak"><span class="ikon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span><span class="nilai" id="menuKontrak"></span><span class="nama">Kontrak</span></button>
+<button class="menu" data-ke="agen"><span class="ikon ungu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9 4.5h6"/><circle cx="9.5" cy="13" r=".6" fill="currentColor"/><circle cx="14.5" cy="13" r=".6" fill="currentColor"/><path d="M9.5 16.5h5"/></svg></span><span class="nilai" id="menuAgen"></span><span class="nama">Agen AI</span></button>
 <a class="menu" href="explorer.html" style="text-decoration:none;display:block"><span class="ikon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></span><span class="nama">Explorer 3D</span></a>
 </div>
 <p class="catatan" style="text-align:center;margin-top:16px">ORKA testnet percobaan · suplai terkunci 100.000.000 ORK · belum ada harga pasar, tidak dijual</p>
@@ -551,6 +562,39 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
 <div class="kartu">
 <h2>Kontrak di Server (Antar HP)</h2>
 <div id="daftarKontrakServer"><p class="catatan">Memuat dari server testnet…</p></div>
+</div>
+</section>
+
+<!-- ============ AGEN AI ============ -->
+<section class="layar" id="layar-agen">
+<div class="kepala"><button class="ikonBtn" data-ke="beranda">&#8249;</button><h1>Agen AI</h1><span class="badge">TESTNET</span></div>
+<div class="kartu">
+<h2>ORKA, Coin untuk Agen AI</h2>
+<p class="catatan">Beri tugas ke agen AI, bayar pakai <b>ORK testnet</b>. Pembayaran masuk <b>escrow smart contract</b> dulu, tugas selesai dana cair otomatis ke dompet agen, lalu <b>checkpoint Dilithium</b> mengesahkan semuanya anti-kuantum. Agen contoh di sini <b>simulasi berlabel jelas</b>, bukan AI sungguhan dan bukan uang asli.</p>
+<table>
+<tr><td>Agen terdaftar</td><td id="statAgenTotal">0</td></tr>
+<tr><td>Tugas selesai</td><td id="statAgenSelesai">0</td></tr>
+<tr><td>ORK dalam escrow</td><td id="statAgenEscrow">0 ORK</td></tr>
+<tr><td>Total dibayar ke agen</td><td id="statAgenDibayar">0 ORK</td></tr>
+</table>
+</div>
+<div class="kartu">
+<h2>Daftar Agen</h2>
+<div id="daftarAgen"><p class="catatan">Memuat agen…</p></div>
+<div class="hasil" id="hasilTugas"></div>
+</div>
+<div class="kartu">
+<h2>Buat Agen Sendiri</h2>
+<label>Nama agen</label><input id="agenNama" placeholder="Contoh: Nadia Riset">
+<label>Keahlian / tugas</label><input id="agenKeahlian" placeholder="Contoh: Ringkasan berita crypto">
+<label>Deskripsi singkat</label><input id="agenDeskripsi" placeholder="Apa yang agen ini kerjakan">
+<label>Harga per tugas (ORK testnet)</label><input id="agenHarga" type="number" min="1" value="10">
+<div class="baris"><button id="btnBuatAgen">Buat Agen AI</button></div>
+<div class="hasil" id="hasilBuatAgen"></div>
+</div>
+<div class="kartu">
+<h2>Riwayat Tugas</h2>
+<div id="riwayatTugas"><p class="catatan">Belum ada tugas. Beri tugas ke agen di atas.</p></div>
 </div>
 </section>
 
@@ -1718,6 +1762,105 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
   global.DQKontrak = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>// ORKA Agen AI — coin untuk agen AI (testnet percobaan, tanpa uang asli).
+// Agen menerima tugas, pembayaran ORK masuk escrow kontrak, tugas selesai
+// dana cair otomatis ke dompet agen, lalu checkpoint Dilithium mengesahkan.
+// Agen contoh adalah SIMULASI berlabel jelas, bukan AI sungguhan.
+(function (global) {
+  'use strict';
+  const C = global.DQCore;
+
+  const AGEN_CONTOH = [
+    { nama: 'Sinta Riset', keahlian: 'Riset pasar & ringkasan', deskripsi: 'Meringkas topik crypto jadi poin-poin singkat.', harga: 15, ikon: 'SR', warna: 'cyan' },
+    { nama: 'Bimo Tulis', keahlian: 'Tulis konten & caption', deskripsi: 'Menulis caption dan naskah pendek siap posting.', harga: 10, ikon: 'BT', warna: 'pink' },
+    { nama: 'Laras Data', keahlian: 'Analisis data on-chain', deskripsi: 'Membaca statistik jaringan dan membuat laporan.', harga: 20, ikon: 'LD', warna: 'ungu' },
+    { nama: 'Raka Kode', keahlian: 'Bantu kode & audit ringan', deskripsi: 'Meninjau potongan kode dan memberi saran perbaikan.', harga: 25, ikon: 'RK', warna: 'cyan' }
+  ];
+
+  const LANGKAH = ['Menerima tugas', 'Mengerjakan tugas', 'Menyusun hasil', 'Selesai, dana escrow cair'];
+
+  function buatAgen(ledger, { nama, keahlian, deskripsi, harga, contoh }) {
+    nama = String(nama || '').trim();
+    keahlian = String(keahlian || '').trim();
+    harga = Math.floor(Number(harga));
+    if (!nama) throw new Error('NAMA_AGEN_KOSONG');
+    if (!keahlian) throw new Error('KEAHLIAN_KOSONG');
+    if (!(harga > 0) || harga > 1000000) throw new Error('HARGA_TIDAK_VALID');
+    const dompet = C.buatDompet();
+    ledger.daftarDompet(dompet);
+    return {
+      id: 'agen-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+      nama, keahlian, deskripsi: String(deskripsi || '').trim(), harga,
+      contoh: !!contoh, ikon: nama.split(/\s+/).map(k => k[0]).join('').slice(0, 2).toUpperCase(),
+      warna: contoh ? undefined : 'ungu',
+      alamat: dompet.alamat, seed: C.hex(dompet.seed), edSk: C.hex(dompet.edSk),
+      tugasSelesai: 0, pendapatan: 0, dibuat: Date.now()
+    };
+  }
+
+  function siapkanContoh(ledger, tersimpan) {
+    if (tersimpan && tersimpan.agen && tersimpan.agen.length) {
+      tersimpan.agen.forEach(a => { try { ledger.daftarDompet(C.dompetDariSeed(a.seed, a.edSk)); } catch (e) {} });
+      return tersimpan;
+    }
+    const agen = AGEN_CONTOH.map(a => Object.assign(buatAgen(ledger, Object.assign({}, a, { contoh: true })), { ikon: a.ikon, warna: a.warna }));
+    return { agen, tugas: [] };
+  }
+
+  // Beri tugas: pembayaran pengguna -> dompet escrow kontrak (transfer asli 133 byte).
+  function beriTugas(ledger, data, dompetPengguna, agenId, isiTugas) {
+    const agen = data.agen.find(a => a.id === agenId);
+    if (!agen) throw new Error('AGEN_TIDAK_ADA');
+    isiTugas = String(isiTugas || '').trim();
+    if (!isiTugas) throw new Error('TUGAS_KOSONG');
+    if (ledger.saldo(dompetPengguna.alamat) < agen.harga) throw new Error('SALDO_TIDAK_CUKUP');
+    const escrow = C.buatDompet();
+    ledger.daftarDompet(escrow);
+    ledger.terimaTransfer(ledger.buatTransfer(dompetPengguna, escrow.alamat, agen.harga));
+    const tugas = {
+      id: 'tugas-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+      agenId, namaAgen: agen.nama, isi: isiTugas, harga: agen.harga,
+      dari: dompetPengguna.alamat, escrow: escrow.alamat,
+      escrowSeed: C.hex(escrow.seed), escrowEdSk: C.hex(escrow.edSk),
+      status: 'escrow', langkah: 0, waktu: Date.now(), selesaiPada: null
+    };
+    data.tugas.unshift(tugas);
+    return tugas;
+  }
+
+  // Selesaikan tugas: escrow -> dompet agen, lalu checkpoint Dilithium pengguna.
+  function selesaikanTugas(ledger, data, dompetPengguna, tugasId) {
+    const tugas = data.tugas.find(t => t.id === tugasId);
+    if (!tugas) throw new Error('TUGAS_TIDAK_ADA');
+    if (tugas.status !== 'escrow') throw new Error('TUGAS_SUDAH_SELESAI');
+    const agen = data.agen.find(a => a.id === tugas.agenId);
+    if (!agen) throw new Error('AGEN_TIDAK_ADA');
+    const escrow = C.dompetDariSeed(tugas.escrowSeed, tugas.escrowEdSk);
+    ledger.daftarDompet(escrow);
+    ledger.daftarDompet(C.dompetDariSeed(agen.seed, agen.edSk));
+    ledger.terimaTransfer(ledger.buatTransfer(escrow, agen.alamat, tugas.harga));
+    let checkpoint = null;
+    try { checkpoint = ledger.checkpoint(dompetPengguna); } catch (e) { /* belum ada yang menunggu */ }
+    tugas.status = 'selesai'; tugas.langkah = LANGKAH.length - 1; tugas.selesaiPada = Date.now();
+    agen.tugasSelesai += 1; agen.pendapatan += tugas.harga;
+    return { tugas, agen, checkpoint };
+  }
+
+  function statistikAgen(data) {
+    const selesai = data.tugas.filter(t => t.status === 'selesai');
+    return {
+      totalAgen: data.agen.length,
+      agenContoh: data.agen.filter(a => a.contoh).length,
+      totalTugas: data.tugas.length,
+      tugasSelesai: selesai.length,
+      dalamEscrow: data.tugas.filter(t => t.status === 'escrow').reduce((s, t) => s + t.harga, 0),
+      totalDibayar: selesai.reduce((s, t) => s + t.harga, 0)
+    };
+  }
+
+  global.DQAgen = { AGEN_CONTOH, LANGKAH, buatAgen, siapkanContoh, beriTugas, selesaikanTugas, statistikAgen };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>// Pembuat QR sederhana (byte mode, koreksi error level M, versi 1-6, mask 0)
 // cukup untuk alamat dompet dq1... (43 karakter -> versi 4). Tanpa library luar.
 (function (global) {
@@ -2561,6 +2704,88 @@ window.addEventListener('storage', e => {
     gambar();
   } catch (err) { /* ledger luar tidak valid, abaikan */ }
 });
+
+// ===== Agen AI: ORKA coin untuk agen AI (escrow + checkpoint Dilithium) =====
+const AG = window.DQAgen;
+let dataAgen = null;
+function simpanAgen() { localStorage.setItem('dq-agen', JSON.stringify(dataAgen)); }
+function muatAgen() {
+  let tersimpan = null;
+  try { tersimpan = JSON.parse(localStorage.getItem('dq-agen') || 'null'); } catch (e) {}
+  dataAgen = AG.siapkanContoh(ledger, tersimpan);
+  simpanAgen();
+}
+function gambarAgen() {
+  if (!dataAgen) return;
+  const st = AG.statistikAgen(dataAgen);
+  $('statAgenTotal').textContent = fmt(st.totalAgen);
+  $('statAgenSelesai').textContent = fmt(st.tugasSelesai);
+  $('statAgenEscrow').textContent = fmt(st.dalamEscrow) + ' ORK';
+  $('statAgenDibayar').textContent = fmt(st.totalDibayar) + ' ORK';
+  if ($('menuAgen')) $('menuAgen').textContent = st.tugasSelesai ? fmt(st.tugasSelesai) + ' tugas' : '';
+  $('daftarAgen').innerHTML = dataAgen.agen.map(a =>
+    '<div class="agenItem"><div class="atasA"><span class="avatarAgen ' + (a.warna || '') + '">' + escHtml(a.ikon) + '</span>' +
+    '<div><b>' + escHtml(a.nama) + '</b> ' + (a.contoh ? '<span class="chipTpl">SIMULASI</span>' : '<span class="chipTpl">AGEN SAYA</span>') +
+    '<div class="kecil">' + escHtml(a.keahlian) + '</div></div>' +
+    '<div class="hargaAgen">' + fmt(a.harga) + ' ORK<small>per tugas</small></div></div>' +
+    (a.deskripsi ? '<p class="catatan">' + escHtml(a.deskripsi) + '</p>' : '') +
+    '<div class="kecil">Dompet agen ' + a.alamat.slice(0, 16) + '… · saldo ' + fmt(ledger.saldo(a.alamat)) + ' ORK · ' +
+    fmt(a.tugasSelesai) + ' tugas selesai · pendapatan ' + fmt(a.pendapatan) + ' ORK</div>' +
+    '<label>Tugas untuk agen ini</label><input id="tugas-' + a.id + '" placeholder="Tulis tugasnya, contoh: ringkas berita ORKA hari ini">' +
+    '<div class="baris"><button data-tugas-agen="' + a.id + '">Beri Tugas · Bayar ' + fmt(a.harga) + ' ORK ke Escrow</button></div></div>'
+  ).join('');
+  document.querySelectorAll('[data-tugas-agen]').forEach(el => el.onclick = () => beriTugasUI(el.dataset.tugasAgen));
+  $('riwayatTugas').innerHTML = dataAgen.tugas.length ? dataAgen.tugas.map(t => {
+    const bar = AG.LANGKAH.map((_, i) => '<i class="' + (i <= t.langkah ? 'on' : '') + '"></i>').join('');
+    return '<div class="tx"><b>' + escHtml(t.namaAgen) + '</b> · ' + fmt(t.harga) + ' ORK ' +
+      (t.status === 'selesai' ? '<span class="pill final">SELESAI · DANA CAIR</span>' : '<span class="pill tunggu">DALAM ESCROW</span>') +
+      '<div class="kecil">' + escHtml(t.isi) + '</div><div class="langkahBar">' + bar + '</div>' +
+      '<div class="kecil">' + AG.LANGKAH[t.langkah] + ' · escrow ' + t.escrow.slice(0, 16) + '… · ' + new Date(t.waktu).toLocaleString('id-ID') + '</div></div>';
+  }).join('') : '<p class="catatan">Belum ada tugas. Beri tugas ke agen di atas.</p>';
+}
+function beriTugasUI(agenId) {
+  if (!dompet) return pesan('hasilTugas', false, 'Buat dompet dulu di Beranda.');
+  const isi = ($('tugas-' + agenId) || {}).value || '';
+  let tugas;
+  try {
+    tugas = AG.beriTugas(ledger, dataAgen, dompet, agenId, isi);
+  } catch (e) {
+    const artiAgen = { TUGAS_KOSONG: 'Tulis tugasnya dulu.', SALDO_TIDAK_CUKUP: 'Saldo ORK tidak cukup. Ambil faucet di Beranda.' };
+    return pesan('hasilTugas', false, artiAgen[e.message] || arti(e));
+  }
+  simpan(); simpanAgen(); gambar(); gambarAgen();
+  pesan('hasilTugas', true, 'Pembayaran <b>' + fmt(tugas.harga) + ' ORK</b> masuk escrow kontrak. Agen <b>' + escHtml(tugas.namaAgen) + '</b> mulai bekerja (simulasi)…');
+  let langkah = 0;
+  const timer = setInterval(() => {
+    langkah += 1;
+    if (langkah < AG.LANGKAH.length - 1) {
+      tugas.langkah = langkah; simpanAgen(); gambarAgen();
+      return;
+    }
+    clearInterval(timer);
+    try {
+      const r = AG.selesaikanTugas(ledger, dataAgen, dompet, tugas.id);
+      simpan(); simpanAgen(); gambar(); gambarAgen();
+      pesan('hasilTugas', true, 'Tugas selesai. <b>' + fmt(tugas.harga) + ' ORK</b> cair dari escrow ke dompet agen ' +
+        escHtml(tugas.namaAgen) + (r.checkpoint ? ', disahkan checkpoint Dilithium (' + fmt(r.checkpoint.jumlahTx) + ' transaksi, tanda tangan 2.420 byte).' : '.'));
+    } catch (e) { pesan('hasilTugas', false, arti(e)); }
+  }, 1100);
+}
+$('btnBuatAgen').onclick = () => {
+  try {
+    const agen = AG.buatAgen(ledger, {
+      nama: $('agenNama').value, keahlian: $('agenKeahlian').value,
+      deskripsi: $('agenDeskripsi').value, harga: $('agenHarga').value
+    });
+    dataAgen.agen.push(agen);
+    simpan(); simpanAgen(); gambarAgen();
+    pesan('hasilBuatAgen', true, 'Agen <b>' + escHtml(agen.nama) + '</b> jadi, dompet ' + agen.alamat.slice(0, 16) + '…, harga ' + fmt(agen.harga) + ' ORK per tugas.');
+  } catch (e) {
+    const artiAgen = { NAMA_AGEN_KOSONG: 'Isi nama agen dulu.', KEAHLIAN_KOSONG: 'Isi keahlian agen dulu.', HARGA_TIDAK_VALID: 'Harga harus lebih dari 0 ORK.' };
+    pesan('hasilBuatAgen', false, artiAgen[e.message] || arti(e));
+  }
+};
+muatAgen(); gambarAgen();
 </script>
 </body>
 </html>
