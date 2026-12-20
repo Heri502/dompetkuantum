@@ -184,6 +184,18 @@ canvas#grafikHarian{display:block;width:100%;height:120px;margin-top:14px}
 .bagian>h2{margin:0 2px 10px}
 .kartu{border-radius:14px}
 .barisBlok,.barisItem{min-height:64px}
+
+/* Tema terang rapih seperti Etherscan */
+:root{--bg:#f8f9fa;--bgHeader:#ffffff;--kartu:#ffffff;--kartu2:#f8f9fa;--inset:#f8f9fa;--teks:#1e2022;--redup:#6c757d;--redup2:#98a2ad;--garis:#e9ecef;--garis2:#e9ecef;--mint:#0784c3;--mintGelap:#066a9e}
+body{background:#f8f9fa}
+.kartu,.kartuStat{background:#fff;box-shadow:0 1px 4px rgba(30,32,34,.06)}
+.bagian>h2:before{display:none}
+.nomorBlok,.hashBlok .monoNilai,.isiBlokTx b,.tautan{color:#0784c3}
+.ikonBlok{background:#f8f9fa;border-color:#e9ecef;color:#6c757d}
+.barisBlok:active,.barisItem:active{background:#f8f9fa}
+.pillBiaya,.pillDelta{background:#f8f9fa}
+input{background:#fff;color:#1e2022;border:1px solid #dee2e6}
+.menuTurun{background:#fff}
 footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 34px;line-height:1.7;max-width:760px;margin:0 auto}
 .sembunyi{display:none!important}
 @media(max-width:420px){
@@ -288,6 +300,34 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div></div>
 </div>
 
+<section class="bagian" id="bagianCari">
+<h2>Pencarian</h2>
+<div class="kartu">
+<p class="catatan" style="margin-top:0">Tempel <b>hash transaksi</b>, <b>nomor blok</b>, atau <b>alamat dq1…</b></p>
+<div class="cariBaris">
+<input id="cariInput" placeholder="Contoh: 12 atau dq1… atau hash transaksi" autocomplete="off">
+<button class="utama" id="btnCari">Cari</button>
+</div>
+<div class="hasil" id="hasilCari"></div>
+</div>
+</section>
+
+<section class="bagian" id="bagianBlok">
+<div class="kartu" style="padding:0;overflow:hidden">
+<div class="kepalaDaftar"><span class="judulDaftar">Blok Terbaru</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
+<div id="daftarBlok"></div>
+</div>
+</section>
+
+<section class="bagian" id="bagianTx">
+<h2>Transaksi Terbaru</h2>
+<p class="catatan">Ketuk transaksi untuk memeriksa detailnya: pengirim, penerima, jumlah, hash, dan status checkpoint Dilithium.</p>
+<div class="kartu" style="padding:6px 20px"><div id="daftarTx"></div></div>
+<h3 style="margin:18px 0 8px">Transaksi Server Testnet</h3>
+<p class="catatan">Transaksi bot server yang terikat akar Merkle bloknya. Ketuk untuk memeriksa.</p>
+<div class="kartu" style="padding:6px 20px"><div id="daftarTxServer"><p class="catatan">Memuat transaksi server…</p></div></div>
+</section>
+
 <section class="bagian">
 <h2>Pasokan yang Beredar</h2>
 <div class="kartu">
@@ -367,33 +407,8 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </div>
 </section>
 
-<section class="bagian" id="bagianCari">
-<h2>Pencarian</h2>
-<div class="kartu">
-<p class="catatan" style="margin-top:0">Tempel <b>hash transaksi</b>, <b>nomor blok</b>, atau <b>alamat dq1…</b></p>
-<div class="cariBaris">
-<input id="cariInput" placeholder="Contoh: 12 atau dq1… atau hash transaksi" autocomplete="off">
-<button class="utama" id="btnCari">Cari</button>
-</div>
-<div class="hasil" id="hasilCari"></div>
-</div>
-</section>
 
-<section class="bagian" id="bagianBlok">
-<div class="kartu" style="padding:0;overflow:hidden">
-<div class="kepalaDaftar"><span class="judulDaftar">Blocks</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
-<div id="daftarBlok"></div>
-</div>
-</section>
 
-<section class="bagian" id="bagianTx">
-<h2>Transactions</h2>
-<p class="catatan">Ketuk transaksi untuk memeriksa detailnya: pengirim, penerima, jumlah, hash, dan status checkpoint Dilithium.</p>
-<div class="kartu" style="padding:6px 20px"><div id="daftarTx"></div></div>
-<h3 style="margin:18px 0 8px">Transaksi Server Testnet</h3>
-<p class="catatan">Transaksi bot server yang terikat akar Merkle bloknya. Ketuk untuk memeriksa.</p>
-<div class="kartu" style="padding:6px 20px"><div id="daftarTxServer"><p class="catatan">Memuat transaksi server…</p></div></div>
-</section>
 
 <section class="bagian" id="bagianBot">
 <h2>Bot Testnet Penguji Jaringan</h2>
