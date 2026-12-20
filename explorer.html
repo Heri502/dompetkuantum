@@ -169,6 +169,15 @@ canvas#grafikHarian{display:block;width:100%;height:120px;margin-top:14px}
 .isiBlokTx{font-size:14.5px;margin-top:4px;color:var(--redup)}
 .isiBlokTx b{color:#5ea8ff;font-weight:600}
 .pillBiaya{display:inline-block;background:#222b27;border:1px solid var(--garis2);border-radius:7px;padding:5px 11px;font-size:13.5px;font-weight:650;margin-top:9px;color:var(--teks)}
+
+/* Rapih gaya explorer BNB */
+.barisBlok,.barisItem{padding:14px 18px;gap:12px}
+.ikonBlok{width:40px;height:40px}
+.kepalaDaftar .judulDaftar{font-size:20px;letter-spacing:0;text-transform:none}
+.bagian>h2{font-size:24px}
+#isiDetail td:first-child{width:38%}
+#isiDetail .mono{word-break:break-all;line-height:1.6}
+.judulItem{white-space:normal}
 footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 34px;line-height:1.7;max-width:760px;margin:0 auto}
 .sembunyi{display:none!important}
 @media(max-width:420px){
@@ -437,13 +446,13 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 
 <section class="bagian" id="bagianBlok">
 <div class="kartu" style="padding:0;overflow:hidden">
-<div class="kepalaDaftar"><span class="judulDaftar">BLOK TERBARU</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
+<div class="kepalaDaftar"><span class="judulDaftar">Blocks</span><a href="#bagianTx">Lihat semua transaksi &#8594;</a></div>
 <div id="daftarBlok"></div>
 </div>
 </section>
 
 <section class="bagian" id="bagianTx">
-<h2>Transaksi Terbaru</h2>
+<h2>Transactions</h2>
 <p class="catatan">Ketuk transaksi untuk memeriksa detailnya: pengirim, penerima, jumlah, hash, dan status checkpoint Dilithium.</p>
 <div class="kartu" style="padding:6px 20px"><div id="daftarTx"></div></div>
 <h3 style="margin:18px 0 8px">Transaksi Server Testnet</h3>
@@ -1161,11 +1170,11 @@ function gambarHarian() {
 function itemHtml(b, baru) {
   const j = jenisTampil(b);
   return '<button class="barisItem' + (baru ? ' baru' : '') + '" data-blok="' + b.tinggi + '">' +
-    '<span class="kubusIkon ' + j + '">' + (IKON[j] || '•') + '</span>' +
-    '<span class="isiItem"><span class="judulItem">#' + b.tinggi + ' · ' + labelJenis(b) + pillBot(b) + '</span>' +
-    '<div class="kecilItem">' + esc(ringkasBlok(b)) + '</div>' +
-    '<div class="kecilItem">hash ' + pendekHash(b.hashTx || b.hash) + ' · ' + waktuSingkat(b.waktu) + '</div></span>' +
-    '<span class="nilaiItem">' + nilaiBlok(b) + '<div class="kecilItem">' + pillStatus(b) + '</div></span></button>';
+    '<span class="isiItem"><span class="barisAtasBlok"><span class="judulItem">TX#: <span class="nomorBlok">' + pendekHash(b.hashTx || b.hash) + '</span></span>' +
+    '<span class="waktuLalu">' + waktuRelatif(b.waktu) + '</span></span>' +
+    '<div class="kecilItem">Dari: ' + (b.dari ? pendekAlamat(b.dari) : '-') + ' &nbsp; Ke: ' + (b.ke ? pendekAlamat(b.ke) : '-') +
+    ' &nbsp; <span style="color:var(--mint)">●</span> ' + labelJenis(b) + pillBot(b) + '</div>' +
+    '<div class="kecilItem">Blok #' + fmt(b.tinggi) + ' · ' + nilaiBlok(b) + ' · ' + pillStatus(b) + '</div></span></button>';
 }
 function waktuRelatif(t) {
   const d = Math.max(0, Math.round((Date.now() - t) / 1000));
@@ -1191,9 +1200,8 @@ function itemBlokHtml(b, baru) {
     '<span class="isiBlok">' +
     '<span class="barisAtasBlok"><span class="nomorBlok">Blok ' + fmt(b.tinggi) + '</span>' +
     '<span class="waktuLalu">' + waktuRelatif(b.waktu) + '</span></span>' +
+    '<div class="isiBlokTx">Includes ' + isi + ', Fees ' + nilaiBlok(b) + '</div>' +
     '<div class="hashBlok">Hash <span class="monoNilai">' + hashPendek + '</span>' + pillBot(b) + pillStatus(b) + '</div>' +
-     '<div class="isiBlokTx">' + isi + (namaBotDariAlamat(b.dari) || namaBotDariAlamat(b.ke) ? ' &middot; ' + (namaBotDariAlamat(b.dari) || namaBotDariAlamat(b.ke)) : '') + '</div>' +
-    '<span class="pillBiaya">' + nilaiBlok(b) + ' &middot; gas 1 ORK</span>' +
     '</span></button>';
 }
 function gambarDaftar() {
