@@ -1885,6 +1885,18 @@ setInterval(muatServer, 15000);
 
 // ---------- Detail kontrak, panggilan, transaksi server (klik seperti BscScan/Etherscan) ----------
 let kontrakTerakhir = [], panggilanTerakhir = [], txServerTerakhir = [];
+
+function galeriNft(k) {
+  const item = k.state && k.state.item;
+  if (!item || !Object.keys(item).length) return '';
+  return '<p class="catatan" style="margin-top:14px">NFT dalam koleksi ini</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px">' +
+    Object.entries(item).map(([id, it]) =>
+      '<div style="border:1px solid #e5e9f0;border-radius:14px;overflow:hidden;background:#fff">' +
+      (it.tautan ? '<img src="' + esc(it.tautan) + '" alt="' + esc(it.nama || '') + '" style="width:100%;aspect-ratio:1;object-fit:cover;display:block">' : '') +
+      '<div style="padding:10px"><b>#' + esc(id) + ' ' + esc(it.nama || '') + '</b>' +
+      (it.pemilik ? '<div class="mono" style="font-size:11px;margin-top:4px">Pemilik ' + esc(it.pemilik.slice(0, 14)) + '…</div>' : '') +
+      '</div></div>').join('') + '</div>';
+}
 function tampilDetailKontrak(i) {
   const k = kontrakTerakhir[i]; if (!k) return;
   $('judulDetail').textContent = 'Detail Kontrak · ' + (k.nama || '');
@@ -1895,6 +1907,7 @@ function tampilDetailKontrak(i) {
     (k.saldoOrk !== undefined ? barisDetail('Saldo kontrak', fmt(k.saldoOrk) + ' ORK') : '') +
     (k.dibuat ? barisDetail('Dibuat', new Date(k.dibuat).toLocaleString('id-ID')) : '') +
     '</table>' +
+    galeriNft(k) +
     (k.state ? '<p class="catatan" style="margin-top:12px">State kontrak</p><div class="mono">' + esc(JSON.stringify(k.state).slice(0, 600)) + '</div>' : '');
   $('kartuDetail').classList.remove('sembunyi'); pasangTautanAlamat();
   $('kartuDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
