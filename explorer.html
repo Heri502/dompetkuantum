@@ -411,6 +411,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 <tr><td class="label" style="padding:13px 0">Sumber data</td><td class="nilai" id="kontrakSumber">memeriksa…</td></tr>
 </table>
 <h3 style="margin:16px 0 8px">Kontrak Terbaru</h3>
+<p class="catatan">Ketuk kontrak atau panggilan untuk memeriksa detailnya, seperti di explorer BNB/ETH.</p>
 <div id="daftarKontrakExplorer"><p class="catatan">Memuat kontrak…</p></div>
 <h3 style="margin:16px 0 8px">Panggilan Kontrak Terbaru</h3>
 <div id="daftarPanggilanExplorer"><p class="catatan">Memuat panggilan…</p></div>
@@ -443,7 +444,11 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 
 <section class="bagian" id="bagianTx">
 <h2>Transaksi Terbaru</h2>
+<p class="catatan">Ketuk transaksi untuk memeriksa detailnya: pengirim, penerima, jumlah, hash, dan status checkpoint Dilithium.</p>
 <div class="kartu" style="padding:6px 20px"><div id="daftarTx"></div></div>
+<h3 style="margin:18px 0 8px">Transaksi Server Testnet</h3>
+<p class="catatan">Transaksi bot server yang terikat akar Merkle bloknya. Ketuk untuk memeriksa.</p>
+<div class="kartu" style="padding:6px 20px"><div id="daftarTxServer"><p class="catatan">Memuat transaksi server…</p></div></div>
 </section>
 
 </div>
@@ -1816,6 +1821,73 @@ async function muatServer() {
 muatServer();
 setInterval(muatServer, 15000);
 
+
+// ---------- Detail kontrak, panggilan, transaksi server (klik seperti BscScan/Etherscan) ----------
+let kontrakTerakhir = [], panggilanTerakhir = [], txServerTerakhir = [];
+function tampilDetailKontrak(i) {
+  const k = kontrakTerakhir[i]; if (!k) return;
+  $('judulDetail').textContent = 'Detail Kontrak · ' + (k.nama || '');
+  $('isiDetail').innerHTML = '<div class="mono">' + esc(k.alamat) + '</div><table style="margin-top:10px">' +
+    barisDetail('Template', esc(String(k.template || '').toUpperCase())) +
+    (k.pemilik ? barisDetail('Pemilik', tautanAlamat(k.pemilik)) : '') +
+    barisDetail('Total panggilan', fmt(k.panggilan || 0)) +
+    (k.saldoOrk !== undefined ? barisDetail('Saldo kontrak', fmt(k.saldoOrk) + ' ORK') : '') +
+    (k.dibuat ? barisDetail('Dibuat', new Date(k.dibuat).toLocaleString('id-ID')) : '') +
+    '</table>' +
+    (k.state ? '<p class="catatan" style="margin-top:12px">State kontrak</p><div class="mono">' + esc(JSON.stringify(k.state).slice(0, 600)) + '</div>' : '');
+  $('kartuDetail').classList.remove('sembunyi'); pasangTautanAlamat();
+  $('kartuDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function tampilDetailPanggilan(i) {
+  const p = panggilanTerakhir[i]; if (!p) return;
+  $('judulDetail').textContent = 'Detail Panggilan Kontrak';
+  $('isiDetail').innerHTML = '<table>' +
+    barisDetail('Method', '.' + esc(p.method || '') + '()') +
+    barisDetail('Status', p.sukses ? 'SUKSES' : 'REVERT') +
+    barisDetail('Kontrak', '<span class="monoNilai">' + esc(p.alamat || '') + '</span>') +
+    (p.pemanggil ? barisDetail('Pemanggil', tautanAlamat(p.pemanggil)) : '') +
+    barisDetail('Gas terpakai', fmt(p.gas || 0)) +
+    (p.ts ? barisDetail('Waktu', new Date(p.ts).toLocaleString('id-ID')) : '') +
+    (p.pesan ? barisDetail('Pesan', esc(p.pesan)) : '') +
+    (p.events && p.events.length ? barisDetail('Event', p.events.map(e => esc(e.nama || JSON.stringify(e))).join(', ')) : '') +
+    '</table>';
+  $('kartuDetail').classList.remove('sembunyi'); pasangTautanAlamat();
+  $('kartuDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function tampilDetailTxServer(i) {
+  const t = txServerTerakhir[i]; if (!t) return;
+  $('judulDetail').textContent = 'Detail Transaksi Server';
+  let baris = '';
+  baris += barisDetail('Blok', '#' + fmt(t.height || 0));
+  if (t.jenis || t.type) baris += barisDetail('Jenis', esc(t.jenis || t.type));
+  if (t.dari) baris += barisDetail('Dari', tautanAlamat(t.dari));
+  if (t.ke) baris += barisDetail('Ke', tautanAlamat(t.ke));
+  if (t.jumlah !== undefined) baris += barisDetail('Jumlah', fmt(t.jumlah) + ' ORK');
+  if (t.jumlahTxBlok) baris += barisDetail('Transaksi dalam blok', fmt(t.jumlahTxBlok) + ' tx');
+  if (t.ts) baris += barisDetail('Waktu', new Date(t.ts).toLocaleString('id-ID'));
+  $('isiDetail').innerHTML = '<table>' + baris + '</table>' +
+    (t.hash ? '<p class="catatan" style="margin-top:12px">Hash blok</p><div class="mono">' + esc(t.hash) + '</div>' : '') +
+    (t.merkleRoot ? '<p class="catatan" style="margin-top:12px">Akar Merkle (bukti transaksi masuk blok)</p><div class="mono">' + esc(t.merkleRoot) + '</div>' : '');
+  $('kartuDetail').classList.remove('sembunyi'); pasangTautanAlamat();
+  $('kartuDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function muatTxServer() {
+  const el = $('daftarTxServer'); if (!el) return;
+  try {
+    const r = await fetch(API_SERVER + '/txs?limit=12'); const d = await r.json();
+    if (!d.ok) throw new Error('server tx error');
+    txServerTerakhir = d.items;
+    el.innerHTML = d.items.length ? d.items.map((t, i) =>
+      '<button class="barisItem" data-txserver="' + i + '"><span class="isiItem">' +
+      '<span class="judulItem">Blok #' + fmt(t.height || 0) + ' · ' + esc(t.jenis || t.type || 'transaksi') + '</span>' +
+      '<div class="kecilItem">' + (t.dari ? pendekAlamat(t.dari) + ' → ' + pendekAlamat(t.ke || '') : 'hash ' + pendekHash(t.hash || '')) +
+      (t.jumlah !== undefined ? ' · ' + fmt(t.jumlah) + ' ORK' : '') + '</div></span>' +
+      '<span class="nilaiItem">periksa ›</span></button>').join('')
+      : '<p class="catatan">Belum ada transaksi server.</p>';
+    el.querySelectorAll('[data-txserver]').forEach(b => { b.onclick = () => tampilDetailTxServer(parseInt(b.getAttribute('data-txserver'), 10)); });
+  } catch (e) { el.innerHTML = '<p class="catatan">Server testnet tidak terjangkau, transaksi lokal di atas tetap bisa diklik.</p>'; }
+}
+
 // ---------- Smart contract: server antar HP + cadangan lokal ----------
 async function muatKontrakExplorer() {
   const elK = $('daftarKontrakExplorer'), elP = $('daftarPanggilanExplorer');
@@ -1829,25 +1901,28 @@ async function muatKontrakExplorer() {
     $('kontrakTotal').textContent = fmt(dk.totalKontrak);
     $('kontrakPanggilan').textContent = fmt(dk.totalPanggilan);
     $('kontrakSumber').textContent = 'server testnet antar HP';
-    elK.innerHTML = dk.items.length ? dk.items.map(k =>
-      '<div class="tx"><b>' + esc(k.nama) + '</b> <span class="pill bot">' + esc(k.template.toUpperCase()) + '</span>' +
-      '<div class="kecil">' + pendekAlamat(k.alamat) + ' · pemilik ' + pendekAlamat(k.pemilik) + ' · ' + fmt(k.panggilan) +
-      ' panggilan · saldo server ' + fmt(k.saldoOrk) + ' ORK</div></div>').join('')
+    kontrakTerakhir = dk.items;
+    elK.innerHTML = dk.items.length ? dk.items.map((k, i) =>
+      '<button class="barisItem" data-kontrak="' + i + '"><span class="isiItem"><b>' + esc(k.nama) + '</b> <span class="pill bot">' + esc(k.template.toUpperCase()) + '</span>' +
+      '<div class="kecilItem">' + pendekAlamat(k.alamat) + ' · pemilik ' + pendekAlamat(k.pemilik) + ' · ' + fmt(k.panggilan) +
+      ' panggilan · saldo server ' + fmt(k.saldoOrk) + ' ORK</div></span><span class="nilaiItem">periksa ›</span></button>').join('')
       : '<p class="catatan">Belum ada kontrak di server. Deploy dari Wallet ORKA.</p>';
-    elP.innerHTML = dp.items.length ? dp.items.map(p =>
-      '<div class="tx"><b>' + (p.sukses ? 'Panggil' : 'REVERT') + ' .' + esc(p.method) + '()</b>' +
-      '<div class="kecil">' + pendekAlamat(p.alamat) + ' · gas ' + fmt(p.gas) +
+    panggilanTerakhir = dp.items;
+    elP.innerHTML = dp.items.length ? dp.items.map((p, i) =>
+      '<button class="barisItem" data-panggilan="' + i + '"><span class="isiItem"><b>' + (p.sukses ? 'Panggil' : 'REVERT') + ' .' + esc(p.method) + '()</b>' +
+      '<div class="kecilItem">' + pendekAlamat(p.alamat) + ' · gas ' + fmt(p.gas) +
       (p.events && p.events.length ? ' · event ' + p.events.map(e => esc(e.nama)).join(', ') : '') +
-      (p.pesan ? ' · ' + esc(p.pesan) : '') + '</div></div>').join('')
+      (p.pesan ? ' · ' + esc(p.pesan) : '') + '</div></span><span class="nilaiItem">periksa ›</span></button>').join('')
       : '<p class="catatan">Belum ada panggilan kontrak di server.</p>';
   } catch (e) {
     const lokal = ledger && ledger.kontrak ? [...ledger.kontrak.values()] : [];
     $('kontrakTotal').textContent = fmt(lokal.length);
     $('kontrakPanggilan').textContent = fmt((ledger && ledger.totalPanggilanKontrak) || 0);
     $('kontrakSumber').textContent = 'ledger lokal perangkat ini';
-    elK.innerHTML = lokal.length ? lokal.slice(-10).reverse().map(k =>
-      '<div class="tx"><b>' + esc(k.nama) + '</b> <span class="pill bot">' + esc(k.template.toUpperCase()) + '</span>' +
-      '<div class="kecil">' + pendekAlamat(k.alamat) + ' · ' + fmt(k.panggilan) + ' panggilan</div></div>').join('')
+    kontrakTerakhir = lokal.slice(-10).reverse();
+    elK.innerHTML = kontrakTerakhir.length ? kontrakTerakhir.map((k, i) =>
+      '<button class="barisItem" data-kontrak="' + i + '"><span class="isiItem"><b>' + esc(k.nama) + '</b> <span class="pill bot">' + esc(k.template.toUpperCase()) + '</span>' +
+      '<div class="kecilItem">' + pendekAlamat(k.alamat) + ' · ' + fmt(k.panggilan) + ' panggilan</div></span><span class="nilaiItem">periksa ›</span></button>').join('')
       : '<p class="catatan">Belum ada kontrak lokal. Deploy dari Wallet ORKA.</p>';
     const panggilanLokal = ledger ? ledger.blok.filter(b => b.jenis && b.jenis.startsWith('kontrak-')).slice(-10).reverse() : [];
     elP.innerHTML = panggilanLokal.length ? panggilanLokal.map(b =>
@@ -1855,9 +1930,13 @@ async function muatKontrakExplorer() {
       '<div class="kecil">Blok #' + b.tinggi + ' · gas ' + fmt(b.gasTerpakai || 0) + '</div></div>').join('')
       : '<p class="catatan">Belum ada panggilan kontrak lokal.</p>';
   }
+  document.querySelectorAll('[data-kontrak]').forEach(b => { b.onclick = () => tampilDetailKontrak(parseInt(b.getAttribute('data-kontrak'), 10)); });
+  document.querySelectorAll('[data-panggilan]').forEach(b => { b.onclick = () => tampilDetailPanggilan(parseInt(b.getAttribute('data-panggilan'), 10)); });
 }
 muatKontrakExplorer();
 setInterval(muatKontrakExplorer, 20000);
+muatTxServer();
+setInterval(muatTxServer, 20000);
 
 // ===== Agen AI: statistik dari perangkat ini (dq-agen) =====
 (function gambarAgenExplorer() {
