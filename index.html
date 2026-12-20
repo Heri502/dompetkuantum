@@ -191,6 +191,11 @@ textarea.kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px
 .langkahBar{display:flex;gap:5px;margin:10px 0 4px}
 .langkahBar i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.14)}
 .langkahBar i.on{background:linear-gradient(90deg,var(--cyan,#22d3ee),#2dd4bf);box-shadow:0 0 9px rgba(34,211,238,.7)}
+.scopeDev{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:6px 0 4px}
+.scopeDev label{display:flex;align-items:center;gap:9px;margin:0;padding:12px;border:1px solid var(--garis);border-radius:15px;background:rgba(255,255,255,.05);font-size:13.5px;font-weight:750;color:var(--teks)}
+.scopeDev input{width:19px;height:19px;accent-color:#2dd4bf;flex:none}
+.keyBaruBox{border:1px solid rgba(45,212,191,.55);background:rgba(45,212,191,.09);border-radius:17px;padding:15px;margin-top:13px}
+.keyBaruBox .mono{margin:9px 0}
 .sembunyi{display:none!important}
 button.kedua{background:rgba(255,255,255,.08);border:1px solid var(--garis);color:var(--teks);box-shadow:none}
 .hasilAgenAI{white-space:pre-wrap;word-break:break-word;background:var(--inset);border:1px solid var(--garis);border-radius:14px;padding:11px;margin-top:8px;font-size:14px;line-height:1.55}
@@ -746,6 +751,27 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
 <div class="baris"><button id="btnBukaApiKey" class="kedua">Buka Kunci untuk Sesi Ini</button><button id="btnKunciApiKey" class="kedua">Kunci Lagi</button></div>
 <div class="baris"><button id="btnHapusApiKey" class="kedua">Hapus Key Permanen</button></div>
 <div class="hasil" id="hasilApiKey"></div>
+</div>
+<div class="kartu">
+<h2>API Pengembang ORKA <span class="chipTpl">UNTUK AGEN LUAR</span></h2>
+<p class="catatan">Buat <b>API key ORKA</b> untuk penyedia agen AI luar: agen mereka bisa membaca statistik, memanggil smart contract, dan membuat tugas agen yang dibayar <b>ORK testnet lewat escrow</b> dari saldo server dompetmu. Key dibuat dengan <b>tanda tangan Dilithium</b> dompetmu dan <b>ditampilkan sekali saja</b> — server hanya menyimpan hash-nya, bukan key utuh. Siapa pun yang memegang key bisa memakai izinnya, jadi beri scope sekecil perlu dan cabut kapan saja. Batas 60 panggilan/menit per key.</p>
+<label>Nama key</label><input id="devNama" placeholder="Contoh: Agen Riset Saya" autocomplete="off">
+<label>Izin (scope)</label>
+<div class="scopeDev">
+<label><input type="checkbox" class="devScope" value="statistik" checked> Baca statistik</label>
+<label><input type="checkbox" class="devScope" value="kontrak" checked> Panggil kontrak</label>
+<label><input type="checkbox" class="devScope" value="tugas" checked> Buat tugas agen</label>
+<label><input type="checkbox" class="devScope" value="escrow" checked> Bayar escrow</label>
+</div>
+<label>Kuota harian (panggilan/hari)</label>
+<select id="devKuota"><option value="100">100 / hari</option><option value="1000" selected>1.000 / hari</option><option value="5000">5.000 / hari</option></select>
+<div class="baris"><button id="btnBuatDevKey">Buat API Key Pengembang</button></div>
+<div id="hasilDevKeyBaru"></div>
+<div class="baris"><button id="btnMuatDevKey" class="kedua">Muat Daftar Key Saya</button></div>
+<div id="daftarDevKey"><p class="catatan">Ketuk Muat Daftar Key Saya untuk melihat key dari dompet ini.</p></div>
+<div class="hasil" id="hasilDevKey"></div>
+<p class="catatan">Contoh pakai dari agen luar:</p>
+<div class="mono">curl -H "Authorization: Bearer orka_live_..." https://orka-testnet.temandekat62.workers.dev/api/v1/stats</div>
 </div>
 <div class="kartu">
 <h2>Daftar Agen</h2>
@@ -3720,6 +3746,87 @@ $('btnBuatAgen').onclick = () => {
     const artiAgen = { NAMA_AGEN_KOSONG: 'Isi nama agen dulu.', KEAHLIAN_KOSONG: 'Isi keahlian agen dulu.', HARGA_TIDAK_VALID: 'Harga harus lebih dari 0 ORK.' };
     pesan('hasilBuatAgen', false, artiAgen[e.message] || arti(e));
   }
+};
+// ===== API Pengembang ORKA: key untuk penyedia agen AI luar =====
+// Buat/daftar/cabut ditandatangani Dilithium dompet ini + nonce server yang sama
+// dengan endpoint kontrak. Key utuh hanya tampil sekali dari respons server,
+// tidak disimpan di perangkat ini.
+const SCOPE_DEV = ['statistik', 'kontrak', 'tugas', 'escrow'];
+const LABEL_SCOPE_DEV = { statistik: 'Baca statistik', kontrak: 'Panggil kontrak', tugas: 'Buat tugas agen', escrow: 'Bayar escrow' };
+async function kirimDevKey(path, data, buatPesan) {
+  const kunciNonce = 'dq-server-nonce-' + dompet.alamat;
+  for (let coba = 0; coba < 2; coba++) {
+    try {
+      const nonce = parseInt(localStorage.getItem(kunciNonce) || '0', 10);
+      const body = Object.assign({}, data, {
+        pemilik: dompet.alamat, nonce,
+        tandaTangan: K.tandaTanganHex(dompet, buatPesan(nonce)), kunciPublik: C.hex(dompet.dqPk)
+      });
+      const r = await fetch(SERVER_KONTRAK + path, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+      });
+      const j = await r.json();
+      if (j.ok) { localStorage.setItem(kunciNonce, String(nonce + 1)); return j; }
+      if (Number.isInteger(j.nonceHarus)) { localStorage.setItem(kunciNonce, String(j.nonceHarus)); continue; }
+      return j;
+    } catch (e) { return { ok: false, error: 'server tidak terjangkau' }; }
+  }
+  return { ok: false, error: 'nonce server tidak sinkron' };
+}
+function gambarDaftarDevKey(items) {
+  $('daftarDevKey').innerHTML = items.length ? items.map(k =>
+    '<div class="tx"><b>' + escHtml(k.nama) + '</b> ' +
+    (k.aktif ? '<span class="chipTpl">AKTIF</span>' : '<span class="chipTpl">DICABUT</span>') +
+    '<div class="kecil">' + escHtml(k.awalan) + ' · ' + k.scope.map(s => LABEL_SCOPE_DEV[s] || s).join(', ') + '</div>' +
+    '<div class="kecil">Kuota ' + fmt(k.dipakaiHariIni) + '/' + fmt(k.kuotaHarian) + ' hari ini · total ' + fmt(k.totalPakai) + ' panggilan' +
+    (k.terakhirPakai ? ' · terakhir ' + new Date(k.terakhirPakai).toLocaleString('id-ID') + ' ' + escHtml(k.terakhirEndpoint || '') : ' · belum pernah dipakai') + '</div>' +
+    (k.aktif ? '<div class="baris"><button class="kedua" data-cabut-devkey="' + k.id + '">Cabut Key Ini</button></div>' : '') +
+    '</div>').join('')
+    : '<p class="catatan">Belum ada API key pengembang dari dompet ini. Buat di atas.</p>';
+  document.querySelectorAll('[data-cabut-devkey]').forEach(el => el.onclick = async () => {
+    if (!confirm('Cabut key ini? Agen luar yang memakainya langsung tidak bisa lagi.')) return;
+    const id = el.dataset.cabutDevkey;
+    const j = await kirimDevKey('/api/keys/revoke', { id },
+      n => 'ORKA-APIKEY-CABUT|' + dompet.alamat + '|' + id + '|' + n);
+    pesan('hasilDevKey', j.ok, j.ok ? 'Key dicabut dan langsung mati.' : 'Gagal cabut: ' + escHtml(j.error || 'tidak dikenal'));
+    if (j.ok) muatDaftarDevKey();
+  });
+}
+async function muatDaftarDevKey() {
+  const j = await kirimDevKey('/api/keys/list', {},
+    n => 'ORKA-APIKEY-DAFTAR|' + dompet.alamat + '|' + n);
+  if (j.ok) gambarDaftarDevKey(j.items);
+  else pesan('hasilDevKey', false, 'Gagal memuat daftar key: ' + escHtml(j.error || 'tidak dikenal'));
+  return j;
+}
+$('btnMuatDevKey').onclick = muatDaftarDevKey;
+$('btnBuatDevKey').onclick = async () => {
+  const nama = $('devNama').value.trim();
+  if (!nama) return pesan('hasilDevKey', false, 'Isi nama key dulu, contoh: Agen Riset Saya.');
+  const dipilih = [...document.querySelectorAll('.devScope:checked')].map(el => el.value);
+  const scope = SCOPE_DEV.filter(s => dipilih.includes(s));
+  if (!scope.length) return pesan('hasilDevKey', false, 'Pilih minimal satu izin.');
+  const kuota = parseInt($('devKuota').value, 10);
+  $('btnBuatDevKey').disabled = true;
+  const j = await kirimDevKey('/api/keys', { nama, scope, kuotaHarian: kuota },
+    n => 'ORKA-APIKEY-BUAT|' + dompet.alamat + '|' + nama + '|' + scope.join(',') + '|' + kuota + '|' + n);
+  $('btnBuatDevKey').disabled = false;
+  if (!j.ok) return pesan('hasilDevKey', false, 'Gagal buat key: ' + escHtml(j.error || 'tidak dikenal'));
+  // Key utuh tampil SEKALI di sini, tidak disimpan di perangkat.
+  $('hasilDevKeyBaru').innerHTML =
+    '<div class="keyBaruBox"><b>API key baru — simpan sekarang</b>' +
+    '<p class="catatan">Key ini hanya ditampilkan <b>sekali</b>. Server hanya menyimpan hash-nya, jadi kalau hilang buat key baru dan cabut yang ini.</p>' +
+    '<div class="mono" id="devKeyBaruTeks">' + escHtml(j.apiKey) + '</div>' +
+    '<div class="baris"><button id="btnSalinDevKey">Salin Key</button>' +
+    '<button class="kedua" id="btnSembunyiDevKey">Sudah Kusimpan, Sembunyikan</button></div></div>';
+  $('btnSalinDevKey').onclick = () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(j.apiKey);
+    pesan('hasilDevKey', true, 'Key disalin. Tempel di tempat aman agen luarmu, jangan kirim ke siapa pun.');
+  };
+  $('btnSembunyiDevKey').onclick = () => { $('hasilDevKeyBaru').innerHTML = ''; };
+  pesan('hasilDevKey', true, 'Key <b>' + escHtml(j.key.nama) + '</b> jadi: ' + scope.map(s => LABEL_SCOPE_DEV[s]).join(', ') +
+    ', kuota ' + fmt(kuota) + '/hari, 60 panggilan/menit.');
+  muatDaftarDevKey();
 };
 muatAgen(); gambarAgen();
 </script>
