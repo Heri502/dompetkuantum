@@ -207,6 +207,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 </button>
 <div class="menuTurun sembunyi" id="menuUtama">
 <a href="index.html">Dompet ORKA</a>
+<a href="faucet.html">Faucet — Claim 100 ORK</a>
 <a href="#bagianBot">Bot Testnet</a>
 <a href="#bagianBlok">Blok Terbaru</a>
 <a href="#bagianTx">Transaksi Terbaru</a>
@@ -1312,7 +1313,11 @@ function cari() {
       hasil.innerHTML = '<span class="ok">Alamat ditemukan.</span>';
       tampilDetailAlamat(q);
     } else {
-      hasil.innerHTML = '<span class="gagal">Alamat itu belum terdaftar di jaringan testnet perangkat ini.</span>';
+      hasil.innerHTML = 'Mencari alamat di server testnet…';
+      fetch(API_SERVER + '/faucet/status?alamat=' + encodeURIComponent(q)).then(r => r.json()).then(d => {
+        if (d.ok) hasil.innerHTML = '<span class="ok">Alamat ditemukan di server testnet.</span> Saldo server <b>' + fmt(d.saldoServerOrk) + ' ORK</b> · total klaim faucet ' + fmt(d.totalKlaim) + 'x · ' + (d.bisaKlaim ? 'faucet siap diklaim di <a href="faucet.html?alamat=' + encodeURIComponent(q) + '">halaman Faucet</a>' : 'klaim faucet berikutnya ' + new Date(d.klaimBerikutnya).toLocaleString('id-ID'));
+        else hasil.innerHTML = '<span class="gagal">Alamat itu belum terdaftar di server testnet.</span>';
+      }).catch(() => { hasil.innerHTML = '<span class="gagal">Alamat itu belum terdaftar di jaringan testnet perangkat ini.</span>'; });
     }
     return;
   }
@@ -1874,6 +1879,12 @@ setInterval(muatKontrakExplorer, 20000);
       (t.status === 'selesai' ? '<span class="pill final">SELESAI · DANA CAIR</span>' : '<span class="pill tunggu">DALAM ESCROW</span>') +
       '<div class="kecil">' + esc(t.isi) + ' · escrow ' + t.escrow.slice(0, 16) + '…</div></div>').join('');
 })();
+
+// Buka pencarian langsung dari tautan faucet: explorer.html?q=dq1...
+try {
+  const qAwal = new URLSearchParams(location.search).get('q');
+  if (qAwal) { $('cariInput').value = qAwal; setTimeout(cari, 600); }
+} catch (e) {}
 </script>
 </body>
 </html>
