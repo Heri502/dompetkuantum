@@ -1382,11 +1382,7 @@ function cari() {
       hasil.innerHTML = '<span class="ok">Alamat ditemukan.</span>';
       tampilDetailAlamat(q);
     } else {
-      hasil.innerHTML = 'Mencari alamat di server testnet…';
-      fetch(API_SERVER + '/faucet/status?alamat=' + encodeURIComponent(q)).then(r => r.json()).then(d => {
-        if (d.ok) hasil.innerHTML = '<span class="ok">Alamat ditemukan di server testnet.</span> Saldo server <b>' + fmt(d.saldoServerOrk) + ' ORK</b> · total klaim faucet ' + fmt(d.totalKlaim) + 'x · ' + (d.bisaKlaim ? 'faucet siap diklaim di <a href="faucet.html?alamat=' + encodeURIComponent(q) + '">halaman Faucet</a>' : 'klaim faucet berikutnya ' + new Date(d.klaimBerikutnya).toLocaleString('id-ID'));
-        else hasil.innerHTML = '<span class="gagal">Alamat itu belum terdaftar di server testnet.</span>';
-      }).catch(() => { hasil.innerHTML = '<span class="gagal">Alamat itu belum terdaftar di jaringan testnet perangkat ini.</span>'; });
+      cariServer(q);
     }
     return;
   }
