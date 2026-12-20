@@ -450,7 +450,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 <section class="bagian" id="bagianKontrak">
 <h2>Smart Contract ORKA</h2>
 <div class="kartu">
-<p class="catatan" style="margin-top:0">Kontrak dapat diprogram seperti Ethereum/Solana: Token, NFT, Escrow, Voting, dan kontrak kustom terstruktur. Panggilan yang tidak bertabrakan jalan di <b>lane paralel</b>, gas membatasi loop, revert mengembalikan state, dan kontrak tidak bisa mencetak ORK melebihi suplai terkunci 100.000.000. Data di bawah dari server testnet antar HP; bila server tidak terjangkau, tampil kontrak lokal perangkat ini.</p>
+<p class="catatan" style="margin-top:0">Kontrak dapat diprogram seperti Ethereum/Solana: Token, NFT, Escrow, Voting, dan kontrak kustom terstruktur. Panggilan yang tidak bertabrakan jalan di <b>lane paralel</b>, gas membatasi loop, revert mengembalikan state, dan kontrak tidak bisa mencetak ORK melebihi suplai terkunci 100.000.000. Data di bawah dari server testnet ORKA; bila server tidak terjangkau, tampil kontrak lokal perangkat ini.</p>
 <table>
 <tr><td class="label" style="padding:13px 0">Kontrak terdeploy</td><td class="nilai" id="kontrakTotal">-</td></tr>
 <tr><td class="label" style="padding:13px 0">Total panggilan kontrak</td><td class="nilai" id="kontrakPanggilan">-</td></tr>
@@ -1960,7 +1960,7 @@ async function muatKontrakExplorer() {
     if (!dk.ok || !dp.ok) throw new Error('server kontrak error');
     $('kontrakTotal').textContent = fmt(dk.totalKontrak);
     $('kontrakPanggilan').textContent = fmt(dk.totalPanggilan);
-    $('kontrakSumber').textContent = 'server testnet antar HP';
+    $('kontrakSumber').textContent = 'server testnet ORKA';
     kontrakTerakhir = dk.items;
     elK.innerHTML = dk.items.length ? dk.items.map((k, i) =>
       '<button class="barisItem" data-kontrak="' + i + '"><span class="isiItem"><b>' + esc(k.nama) + '</b> <span class="pill bot">' + esc(k.template.toUpperCase()) + '</span>' +
