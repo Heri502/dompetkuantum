@@ -192,6 +192,8 @@ textarea.kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px
 .langkahBar i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.14)}
 .langkahBar i.on{background:linear-gradient(90deg,var(--cyan,#22d3ee),#2dd4bf);box-shadow:0 0 9px rgba(34,211,238,.7)}
 .sembunyi{display:none!important}
+button.kedua{background:rgba(255,255,255,.08);border:1px solid var(--garis);color:var(--teks);box-shadow:none}
+.hasilAgenAI{white-space:pre-wrap;word-break:break-word;background:var(--inset);border:1px solid var(--garis);border-radius:14px;padding:11px;margin-top:8px;font-size:14px;line-height:1.55}
 @media (max-width:420px){.totalSaldo{font-size:36px}.menu .nama{font-size:17px}.jumlahBesar{font-size:32px}.tabSwap .tab{font-size:23px}.alamatChip{display:none}}
 </style>
 </head>
@@ -570,13 +572,35 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
 <div class="kepala"><button class="ikonBtn" data-ke="beranda">&#8249;</button><h1>Agen AI</h1><span class="badge">TESTNET</span></div>
 <div class="kartu">
 <h2>ORKA, Coin untuk Agen AI</h2>
-<p class="catatan">Beri tugas ke agen AI, bayar pakai <b>ORK testnet</b>. Pembayaran masuk <b>escrow smart contract</b> dulu, tugas selesai dana cair otomatis ke dompet agen, lalu <b>checkpoint Dilithium</b> mengesahkan semuanya anti-kuantum. Agen contoh di sini <b>simulasi berlabel jelas</b>, bukan AI sungguhan dan bukan uang asli.</p>
+<p class="catatan">Beri tugas ke agen AI, bayar pakai <b>ORK testnet</b>. Pembayaran masuk <b>escrow smart contract</b> dulu, tugas selesai dana cair otomatis ke dompet agen, lalu <b>checkpoint Dilithium</b> mengesahkan semuanya anti-kuantum. Tanpa API key, agen contoh <b>simulasi berlabel jelas</b>. Dengan API key AI luar milikmu sendiri di bawah, tugas benar-benar dijawab AI penyedia itu. Bukan uang asli.</p>
 <table>
 <tr><td>Agen terdaftar</td><td id="statAgenTotal">0</td></tr>
 <tr><td>Tugas selesai</td><td id="statAgenSelesai">0</td></tr>
 <tr><td>ORK dalam escrow</td><td id="statAgenEscrow">0 ORK</td></tr>
 <tr><td>Total dibayar ke agen</td><td id="statAgenDibayar">0 ORK</td></tr>
 </table>
+</div>
+<div class="kartu">
+<h2>API Key AI Luar <span class="chipTpl">KEAMANAN EKSTRA</span></h2>
+<p class="catatan"><b>Jangan pernah bagikan API key-mu ke siapa pun, termasuk yang mengaku admin ORKA.</b> Key hanya disimpan <b>terenkripsi AES-GCM di HP ini</b>, dikunci PIN lokalmu. Key <b>tidak pernah dikirim ke server ORKA</b>, tidak masuk blockchain, dan panggilan AI langsung dari HP-mu ke penyedia resmi. Sesudah disimpan key tidak ditampilkan lagi, hanya 4 karakter terakhir. Lupa PIN berarti key harus dihapus dan dipasang ulang.</p>
+<div id="statusApiKey" class="catatan">Belum ada API key. Agen berjalan simulasi berlabel.</div>
+<label>Penyedia AI</label>
+<select id="akPenyedia">
+<option value="openai">OpenAI</option>
+<option value="gemini">Google Gemini</option>
+<option value="anthropic">Anthropic Claude</option>
+<option value="custom">OpenAI-compatible (endpoint sendiri)</option>
+</select>
+<label>Model</label><input id="akModel" placeholder="gpt-4o-mini" autocomplete="off" autocapitalize="none" spellcheck="false">
+<div id="akEndpointWrap" class="sembunyi">
+<label>Endpoint sendiri (wajib https, tanpa query)</label><input id="akEndpoint" placeholder="https://contoh.com/v1/chat/completions" autocomplete="off" autocapitalize="none" spellcheck="false">
+</div>
+<label>API key kamu</label><input id="akKey" type="password" placeholder="Tempel API key, tidak akan ditampilkan lagi" autocomplete="off" autocapitalize="none" spellcheck="false">
+<label>PIN lokal (minimal 6 karakter, untuk mengenkripsi key di HP ini)</label><input id="akPin" type="password" placeholder="PIN rahasia kamu" autocomplete="off">
+<div class="baris"><button id="btnSimpanApiKey">Simpan Key Terenkripsi</button></div>
+<div class="baris"><button id="btnBukaApiKey" class="kedua">Buka Kunci untuk Sesi Ini</button><button id="btnKunciApiKey" class="kedua">Kunci Lagi</button></div>
+<div class="baris"><button id="btnHapusApiKey" class="kedua">Hapus Key Permanen</button></div>
+<div class="hasil" id="hasilApiKey"></div>
 </div>
 <div class="kartu">
 <h2>Daftar Agen</h2>
@@ -1846,6 +1870,21 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
     return { tugas, agen, checkpoint };
   }
 
+  // Batalkan tugas: escrow kembali ke pengguna (mis. AI luar gagal menjawab).
+  function batalkanTugas(ledger, data, dompetPengguna, tugasId, alasan) {
+    const tugas = data.tugas.find(t => t.id === tugasId);
+    if (!tugas) throw new Error('TUGAS_TIDAK_ADA');
+    if (tugas.status !== 'escrow') throw new Error('TUGAS_SUDAH_SELESAI');
+    const escrow = C.dompetDariSeed(tugas.escrowSeed, tugas.escrowEdSk);
+    ledger.daftarDompet(escrow);
+    ledger.terimaTransfer(ledger.buatTransfer(escrow, dompetPengguna.alamat, tugas.harga));
+    let checkpoint = null;
+    try { checkpoint = ledger.checkpoint(dompetPengguna); } catch (e) { /* belum ada yang menunggu */ }
+    tugas.status = 'gagal'; tugas.selesaiPada = Date.now();
+    tugas.alasanGagal = String(alasan || '').slice(0, 300);
+    return { tugas, checkpoint };
+  }
+
   function statistikAgen(data) {
     const selesai = data.tugas.filter(t => t.status === 'selesai');
     return {
@@ -1858,7 +1897,169 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
     };
   }
 
-  global.DQAgen = { AGEN_CONTOH, LANGKAH, buatAgen, siapkanContoh, beriTugas, selesaikanTugas, statistikAgen };
+  global.DQAgen = { AGEN_CONTOH, LANGKAH, buatAgen, siapkanContoh, beriTugas, selesaikanTugas, batalkanTugas, statistikAgen };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>// ORKA Agen AI — API key AI luar, KEAMANAN EKSTRA.
+// Key hanya disimpan TERENKRIPSI di perangkat pengguna (WebCrypto AES-GCM,
+// kunci diturunkan dari PIN/password lokal lewat PBKDF2). Key tidak pernah
+// dikirim ke server ORKA, tidak masuk ledger/blockchain, tidak dicatat di
+// log/riwayat. Panggilan AI langsung dari browser pengguna ke penyedia resmi.
+(function (global) {
+  'use strict';
+
+  const KUNCI_SIMPAN = 'dq-agen-apikey-v1';
+  const ITERASI = 310000; // PBKDF2-SHA256
+
+  const PENYEDIA = {
+    openai:    { nama: 'OpenAI', modelBawaan: 'gpt-4o-mini', endpoint: 'https://api.openai.com/v1/chat/completions' },
+    gemini:    { nama: 'Google Gemini', modelBawaan: 'gemini-2.0-flash', endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/' },
+    anthropic: { nama: 'Anthropic Claude', modelBawaan: 'claude-3-5-haiku-20241022', endpoint: 'https://api.anthropic.com/v1/messages' },
+    custom:    { nama: 'OpenAI-compatible (endpoint sendiri)', modelBawaan: '', endpoint: '' }
+  };
+
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = buf => { let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const kripto = () => {
+    if (!global.crypto || !global.crypto.subtle) throw new Error('WEBCRYPTO_TIDAK_ADA');
+    return global.crypto.subtle;
+  };
+
+  function validasiEndpoint(url) {
+    let u;
+    try { u = new URL(String(url || '').trim()); } catch (e) { throw new Error('ENDPOINT_TIDAK_VALID'); }
+    if (u.protocol !== 'https:') throw new Error('ENDPOINT_HARUS_HTTPS');
+    if (u.username || u.password) throw new Error('ENDPOINT_TIDAK_VALID');
+    if (u.search) throw new Error('ENDPOINT_TANPA_QUERY'); // key tidak boleh di URL
+    return u.toString();
+  }
+
+  function normalisasi({ penyedia, model, endpoint }) {
+    if (!PENYEDIA[penyedia]) throw new Error('PENYEDIA_TIDAK_VALID');
+    model = String(model || '').trim() || PENYEDIA[penyedia].modelBawaan;
+    if (!model || model.length > 120 || /[\s<>"']/.test(model)) throw new Error('MODEL_TIDAK_VALID');
+    endpoint = penyedia === 'custom' ? validasiEndpoint(endpoint) : PENYEDIA[penyedia].endpoint;
+    return { penyedia, model, endpoint };
+  }
+
+  async function kunciDariPin(pin, salt) {
+    pin = String(pin || '');
+    if (pin.length < 6) throw new Error('PIN_TERLALU_PENDEK');
+    const bahan = await kripto().importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return kripto().deriveKey(
+      { name: 'PBKDF2', salt, iterations: ITERASI, hash: 'SHA-256' },
+      bahan, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  // Simpan key terenkripsi. Mengembalikan metadata aman (tanpa key).
+  async function simpanKey(storage, { penyedia, model, endpoint, apiKey, pin }) {
+    const cfg = normalisasi({ penyedia, model, endpoint });
+    apiKey = String(apiKey || '').trim();
+    if (apiKey.length < 8 || apiKey.length > 512 || /\s/.test(apiKey)) throw new Error('APIKEY_TIDAK_VALID');
+    const salt = global.crypto.getRandomValues(new Uint8Array(16));
+    const iv = global.crypto.getRandomValues(new Uint8Array(12));
+    const kunci = await kunciDariPin(pin, salt);
+    // AAD mengikat ciphertext ke penyedia+model+endpoint: tidak bisa ditukar diam-diam.
+    const aad = enc.encode(cfg.penyedia + '|' + cfg.model + '|' + cfg.endpoint);
+    const cipher = await kripto().encrypt({ name: 'AES-GCM', iv, additionalData: aad }, kunci, enc.encode(apiKey));
+    const rekaman = {
+      v: 1, penyedia: cfg.penyedia, model: cfg.model,
+      endpoint: cfg.penyedia === 'custom' ? cfg.endpoint : undefined,
+      petunjuk: '••••' + apiKey.slice(-4), // hanya 4 karakter terakhir
+      salt: b64(salt), iv: b64(iv), cipher: b64(cipher), dibuat: Date.now()
+    };
+    storage.setItem(KUNCI_SIMPAN, JSON.stringify(rekaman));
+    return metadata(storage);
+  }
+
+  function metadata(storage) {
+    try {
+      const r = JSON.parse(storage.getItem(KUNCI_SIMPAN) || 'null');
+      if (!r || r.v !== 1 || !PENYEDIA[r.penyedia]) return null;
+      return { penyedia: r.penyedia, namaPenyedia: PENYEDIA[r.penyedia].nama, model: r.model,
+               endpoint: r.endpoint || PENYEDIA[r.penyedia].endpoint, petunjuk: r.petunjuk };
+    } catch (e) { return null; }
+  }
+
+  // Buka key dengan PIN. Hasil hanya hidup di memori sesi pemanggil.
+  async function bukaKey(storage, pin) {
+    let r;
+    try { r = JSON.parse(storage.getItem(KUNCI_SIMPAN) || 'null'); } catch (e) { r = null; }
+    if (!r) throw new Error('APIKEY_BELUM_ADA');
+    const cfg = normalisasi(r);
+    const kunci = await kunciDariPin(pin, unb64(r.salt));
+    const aad = enc.encode(cfg.penyedia + '|' + cfg.model + '|' + cfg.endpoint);
+    let polos;
+    try {
+      polos = await kripto().decrypt({ name: 'AES-GCM', iv: unb64(r.iv), additionalData: aad }, kunci, unb64(r.cipher));
+    } catch (e) { throw new Error('PIN_SALAH'); }
+    return { penyedia: cfg.penyedia, namaPenyedia: PENYEDIA[cfg.penyedia].nama,
+             model: cfg.model, endpoint: cfg.endpoint, apiKey: dec.decode(polos) };
+  }
+
+  function hapusKey(storage) { storage.removeItem(KUNCI_SIMPAN); }
+
+  // Buang key dari teks error apa pun sebelum ditampilkan/dicatat.
+  function bersihkan(teks, apiKey) {
+    let t = String(teks == null ? '' : teks);
+    if (apiKey) t = t.split(apiKey).join('[KEY DISEMBUNYIKAN]');
+    return t.replace(/(sk-[A-Za-z0-9_-]{8,}|AIza[A-Za-z0-9_-]{8,})/g, '[KEY DISEMBUNYIKAN]').slice(0, 300);
+  }
+
+  // Panggil AI langsung dari browser ke penyedia. fetchFn bisa disuntik untuk uji.
+  async function panggilAI(sesi, { namaAgen, keahlian, tugas }, fetchFn) {
+    const f = fetchFn || global.fetch;
+    if (!f) throw new Error('FETCH_TIDAK_ADA');
+    const sistem = 'Kamu adalah agen AI "' + namaAgen + '" (' + keahlian + ') di jaringan ORKA. ' +
+      'Kerjakan tugas pengguna dengan jelas dan ringkas dalam bahasa yang sama dengan tugasnya.';
+    const opsi = { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' };
+    let url, badan;
+    if (sesi.penyedia === 'gemini') {
+      url = validasiEndpoint(sesi.endpoint + encodeURIComponent(sesi.model) + ':generateContent');
+      opsi.headers = { 'Content-Type': 'application/json', 'x-goog-api-key': sesi.apiKey };
+      badan = { system_instruction: { parts: [{ text: sistem }] },
+                contents: [{ role: 'user', parts: [{ text: tugas }] }] };
+    } else if (sesi.penyedia === 'anthropic') {
+      url = validasiEndpoint(sesi.endpoint);
+      opsi.headers = { 'Content-Type': 'application/json', 'x-api-key': sesi.apiKey,
+                       'anthropic-version': '2023-06-01',
+                       'anthropic-dangerous-direct-browser-access': 'true' };
+      badan = { model: sesi.model, max_tokens: 1024, system: sistem,
+                messages: [{ role: 'user', content: tugas }] };
+    } else { // openai + custom OpenAI-compatible
+      url = validasiEndpoint(sesi.endpoint);
+      opsi.headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sesi.apiKey };
+      badan = { model: sesi.model, messages: [
+        { role: 'system', content: sistem }, { role: 'user', content: tugas }] };
+    }
+    opsi.body = JSON.stringify(badan);
+    let resp;
+    try { resp = await f(url, opsi); }
+    catch (e) { throw new Error('AI_TIDAK_TERHUBUNG: ' + bersihkan(e && e.message, sesi.apiKey)); }
+    let data = null;
+    try { data = await resp.json(); } catch (e) { /* badan bukan JSON */ }
+    if (!resp.ok) {
+      const pesan = data && ((data.error && (data.error.message || data.error.type)) || data.message);
+      throw new Error('AI_GAGAL_' + resp.status + (pesan ? ': ' + bersihkan(pesan, sesi.apiKey) : ''));
+    }
+    let teks = '';
+    if (sesi.penyedia === 'gemini') {
+      const parts = data && data.candidates && data.candidates[0] &&
+        data.candidates[0].content && data.candidates[0].content.parts;
+      teks = (parts || []).map(p => p.text || '').join('');
+    } else if (sesi.penyedia === 'anthropic') {
+      teks = ((data && data.content) || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    } else {
+      teks = data && data.choices && data.choices[0] && data.choices[0].message &&
+        data.choices[0].message.content || '';
+    }
+    teks = bersihkan(String(teks || '').trim(), sesi.apiKey);
+    if (!teks) throw new Error('AI_JAWABAN_KOSONG');
+    return teks.slice(0, 8000);
+  }
+
+  global.DQApiKey = { PENYEDIA, KUNCI_SIMPAN, validasiEndpoint, simpanKey, metadata, bukaKey, hapusKey, panggilAI, bersihkan };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>// Pembuat QR sederhana (byte mode, koreksi error level M, versi 1-6, mask 0)
@@ -2725,7 +2926,7 @@ function gambarAgen() {
   if ($('menuAgen')) $('menuAgen').textContent = st.tugasSelesai ? fmt(st.tugasSelesai) + ' tugas' : '';
   $('daftarAgen').innerHTML = dataAgen.agen.map(a =>
     '<div class="agenItem"><div class="atasA"><span class="avatarAgen ' + (a.warna || '') + '">' + escHtml(a.ikon) + '</span>' +
-    '<div><b>' + escHtml(a.nama) + '</b> ' + (a.contoh ? '<span class="chipTpl">SIMULASI</span>' : '<span class="chipTpl">AGEN SAYA</span>') +
+    '<div><b>' + escHtml(a.nama) + '</b> ' + ((typeof sesiApiKey !== 'undefined' && sesiApiKey) ? '<span class="chipTpl">AI LUAR AKTIF</span>' : a.contoh ? '<span class="chipTpl">SIMULASI</span>' : '<span class="chipTpl">AGEN SAYA</span>') +
     '<div class="kecil">' + escHtml(a.keahlian) + '</div></div>' +
     '<div class="hargaAgen">' + fmt(a.harga) + ' ORK<small>per tugas</small></div></div>' +
     (a.deskripsi ? '<p class="catatan">' + escHtml(a.deskripsi) + '</p>' : '') +
@@ -2737,15 +2938,82 @@ function gambarAgen() {
   document.querySelectorAll('[data-tugas-agen]').forEach(el => el.onclick = () => beriTugasUI(el.dataset.tugasAgen));
   $('riwayatTugas').innerHTML = dataAgen.tugas.length ? dataAgen.tugas.map(t => {
     const bar = AG.LANGKAH.map((_, i) => '<i class="' + (i <= t.langkah ? 'on' : '') + '"></i>').join('');
-    return '<div class="tx"><b>' + escHtml(t.namaAgen) + '</b> · ' + fmt(t.harga) + ' ORK ' +
-      (t.status === 'selesai' ? '<span class="pill final">SELESAI · DANA CAIR</span>' : '<span class="pill tunggu">DALAM ESCROW</span>') +
+    const pill = t.status === 'selesai' ? '<span class="pill final">SELESAI · DANA CAIR</span>'
+      : t.status === 'gagal' ? '<span class="pill tunggu">GAGAL · ESCROW KEMBALI</span>'
+      : '<span class="pill tunggu">DALAM ESCROW</span>';
+    return '<div class="tx"><b>' + escHtml(t.namaAgen) + '</b> · ' + fmt(t.harga) + ' ORK ' + pill +
       '<div class="kecil">' + escHtml(t.isi) + '</div><div class="langkahBar">' + bar + '</div>' +
+      (t.hasil ? '<div class="hasilAgenAI">' + escHtml(t.hasil) + '</div>' +
+        '<div class="kecil">Dijawab ' + escHtml(t.sumberAI || 'simulasi') + '</div>' : '') +
+      (t.alasanGagal ? '<div class="kecil">' + escHtml(t.alasanGagal) + '</div>' : '') +
       '<div class="kecil">' + AG.LANGKAH[t.langkah] + ' · escrow ' + t.escrow.slice(0, 16) + '… · ' + new Date(t.waktu).toLocaleString('id-ID') + '</div></div>';
   }).join('') : '<p class="catatan">Belum ada tugas. Beri tugas ke agen di atas.</p>';
 }
-function beriTugasUI(agenId) {
+// ===== API key AI luar: terenkripsi di HP ini, sesi hanya di memori =====
+const AK = window.DQApiKey;
+let sesiApiKey = null; // {penyedia, model, endpoint, apiKey} — tidak pernah disimpan
+function gambarApiKey() {
+  const meta = AK.metadata(localStorage);
+  $('statusApiKey').innerHTML = !meta
+    ? 'Belum ada API key. Agen berjalan <b>simulasi berlabel</b>.'
+    : 'Key <b>' + escHtml(meta.namaPenyedia) + '</b> model <b>' + escHtml(meta.model) + '</b> tersimpan terenkripsi (' +
+      escHtml(meta.petunjuk) + '). ' + (sesiApiKey
+        ? '<b>Terbuka untuk sesi ini</b> — tugas dijawab AI sungguhan.'
+        : 'Terkunci — masukkan PIN lalu Buka Kunci, atau agen berjalan simulasi.');
+  $('akEndpointWrap').classList.toggle('sembunyi', $('akPenyedia').value !== 'custom');
+  if (dataAgen) gambarAgen();
+}
+$('akPenyedia').onchange = () => {
+  $('akModel').placeholder = AK.PENYEDIA[$('akPenyedia').value].modelBawaan || 'nama-model';
+  gambarApiKey();
+};
+const artiApiKey = {
+  PIN_TERLALU_PENDEK: 'PIN minimal 6 karakter.', PIN_SALAH: 'PIN salah, key tidak terbuka.',
+  APIKEY_TIDAK_VALID: 'API key tidak valid (terlalu pendek atau ada spasi).',
+  APIKEY_BELUM_ADA: 'Belum ada key tersimpan.',
+  ENDPOINT_HARUS_HTTPS: 'Endpoint wajib https.', ENDPOINT_TANPA_QUERY: 'Endpoint tidak boleh memakai query (?…), key tidak boleh di URL.',
+  ENDPOINT_TIDAK_VALID: 'Endpoint tidak valid.', MODEL_TIDAK_VALID: 'Nama model tidak valid.',
+  WEBCRYPTO_TIDAK_ADA: 'Browser ini tidak mendukung enkripsi WebCrypto.'
+};
+$('btnSimpanApiKey').onclick = async () => {
+  try {
+    const meta = await AK.simpanKey(localStorage, {
+      penyedia: $('akPenyedia').value, model: $('akModel').value,
+      endpoint: $('akEndpoint').value, apiKey: $('akKey').value, pin: $('akPin').value
+    });
+    $('akKey').value = ''; $('akPin').value = ''; sesiApiKey = null;
+    gambarApiKey();
+    pesan('hasilApiKey', true, 'Key <b>' + escHtml(meta.namaPenyedia) + '</b> tersimpan terenkripsi (' + escHtml(meta.petunjuk) +
+      '). Masukkan PIN dan Buka Kunci untuk memakainya sesi ini.');
+  } catch (e) { pesan('hasilApiKey', false, artiApiKey[e.message] || 'Gagal menyimpan key.'); }
+};
+$('btnBukaApiKey').onclick = async () => {
+  try {
+    sesiApiKey = await AK.bukaKey(localStorage, $('akPin').value);
+    $('akPin').value = '';
+    gambarApiKey();
+    pesan('hasilApiKey', true, 'Key terbuka untuk sesi ini. Tugas agen sekarang dijawab <b>' +
+      escHtml(sesiApiKey.namaPenyedia) + '</b> sungguhan, dibayar ORK lewat escrow.');
+  } catch (e) { sesiApiKey = null; pesan('hasilApiKey', false, artiApiKey[e.message] || 'Gagal membuka key.'); }
+};
+$('btnKunciApiKey').onclick = () => {
+  sesiApiKey = null; $('akPin').value = ''; $('akKey').value = '';
+  gambarApiKey();
+  pesan('hasilApiKey', true, 'Key terkunci lagi. Agen kembali simulasi berlabel.');
+};
+$('btnHapusApiKey').onclick = () => {
+  if (!confirm('Hapus API key permanen dari HP ini?')) return;
+  AK.hapusKey(localStorage); sesiApiKey = null;
+  $('akKey').value = ''; $('akPin').value = '';
+  gambarApiKey();
+  pesan('hasilApiKey', true, 'Key dihapus permanen dari HP ini.');
+};
+gambarApiKey();
+
+async function beriTugasUI(agenId) {
   if (!dompet) return pesan('hasilTugas', false, 'Buat dompet dulu di Beranda.');
   const isi = ($('tugas-' + agenId) || {}).value || '';
+  const agen = dataAgen.agen.find(a => a.id === agenId);
   let tugas;
   try {
     tugas = AG.beriTugas(ledger, dataAgen, dompet, agenId, isi);
@@ -2754,22 +3022,40 @@ function beriTugasUI(agenId) {
     return pesan('hasilTugas', false, artiAgen[e.message] || arti(e));
   }
   simpan(); simpanAgen(); gambar(); gambarAgen();
-  pesan('hasilTugas', true, 'Pembayaran <b>' + fmt(tugas.harga) + ' ORK</b> masuk escrow kontrak. Agen <b>' + escHtml(tugas.namaAgen) + '</b> mulai bekerja (simulasi)…');
-  let langkah = 0;
-  const timer = setInterval(() => {
-    langkah += 1;
-    if (langkah < AG.LANGKAH.length - 1) {
-      tugas.langkah = langkah; simpanAgen(); gambarAgen();
-      return;
+  const pakaiAI = !!sesiApiKey;
+  pesan('hasilTugas', true, 'Pembayaran <b>' + fmt(tugas.harga) + ' ORK</b> masuk escrow kontrak. Agen <b>' +
+    escHtml(tugas.namaAgen) + '</b> mulai bekerja (' +
+    (pakaiAI ? 'AI ' + escHtml(sesiApiKey.namaPenyedia) + ' sungguhan' : 'simulasi') + ')…');
+  tugas.langkah = 1; simpanAgen(); gambarAgen();
+  try {
+    if (pakaiAI) {
+      tugas.hasil = await AK.panggilAI(sesiApiKey,
+        { namaAgen: agen.nama, keahlian: agen.keahlian, tugas: isi });
+      tugas.sumberAI = sesiApiKey.namaPenyedia + ' · ' + sesiApiKey.model;
+    } else {
+      await new Promise(r => setTimeout(r, 2200));
+      tugas.hasil = 'Hasil simulasi: tugas "' + isi + '" selesai dikerjakan agen contoh. ' +
+        'Pasang API key AI luar di atas supaya tugas dijawab AI sungguhan.';
+      tugas.sumberAI = 'SIMULASI';
     }
-    clearInterval(timer);
+  } catch (e) {
+    // AI luar gagal: escrow kembali penuh ke pengguna, key tidak dicatat.
     try {
-      const r = AG.selesaikanTugas(ledger, dataAgen, dompet, tugas.id);
-      simpan(); simpanAgen(); gambar(); gambarAgen();
-      pesan('hasilTugas', true, 'Tugas selesai. <b>' + fmt(tugas.harga) + ' ORK</b> cair dari escrow ke dompet agen ' +
-        escHtml(tugas.namaAgen) + (r.checkpoint ? ', disahkan checkpoint Dilithium (' + fmt(r.checkpoint.jumlahTx) + ' transaksi, tanda tangan 2.420 byte).' : '.'));
-    } catch (e) { pesan('hasilTugas', false, arti(e)); }
-  }, 1100);
+      AG.batalkanTugas(ledger, dataAgen, dompet, tugas.id, AK.bersihkan(e.message, sesiApiKey && sesiApiKey.apiKey));
+    } catch (e2) { /* escrow tetap tercatat */ }
+    simpan(); simpanAgen(); gambar(); gambarAgen();
+    return pesan('hasilTugas', false, 'AI luar gagal menjawab (' +
+      escHtml(AK.bersihkan(e.message, sesiApiKey && sesiApiKey.apiKey)) +
+      '). <b>' + fmt(tugas.harga) + ' ORK</b> escrow kembali penuh ke dompetmu.');
+  }
+  tugas.langkah = 2; simpanAgen(); gambarAgen();
+  try {
+    const r = AG.selesaikanTugas(ledger, dataAgen, dompet, tugas.id);
+    simpan(); simpanAgen(); gambar(); gambarAgen();
+    pesan('hasilTugas', true, 'Tugas selesai. <b>' + fmt(tugas.harga) + ' ORK</b> cair dari escrow ke dompet agen ' +
+      escHtml(tugas.namaAgen) + (r.checkpoint ? ', disahkan checkpoint Dilithium (' + fmt(r.checkpoint.jumlahTx) + ' transaksi, tanda tangan 2.420 byte).' : '.') +
+      ' Hasilnya ada di Riwayat Tugas.');
+  } catch (e) { pesan('hasilTugas', false, arti(e)); }
 }
 $('btnBuatAgen').onclick = () => {
   try {
