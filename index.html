@@ -278,6 +278,19 @@ footer{padding-bottom:118px}
 .kartuSaldo .merek small{letter-spacing:.14em}
 .dompetChip{padding:8px 11px;font-size:13.5px}
 .menu .nilai{display:none!important}
+/* Frasa pemulihan 12 kata */
+.peringatanFrasa{border:1px solid rgba(251,191,36,.55);background:linear-gradient(150deg,rgba(251,191,36,.16),rgba(251,113,133,.10));border-radius:20px;padding:16px 17px;margin:14px 0;color:#fde68a;font-size:14.5px;line-height:1.65}
+.peringatanFrasa b{color:#fff7d6}
+.gridFrasa{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.kataFrasa{background:var(--inset);border:1px solid rgba(125,211,252,.28);border-radius:15px;padding:11px 8px;text-align:center;font-weight:850;font-size:15.5px;color:#f0f9ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+.kataFrasa small{display:block;color:#7dd3fc;font-size:10.5px;font-weight:900;letter-spacing:.14em;margin-bottom:3px}
+.cekBaris{display:flex;gap:11px;align-items:flex-start;margin:14px 0;color:var(--redup);font-size:14.5px;line-height:1.55;font-weight:650}
+.cekBaris input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#06b6d4}
+.langkahFrasa{display:flex;gap:7px;margin:4px 0 14px}
+.langkahFrasa i{flex:1;height:5px;border-radius:99px;background:rgba(125,211,252,.18)}
+.langkahFrasa i.on{background:linear-gradient(90deg,#22d3ee,#2dd4bf)}
+.statusAman{border:1px solid rgba(45,212,191,.45);background:rgba(45,212,191,.10);border-radius:18px;padding:14px 16px;color:#ccfbf1;font-size:14.5px;line-height:1.6;margin-bottom:14px}
+@media (max-width:420px){.gridFrasa{grid-template-columns:repeat(2,1fr)}.kataFrasa{font-size:15px}}
 </style>
 </head>
 <body>
@@ -298,13 +311,61 @@ footer{padding-bottom:118px}
 <div class="garisTab"><i></i></div>
 
 <div class="kartu" id="kartuBuat">
+<div id="panelAwalDompet">
 <h2>Buat Dompet ORKA</h2>
-<p class="catatan">Coin <b>ORKA (ORK)</b> anti-kuantum Dilithium (ML-DSA), suplai tetap <b>100.000.000 ORK</b> tidak bisa dicetak lagi. Kunci dibuat di HP/browser kamu sendiri, tidak dikirim ke mana pun. Dompet baru dapat bonus faucet percobaan 1.000 ORK. Ini jaringan testnet buatan sendiri: coin belum ada harga pasar, tidak dijual, tidak ada uang asli.</p>
-<div class="baris"><button id="btnBuat">Buat Dompet Baru</button></div>
-<label>Sudah punya seed? Impor dompet dari seed</label>
-<textarea id="imporSeed" rows="3" placeholder="Tempel seed dompet (format seed:edSk)"></textarea>
-<div class="baris"><button class="sekunder" id="btnImpor">Impor Dompet</button></div>
+<p class="catatan">Coin <b>ORKA (ORK)</b> anti-kuantum Dilithium (ML-DSA), suplai tetap <b>100.000.000 ORK</b> tidak bisa dicetak lagi. Dompet baru dilindungi <b>frasa pemulihan 12 kata</b> dan PIN lokal. Kunci dibuat di HP/browser kamu sendiri, tidak dikirim ke mana pun. Dompet baru dapat bonus faucet percobaan 1.000 ORK. Ini jaringan testnet: coin belum punya harga pasar dan tidak dijual.</p>
+<div class="baris"><button id="btnBuat">Buat Dompet Baru + 12 Kata</button></div>
+<label>Sudah punya frasa 12 kata? Pulihkan dompet</label>
+<textarea id="imporFrasa" rows="3" placeholder="Tulis 12 kata pemulihan, pisahkan dengan spasi" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+<label>Buat PIN lokal baru (minimal 6 karakter, mengenkripsi dompet di HP ini)</label>
+<input id="imporFrasaPin" type="password" placeholder="PIN rahasia kamu" autocomplete="new-password">
+<div class="baris"><button class="sekunder" id="btnImporFrasa">Pulihkan dari 12 Kata</button></div>
+<label>Dompet lama? Impor dari seed</label>
+<textarea id="imporSeed" rows="3" placeholder="Tempel seed dompet lama (format seed:edSk)" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+<div class="baris"><button class="sekunder" id="btnImpor">Impor Dompet Lama</button></div>
 <div class="hasil" id="hasilImpor"></div>
+</div>
+
+<div id="panelFrasaBaru" style="display:none">
+<div class="langkahFrasa"><i class="on"></i><i></i><i></i></div>
+<h2>Frasa Pemulihan 12 Kata</h2>
+<div class="peringatanFrasa"><b>Tulis 12 kata ini di kertas sekarang, sesuai urutan.</b><br>Jangan difoto, jangan disimpan di galeri/chat/cloud, dan jangan dibagikan ke siapa pun termasuk yang mengaku admin ORKA. Siapa pun yang punya 12 kata ini bisa mengambil dompetmu. Kalau HP hilang, kertas inilah satu-satunya jalan pulih.</div>
+<div class="gridFrasa" id="gridFrasaBaru"></div>
+<label class="cekBaris"><input type="checkbox" id="cekSudahTulis"><span>Saya sudah menulis 12 kata di kertas dan menyimpannya di tempat aman.</span></label>
+<div class="baris"><button id="btnLanjutKonfirmasi" disabled>Sudah Ditulis, Lanjut Konfirmasi</button></div>
+<div class="baris"><button class="sekunder" id="btnBatalFrasa">Batal</button></div>
+<div class="hasil" id="hasilFrasaBaru"></div>
+</div>
+
+<div id="panelKonfirmasiFrasa" style="display:none">
+<div class="langkahFrasa"><i class="on"></i><i class="on"></i><i></i></div>
+<h2>Konfirmasi Cadanganmu</h2>
+<p class="catatan">Isi kata yang diminta dari kertasmu. Ini membuktikan cadanganmu benar sebelum dompet dibuat.</p>
+<div id="daftarKonfirmasi"></div>
+<label>Buat PIN lokal (minimal 6 karakter)</label>
+<input id="pinBaru" type="password" placeholder="PIN rahasia kamu" autocomplete="new-password">
+<label>Ulangi PIN</label>
+<input id="pinBaru2" type="password" placeholder="Ulangi PIN yang sama" autocomplete="new-password">
+<p class="catatan">PIN mengenkripsi frasa dan kunci dompet di HP ini. Lupa PIN masih bisa pulih memakai 12 kata. Lupa dua-duanya berarti dompet tidak bisa dibuka lagi.</p>
+<div class="baris"><button id="btnSelesaiBuat">Konfirmasi Benar, Buat Dompet</button></div>
+<div class="baris"><button class="sekunder" id="btnKembaliFrasa">Lihat 12 Kata Lagi</button></div>
+<div class="hasil" id="hasilKonfirmasi"></div>
+</div>
+
+<div id="panelBukaKunci" style="display:none">
+<h2>Dompet Terkunci</h2>
+<p class="catatan">Dompet <span class="mono" style="padding:2px 7px" id="alamatTerkunci">-</span> tersimpan terenkripsi di HP ini. Masukkan PIN lokal untuk membukanya.</p>
+<label>PIN lokal</label>
+<input id="pinBuka" type="password" placeholder="PIN rahasia kamu" autocomplete="current-password">
+<div class="baris"><button id="btnBukaKunci">Buka Dompet</button></div>
+<div class="hasil" id="hasilBukaKunci"></div>
+<p class="catatan">Lupa PIN? Pulihkan memakai frasa 12 kata di bawah dan buat PIN baru.</p>
+<label>Frasa pemulihan 12 kata</label>
+<textarea id="pulihFrasa" rows="3" placeholder="Tulis 12 kata pemulihan, pisahkan dengan spasi" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+<label>PIN lokal baru</label>
+<input id="pulihPin" type="password" placeholder="PIN baru minimal 6 karakter" autocomplete="new-password">
+<div class="baris"><button class="sekunder" id="btnPulihFrasa">Pulihkan + Buat PIN Baru</button></div>
+</div>
 </div>
 
 <div id="isi" style="display:none">
@@ -345,6 +406,7 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
 <button class="menu" data-ke="statistik"><span class="ikon ungu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg></span><span class="nama">Statistik</span></button>
 <button class="menu" data-ke="kontrak"><span class="ikon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span><span class="nilai" id="menuKontrak"></span><span class="nama">Kontrak</span></button>
 <button class="menu" data-ke="agen"><span class="ikon ungu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4.5M9 4.5h6"/><circle cx="9.5" cy="13" r=".6" fill="currentColor"/><circle cx="14.5" cy="13" r=".6" fill="currentColor"/><path d="M9.5 16.5h5"/></svg></span><span class="nilai" id="menuAgen"></span><span class="nama">Agen AI</span></button>
+<button class="menu" data-ke="pengaturan"><span class="ikon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.8v5.4c0 4.6 3 7.7 7 9.3 4-1.6 7-4.7 7-9.3V5.8Z"/><path d="m9 11.8 2.2 2.2L15.5 9.7"/></svg></span><span class="nama">Keamanan</span></button>
 <a class="menu" href="explorer.html" style="text-decoration:none;display:block"><span class="ikon cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></span><span class="nama">Explorer 3D</span></a>
 </div>
 <p class="catatan" style="text-align:center;margin-top:16px">ORKA testnet percobaan · suplai terkunci 100.000.000 ORK · belum ada harga pasar, tidak dijual</p>
@@ -737,18 +799,51 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
 </div>
 </section>
 
-<!-- ============ PENGATURAN ============ -->
+<!-- ============ KEAMANAN ============ -->
 <section class="layar" id="layar-pengaturan">
-<div class="kepala"><button class="ikonBtn" data-ke="beranda">&#8249;</button><h1>Pengaturan</h1></div>
+<div class="kepala"><button class="ikonBtn" data-ke="beranda">&#8249;</button><h1>Keamanan</h1><span class="badge">12 KATA</span></div>
 <div class="kartu">
-<h2>Cadangan Dompet (Seed)</h2>
-<p class="catatan">Seed ini kunci dompetmu. Siapa pun yang punya seed bisa membuka dompet ini. Simpan di tempat aman, jangan kirim ke siapa pun.</p>
+<h2>Frasa Pemulihan 12 Kata</h2>
+<div class="statusAman" id="statusKeamanan">Memeriksa cadangan dompet…</div>
+<p class="catatan">Frasa hanya bisa dilihat sesudah PIN lokal yang benar. Frasa tidak pernah dikirim ke server, tidak masuk blockchain, dan tersimpan terenkripsi di HP ini. <b>Jangan foto dan jangan bagikan ke siapa pun.</b></p>
+<label>PIN lokal</label>
+<input id="pinKeamanan" type="password" placeholder="PIN rahasia kamu" autocomplete="current-password">
+<div class="baris"><button id="btnLihatFrasa">Lihat Frasa 12 Kata</button></div>
+<div id="kotakFrasaKeamanan" style="display:none">
+<div class="peringatanFrasa"><b>Pastikan tidak ada yang melihat layarmu.</b> Tulis di kertas, jangan difoto. Frasa disembunyikan otomatis.</div>
+<div class="gridFrasa" id="gridFrasaKeamanan"></div>
+<div class="baris"><button class="sekunder" id="btnSalinFrasa">Salin Frasa</button><button class="sekunder" id="btnSembunyiFrasa">Sembunyikan</button></div>
+</div>
+<div class="hasil" id="hasilKeamanan"></div>
+</div>
+<div class="kartu">
+<h2>Amankan Dompet Lama dengan PIN</h2>
+<p class="catatan" id="catatanAmankanLama">Untuk dompet lama dari seed: enkripsi kunci dompet di HP ini dengan PIN. Dompet lama tidak punya frasa 12 kata, jadi seed cadangannya tetap wajib disimpan aman. Membuat dompet baru 12 kata berarti alamat baru yang berbeda.</p>
+<label>PIN lokal baru</label>
+<input id="pinAmankan" type="password" placeholder="PIN baru minimal 6 karakter" autocomplete="new-password">
+<div class="baris"><button class="sekunder" id="btnAmankanLama">Enkripsi Dompet Ini dengan PIN</button></div>
+<div class="hasil" id="hasilAmankan"></div>
+</div>
+<div class="kartu">
+<h2>Impor / Pulihkan dari 12 Kata</h2>
+<p class="catatan">Memulihkan frasa akan mengganti dompet aktif di HP ini dengan alamat dari frasa tersebut. Pastikan frasa dompet sekarang sudah dicadangkan.</p>
+<label>Frasa pemulihan 12 kata</label>
+<textarea id="imporFrasaKeamanan" rows="3" placeholder="Tulis 12 kata pemulihan, pisahkan dengan spasi" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+<label>PIN lokal untuk dompet hasil pulihan</label>
+<input id="imporFrasaKeamananPin" type="password" placeholder="PIN minimal 6 karakter" autocomplete="new-password">
+<div class="baris"><button class="sekunder" id="btnImporFrasaKeamanan">Pulihkan Dompet Ini</button></div>
+<div class="hasil" id="hasilImporKeamanan"></div>
+</div>
+<div class="kartu">
+<h2>Cadangan Seed (Dompet Lama)</h2>
+<p class="catatan">Seed ini kunci dompetmu. Siapa pun yang punya seed bisa membuka dompet ini. Untuk dompet 12 kata, cadangan utamanya adalah frasa di kertas. Seed hanya ditampilkan sesudah PIN benar bila dompet terenkripsi.</p>
 <div class="baris"><button class="sekunder" id="btnSeed">Tampilkan Seed Saya</button></div>
 <div class="mono" id="seedTampil" style="display:none;margin-top:10px"></div>
+<div class="hasil" id="hasilSeed"></div>
 </div>
 <div class="kartu">
 <h2>Jaringan Percobaan</h2>
-<p class="catatan">Reset menghapus dompet, saldo, dan riwayat percobaan di perangkat ini. Tidak ada uang asli yang hilang.</p>
+<p class="catatan">Reset menghapus dompet, saldo, dan riwayat percobaan di perangkat ini. Tidak ada uang asli yang hilang. Frasa 12 kata di kertas tetap bisa memulihkan alamat yang sama.</p>
 <div class="baris"><button class="sekunder" id="btnReset">Reset Jaringan Percobaan di Perangkat Ini</button></div>
 </div>
 </section>
@@ -2236,6 +2331,144 @@ Alamat: <span class="mono" style="padding:2px 7px" id="alamatPendek">-</span></d
   global.DQApiKey = { PENYEDIA, KUNCI_SIMPAN, validasiEndpoint, simpanKey, metadata, bukaKey, hapusKey, panggilAI, bersihkan };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<script>// ORKA Wallet — frasa pemulihan 12 kata BIP39 + brankas terenkripsi PIN.
+// Frasa menurunkan kunci Dilithium secara deterministik (BIP39 PBKDF2-HMAC-SHA512
+// lalu HKDF domain ORKA). Frasa TIDAK pernah dikirim ke server/blockchain/log,
+// tidak disimpan polos: hanya terenkripsi AES-GCM di perangkat (PBKDF2 dari PIN).
+// Daftar kata: BIP39 English resmi (bitcoin/bips bip-0039/english.txt,
+// sha256 2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda).
+(function (global) {
+  'use strict';
+  const KATA = "abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo".split(' ');
+  const INDEKS = new Map(KATA.map((k, i) => [k, i]));
+  const KUNCI_VAULT = 'dq-vault-v1';
+  const ITERASI = 310000;
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = buf => { let s = ''; new Uint8Array(buf).forEach(b => s += String.fromCharCode(b)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const kripto = () => {
+    if (!global.crypto || !global.crypto.subtle) throw new Error('WEBCRYPTO_TIDAK_ADA');
+    return global.crypto.subtle;
+  };
+  const sha256 = b => {
+    if (!global.DQ || !global.DQ.sha256) throw new Error('SHA256_TIDAK_ADA');
+    return global.DQ.sha256(b);
+  };
+
+  // Entropi 128 bit + checksum 4 bit (SHA-256) -> 12 kata BIP39.
+  function entropiKeFrasa(entropi) {
+    if (!(entropi instanceof Uint8Array) || entropi.length !== 16) throw new Error('ENTROPI_TIDAK_VALID');
+    const checksum = sha256(entropi)[0] >> 4;
+    let bit = '';
+    entropi.forEach(b => { bit += b.toString(2).padStart(8, '0'); });
+    bit += checksum.toString(2).padStart(4, '0');
+    const kata = [];
+    for (let i = 0; i < 12; i++) kata.push(KATA[parseInt(bit.slice(i * 11, i * 11 + 11), 2)]);
+    return kata.join(' ');
+  }
+  function buatFrasa() {
+    return entropiKeFrasa(global.crypto.getRandomValues(new Uint8Array(16)));
+  }
+  function normalisasi(frasa) {
+    return String(frasa || '').normalize('NFKD').trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+  }
+  // Validasi ketat: tepat 12 kata, semua ada di daftar BIP39, checksum cocok.
+  function frasaKeEntropi(frasa) {
+    const kata = normalisasi(frasa).split(' ').filter(Boolean);
+    if (kata.length !== 12) throw new Error('FRASA_HARUS_12_KATA');
+    let bit = '';
+    for (const k of kata) {
+      if (!INDEKS.has(k)) throw new Error('KATA_TIDAK_DIKENAL');
+      bit += INDEKS.get(k).toString(2).padStart(11, '0');
+    }
+    const entropi = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) entropi[i] = parseInt(bit.slice(i * 8, i * 8 + 8), 2);
+    const checksum = parseInt(bit.slice(128), 2);
+    if (checksum !== (sha256(entropi)[0] >> 4)) throw new Error('CHECKSUM_FRASA_SALAH');
+    return entropi;
+  }
+  const frasaValid = frasa => { try { frasaKeEntropi(frasa); return true; } catch (e) { return false; } };
+
+  // BIP39 seed (PBKDF2-HMAC-SHA512, 2048 iterasi, salt "mnemonic", tanpa
+  // passphrase tambahan) lalu HKDF-SHA256 domain ORKA untuk dua kunci:
+  // seed Dilithium ML-DSA-44 dan kunci ringkas Ed25519. Deterministik:
+  // 12 kata yang sama selalu menghasilkan alamat ORKA yang sama persis.
+  async function turunkanKunci(frasa) {
+    frasaKeEntropi(frasa); // tolak kata/checksum salah sebelum menurunkan apa pun
+    const bahan = await kripto().importKey('raw', enc.encode(normalisasi(frasa)), 'PBKDF2', false, ['deriveBits']);
+    const seedBip39 = await kripto().deriveBits(
+      { name: 'PBKDF2', salt: enc.encode('mnemonic'), iterations: 2048, hash: 'SHA-512' }, bahan, 512);
+    const hkdf = await kripto().importKey('raw', seedBip39, 'HKDF', false, ['deriveBits']);
+    const turun = info => kripto().deriveBits(
+      { name: 'HKDF', hash: 'SHA-256', salt: enc.encode('ORKA'), info: enc.encode(info) }, hkdf, 256);
+    return {
+      seedHex: hex(await turun('ORKA Dilithium ML-DSA-44 seed v1')),
+      edSkHex: hex(await turun('ORKA Ed25519 seed v1'))
+    };
+  }
+
+  async function kunciDariPin(pin, salt) {
+    pin = String(pin || '');
+    if (pin.length < 6) throw new Error('PIN_TERLALU_PENDEK');
+    const bahan = await kripto().importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+    return kripto().deriveKey(
+      { name: 'PBKDF2', salt, iterations: ITERASI, hash: 'SHA-256' },
+      bahan, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  // Brankas perangkat: {frasa|null, seedHex, edSkHex, alamat} terenkripsi
+  // AES-GCM-256, kunci dari PIN lokal, AAD mengikat ke alamat dompet.
+  async function simpanVault(storage, isi, pin) {
+    if (!isi || !/^[0-9a-f]{64}$/.test(isi.seedHex || '') || !/^[0-9a-f]{64}$/.test(isi.edSkHex || '') ||
+        !/^dq1[0-9a-f]{40}$/.test(isi.alamat || '')) throw new Error('ISI_VAULT_TIDAK_VALID');
+    if (isi.frasa != null) frasaKeEntropi(isi.frasa);
+    const salt = global.crypto.getRandomValues(new Uint8Array(16));
+    const iv = global.crypto.getRandomValues(new Uint8Array(12));
+    const kunci = await kunciDariPin(pin, salt);
+    const aad = enc.encode('ORKA-VAULT-V1|' + isi.alamat);
+    const polos = enc.encode(JSON.stringify({
+      frasa: isi.frasa ? normalisasi(isi.frasa) : null,
+      seedHex: isi.seedHex, edSkHex: isi.edSkHex, alamat: isi.alamat
+    }));
+    const cipher = await kripto().encrypt({ name: 'AES-GCM', iv, additionalData: aad }, kunci, polos);
+    storage.setItem(KUNCI_VAULT, JSON.stringify({
+      v: 1, alamat: isi.alamat, adaFrasa: !!isi.frasa,
+      salt: b64(salt), iv: b64(iv), cipher: b64(cipher), dibuat: Date.now()
+    }));
+    return metadataVault(storage);
+  }
+  function metadataVault(storage) {
+    try {
+      const r = JSON.parse(storage.getItem(KUNCI_VAULT) || 'null');
+      if (!r || r.v !== 1 || !/^dq1[0-9a-f]{40}$/.test(r.alamat || '')) return null;
+      return { alamat: r.alamat, adaFrasa: !!r.adaFrasa };
+    } catch (e) { return null; }
+  }
+  async function bukaVault(storage, pin) {
+    let r;
+    try { r = JSON.parse(storage.getItem(KUNCI_VAULT) || 'null'); } catch (e) { r = null; }
+    if (!r) throw new Error('VAULT_BELUM_ADA');
+    const kunci = await kunciDariPin(pin, unb64(r.salt));
+    let polos;
+    try {
+      polos = await kripto().decrypt(
+        { name: 'AES-GCM', iv: unb64(r.iv), additionalData: enc.encode('ORKA-VAULT-V1|' + r.alamat) },
+        kunci, unb64(r.cipher));
+    } catch (e) { throw new Error('PIN_SALAH'); }
+    const isi = JSON.parse(dec.decode(polos));
+    if (isi.alamat !== r.alamat) throw new Error('VAULT_RUSAK');
+    if (isi.frasa) frasaKeEntropi(isi.frasa);
+    return isi;
+  }
+  function hapusVault(storage) { storage.removeItem(KUNCI_VAULT); }
+
+  global.DQFrasa = {
+    KATA, KUNCI_VAULT, buatFrasa, entropiKeFrasa, frasaKeEntropi, frasaValid,
+    normalisasi, turunkanKunci, simpanVault, metadataVault, bukaVault, hapusVault
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 <script>// Pembuat QR sederhana (byte mode, koreksi error level M, versi 1-6, mask 0)
 // cukup untuk alamat dompet dq1... (43 karakter -> versi 4). Tanpa library luar.
 (function (global) {
@@ -2400,10 +2633,17 @@ const fmt = n => Math.round(n).toLocaleString('id-ID');
 const fmtHarga = n => n.toLocaleString('id-ID', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 let ledger, dompet = null, dompetDemo = null, cpTerakhir = null;
 let kontak = [];
+const FR = window.DQFrasa;
+let vaultAktif = false;       // dompet utama terenkripsi PIN (frasa/seed tidak polos)
+let frasaBaru = null;         // hanya di memori selama alur buat dompet
+let posisiKonfirmasi = [];
+let frasaTerlihat = null;     // hanya di memori sesudah PIN benar di menu Keamanan
+let timerSembunyiFrasa = null;
 
 function simpan() {
   localStorage.setItem('dq-ledger', ledger.ekspor());
-  if (dompet) localStorage.setItem('dq-dompet', JSON.stringify({ seed: C.hex(dompet.seed), edSk: C.hex(dompet.edSk) }));
+  if (dompet && !vaultAktif) localStorage.setItem('dq-dompet', JSON.stringify({ seed: C.hex(dompet.seed), edSk: C.hex(dompet.edSk) }));
+  if (vaultAktif) localStorage.removeItem('dq-dompet'); // kunci utama hanya di brankas terenkripsi
   if (dompetDemo) localStorage.setItem('dq-demo', JSON.stringify({ seed: C.hex(dompetDemo.seed), edSk: C.hex(dompetDemo.edSk) }));
   localStorage.setItem('dq-kontak', JSON.stringify(kontak));
 }
@@ -2411,8 +2651,13 @@ function muat() {
   const l = localStorage.getItem('dq-ledger');
   ledger = l ? C.Ledger.impor(l) : new C.Ledger();
   try { ledger.siapkanPool(); } catch (e) { /* suplai tidak cukup: pool tidak dibuat */ }
+  const metaVault = FR.metadataVault(localStorage);
   const d = localStorage.getItem('dq-dompet');
-  if (d) { const o = JSON.parse(d); dompet = C.dompetDariSeed(o.seed, o.edSk); ledger.daftarDompet(dompet); }
+  if (metaVault) {
+    // Dompet terenkripsi: tunggu PIN. Seed polos lama (bila ada) dibuang demi keamanan.
+    vaultAktif = true;
+    if (d) localStorage.removeItem('dq-dompet');
+  } else if (d) { const o = JSON.parse(d); dompet = C.dompetDariSeed(o.seed, o.edSk); ledger.daftarDompet(dompet); }
   const dm = localStorage.getItem('dq-demo');
   if (dm) { const o = JSON.parse(dm); dompetDemo = C.dompetDariSeed(o.seed, o.edSk); ledger.daftarDompet(dompetDemo); }
   try { kontak = JSON.parse(localStorage.getItem('dq-kontak') || '[]'); } catch (e) { kontak = []; }
@@ -2508,6 +2753,8 @@ function gambar() {
   $('tinggiBlok').textContent = fmt(st.tinggiBlok);
   $('statTx').textContent = fmt(st.totalTransaksi);
   $('statDompet').textContent = fmt(st.jumlahDompet);
+  gambarPanelDompet();
+  gambarKeamanan();
   if (!dompet) return;
   $('kartuBuat').style.display = 'none'; $('isi').style.display = 'block';
   $('alamat').textContent = dompet.alamat;
@@ -2573,15 +2820,159 @@ function gambar() {
   gambarBaru(st);
 }
 
+
+// ===== Frasa pemulihan 12 kata BIP39 + brankas PIN =====
+const artiFrasa = {
+  FRASA_HARUS_12_KATA: 'Frasa harus tepat 12 kata.',
+  KATA_TIDAK_DIKENAL: 'Ada kata yang tidak ada di daftar BIP39. Periksa ejaan dari kertasmu.',
+  CHECKSUM_FRASA_SALAH: 'Urutan/kata frasa salah (checksum tidak cocok). Periksa lagi 12 kata dari kertasmu.',
+  PIN_TERLALU_PENDEK: 'PIN minimal 6 karakter.',
+  PIN_SALAH: 'PIN salah, dompet tidak terbuka.',
+  VAULT_BELUM_ADA: 'Belum ada dompet terenkripsi di HP ini.',
+  WEBCRYPTO_TIDAK_ADA: 'Browser ini tidak mendukung enkripsi WebCrypto.'
+};
+const artiErrFrasa = e => artiFrasa[e.message] || ('Ditolak: ' + e.message);
+function gridFrasaHtml(frasa) {
+  return frasa.split(' ').map((k, i) =>
+    '<div class="kataFrasa"><small>KATA ' + (i + 1) + '</small>' + k + '</div>').join('');
+}
+function tampilPanelDompet(nama) {
+  ['panelAwalDompet', 'panelFrasaBaru', 'panelKonfirmasiFrasa', 'panelBukaKunci'].forEach(id => {
+    $(id).style.display = id === nama ? 'block' : 'none';
+  });
+}
+function gambarPanelDompet() {
+  if (dompet) return;
+  const meta = FR.metadataVault(localStorage);
+  if (meta && !frasaBaru) {
+    $('alamatTerkunci').textContent = meta.alamat.slice(0, 14) + '…';
+    tampilPanelDompet('panelBukaKunci');
+  } else if (!frasaBaru) {
+    tampilPanelDompet('panelAwalDompet');
+  }
+}
+function gambarKeamanan() {
+  const el = $('statusKeamanan'); if (!el) return;
+  const meta = FR.metadataVault(localStorage);
+  if (meta && meta.adaFrasa) {
+    el.innerHTML = '<b>Terlindungi 12 kata + PIN.</b> Dompet ' + meta.alamat.slice(0, 14) +
+      '… tersimpan terenkripsi di HP ini. Cadangan utamamu adalah 12 kata di kertas.';
+  } else if (meta) {
+    el.innerHTML = '<b>Dompet lama terenkripsi PIN.</b> Dompet ini tidak punya frasa 12 kata. ' +
+      'Simpan seed cadangannya di kertas, atau buat dompet baru 12 kata (alamat berbeda).';
+  } else if (dompet) {
+    el.innerHTML = '<b>Dompet lama belum terenkripsi.</b> Amankan dengan PIN di bawah dan simpan seed di kertas. ' +
+      'Dompet baru berikutnya wajib memakai frasa 12 kata.';
+  } else {
+    el.innerHTML = 'Belum ada dompet terbuka. Buat dompet baru 12 kata atau pulihkan frasa di Beranda.';
+  }
+  const btnAmankan = $('btnAmankanLama');
+  if (btnAmankan) btnAmankan.disabled = !dompet || !!meta;
+}
+async function pasangDompetDariFrasa(frasa, pin, beriBonus) {
+  const kunci = await FR.turunkanKunci(frasa); // validasi checksum di dalam
+  const baru = C.dompetDariSeed(kunci.seedHex, kunci.edSkHex);
+  await FR.simpanVault(localStorage,
+    { frasa: FR.normalisasi(frasa), seedHex: kunci.seedHex, edSkHex: kunci.edSkHex, alamat: baru.alamat }, pin);
+  dompet = baru; vaultAktif = true;
+  ledger.daftarDompet(dompet);
+  siapkanDompetBaru();
+  if (beriBonus && ledger.saldo(dompet.alamat) === 0 &&
+      !ledger.riwayatAlamat(dompet.alamat).length) {
+    try { ledger.mint(dompet.alamat, 1000, 'faucet awal'); } catch (e) { /* suplai penuh: tanpa bonus */ }
+  }
+  localStorage.removeItem('dq-dompet');
+  simpan(); gambar();
+  return dompet;
+}
+async function pulihkanFrasaUI(frasa, pin, hasilId) {
+  try {
+    if (String(pin || '').length < 6) throw new Error('PIN_TERLALU_PENDEK');
+    const d = await pasangDompetDariFrasa(frasa, pin, false);
+    frasaBaru = null;
+    keLayar('beranda');
+    pesan('hasilKirim', true, 'Dompet pulih dari 12 kata: <b>' + d.alamat.slice(0, 14) +
+      '…</b> Alamat sama persis dengan frasa itu. Dompet tersimpan terenkripsi PIN di HP ini.');
+    return true;
+  } catch (e) { pesan(hasilId, false, artiErrFrasa(e)); return false; }
+}
+function sembunyikanFrasaKeamanan() {
+  frasaTerlihat = null;
+  if (timerSembunyiFrasa) { clearTimeout(timerSembunyiFrasa); timerSembunyiFrasa = null; }
+  $('kotakFrasaKeamanan').style.display = 'none';
+  $('gridFrasaKeamanan').innerHTML = '';
+  $('pinKeamanan').value = '';
+}
+
 function siapkanDompetBaru() {
   if (!dompetDemo) { dompetDemo = C.buatDompet(); ledger.daftarDompet(dompetDemo); }
 }
 $('btnBuat').onclick = () => {
-  dompet = C.buatDompet(); ledger.daftarDompet(dompet);
-  siapkanDompetBaru();
-  ledger.mint(dompet.alamat, 1000, 'faucet awal');
-  simpan(); gambar();
-  pesan('hasilKirim', true, 'Dompet jadi, bonus faucet percobaan 1.000 ORK masuk.');
+  frasaBaru = FR.buatFrasa(); // entropi acak aman 128 bit, hanya di memori
+  $('gridFrasaBaru').innerHTML = gridFrasaHtml(frasaBaru);
+  $('cekSudahTulis').checked = false;
+  $('btnLanjutKonfirmasi').disabled = true;
+  tampilPanelDompet('panelFrasaBaru');
+  window.scrollTo(0, 0);
+};
+$('cekSudahTulis').onchange = () => { $('btnLanjutKonfirmasi').disabled = !$('cekSudahTulis').checked; };
+$('btnBatalFrasa').onclick = () => {
+  frasaBaru = null; $('gridFrasaBaru').innerHTML = '';
+  tampilPanelDompet(FR.metadataVault(localStorage) ? 'panelBukaKunci' : 'panelAwalDompet');
+};
+$('btnLanjutKonfirmasi').onclick = () => {
+  if (!frasaBaru || !$('cekSudahTulis').checked) return;
+  const posisi = new Set();
+  while (posisi.size < 3) posisi.add(Math.floor(Math.random() * 12));
+  posisiKonfirmasi = [...posisi].sort((a, b) => a - b);
+  $('daftarKonfirmasi').innerHTML = posisiKonfirmasi.map(p =>
+    '<label>Kata ke-' + (p + 1) + ' dari kertasmu</label>' +
+    '<input id="konfirmasi-' + p + '" placeholder="Tulis kata ke-' + (p + 1) +
+    '" autocomplete="off" autocapitalize="none" spellcheck="false">').join('');
+  $('gridFrasaBaru').innerHTML = ''; // kata tidak lagi tampil saat konfirmasi
+  tampilPanelDompet('panelKonfirmasiFrasa');
+  window.scrollTo(0, 0);
+};
+$('btnKembaliFrasa').onclick = () => {
+  if (!frasaBaru) return;
+  $('gridFrasaBaru').innerHTML = gridFrasaHtml(frasaBaru);
+  tampilPanelDompet('panelFrasaBaru');
+};
+$('btnSelesaiBuat').onclick = async () => {
+  if (!frasaBaru) return pesan('hasilKonfirmasi', false, 'Frasa belum dibuat. Mulai lagi dari Buat Dompet Baru.');
+  const kata = frasaBaru.split(' ');
+  for (const p of posisiKonfirmasi) {
+    const isi = ($('konfirmasi-' + p).value || '').trim().toLowerCase();
+    if (isi !== kata[p])
+      return pesan('hasilKonfirmasi', false, 'Kata ke-' + (p + 1) + ' tidak cocok dengan kertasmu. Periksa lagi, dompet belum dibuat.');
+  }
+  const pin = $('pinBaru').value;
+  if (pin.length < 6) return pesan('hasilKonfirmasi', false, 'PIN minimal 6 karakter.');
+  if (pin !== $('pinBaru2').value) return pesan('hasilKonfirmasi', false, 'PIN ulangan tidak sama.');
+  try {
+    const d = await pasangDompetDariFrasa(frasaBaru, pin, true);
+    frasaBaru = null; posisiKonfirmasi = [];
+    $('pinBaru').value = ''; $('pinBaru2').value = '';
+    $('daftarKonfirmasi').innerHTML = '';
+    pesan('hasilKirim', true, 'Dompet jadi dari 12 kata: <b>' + d.alamat.slice(0, 14) +
+      '…</b> Bonus faucet percobaan 1.000 ORK masuk. Simpan kertas 12 katamu baik-baik.');
+  } catch (e) { pesan('hasilKonfirmasi', false, artiErrFrasa(e)); }
+};
+$('btnImporFrasa').onclick = () => pulihkanFrasaUI($('imporFrasa').value, $('imporFrasaPin').value, 'hasilImpor')
+  .then(ok => { if (ok) { $('imporFrasa').value = ''; $('imporFrasaPin').value = ''; } });
+$('btnPulihFrasa').onclick = () => pulihkanFrasaUI($('pulihFrasa').value, $('pulihPin').value, 'hasilBukaKunci')
+  .then(ok => { if (ok) { $('pulihFrasa').value = ''; $('pulihPin').value = ''; } });
+$('btnBukaKunci').onclick = async () => {
+  try {
+    const isi = await FR.bukaVault(localStorage, $('pinBuka').value);
+    $('pinBuka').value = '';
+    dompet = C.dompetDariSeed(isi.seedHex, isi.edSkHex);
+    vaultAktif = true;
+    ledger.daftarDompet(dompet);
+    siapkanDompetBaru();
+    simpan(); gambar();
+    pesan('hasilKirim', true, 'Dompet terbuka: <b>' + dompet.alamat.slice(0, 14) + '…</b>');
+  } catch (e) { pesan('hasilBukaKunci', false, artiErrFrasa(e)); }
 };
 $('btnImpor').onclick = () => {
   const teks = $('imporSeed').value.trim();
@@ -2590,10 +2981,11 @@ $('btnImpor').onclick = () => {
     return pesan('hasilImpor', false, 'Format seed tidak benar. Harus seed:edSk, masing-masing 64 huruf hex.');
   try {
     dompet = C.dompetDariSeed(bagian[0].toLowerCase(), bagian[1].toLowerCase());
+    vaultAktif = false; FR.hapusVault(localStorage);
     ledger.daftarDompet(dompet);
     siapkanDompetBaru();
     simpan(); gambar();
-    pesan('hasilKirim', true, 'Dompet berhasil diimpor: ' + dompet.alamat.slice(0, 14) + '…');
+    pesan('hasilKirim', true, 'Dompet lama berhasil diimpor: ' + dompet.alamat.slice(0, 14) + '… Amankan dengan PIN di menu Keamanan.');
   } catch (e) { pesan('hasilImpor', false, 'Impor gagal: ' + e.message); }
 };
 $('btnSalin').onclick = () => navigator.clipboard && navigator.clipboard.writeText(dompet.alamat);
@@ -2652,13 +3044,60 @@ $('btnStake').onclick = () => {
       '%/tahun). Jatuh tempo ' + new Date(s.jatuhTempo).toLocaleString('id-ID') + '.');
   } catch (e) { pesan('hasilStake', false, arti(e)); }
 };
-$('btnSeed').onclick = () => {
+$('btnSeed').onclick = async () => {
   const el = $('seedTampil');
-  if (el.style.display === 'none') {
-    el.textContent = C.hex(dompet.seed) + ':' + C.hex(dompet.edSk);
-    el.style.display = 'block';
-    $('btnSeed').textContent = 'Sembunyikan Seed';
-  } else { el.style.display = 'none'; el.textContent = ''; $('btnSeed').textContent = 'Tampilkan Seed Saya'; }
+  if (el.style.display !== 'none') {
+    el.style.display = 'none'; el.textContent = ''; $('btnSeed').textContent = 'Tampilkan Seed Saya'; return;
+  }
+  if (!dompet) return pesan('hasilSeed', false, 'Buka dompet dulu di Beranda.');
+  if (FR.metadataVault(localStorage)) {
+    try { await FR.bukaVault(localStorage, $('pinKeamanan').value); $('pinKeamanan').value = ''; }
+    catch (e) { return pesan('hasilSeed', false, artiErrFrasa(e) + ' Isi PIN di atas dulu.'); }
+  } else if (!confirm('Seed adalah kunci dompetmu. Pastikan tidak ada yang melihat layar. Tampilkan?')) return;
+  el.textContent = C.hex(dompet.seed) + ':' + C.hex(dompet.edSk);
+  el.style.display = 'block';
+  $('btnSeed').textContent = 'Sembunyikan Seed';
+  setTimeout(() => { el.style.display = 'none'; el.textContent = ''; $('btnSeed').textContent = 'Tampilkan Seed Saya'; }, 60000);
+};
+// Menu Keamanan: lihat frasa hanya sesudah PIN benar
+$('btnLihatFrasa').onclick = async () => {
+  try {
+    const isi = await FR.bukaVault(localStorage, $('pinKeamanan').value);
+    $('pinKeamanan').value = '';
+    if (!isi.frasa)
+      return pesan('hasilKeamanan', false, 'Dompet ini dompet lama dari seed, tidak punya frasa 12 kata. Cadangannya adalah seed di bawah.');
+    frasaTerlihat = isi.frasa;
+    $('gridFrasaKeamanan').innerHTML = gridFrasaHtml(frasaTerlihat);
+    $('kotakFrasaKeamanan').style.display = 'block';
+    pesan('hasilKeamanan', true, 'Frasa tampil. Tulis di kertas, jangan difoto. Otomatis disembunyikan dalam 60 detik.');
+    if (timerSembunyiFrasa) clearTimeout(timerSembunyiFrasa);
+    timerSembunyiFrasa = setTimeout(sembunyikanFrasaKeamanan, 60000);
+  } catch (e) { pesan('hasilKeamanan', false, artiErrFrasa(e)); }
+};
+$('btnSembunyiFrasa').onclick = sembunyikanFrasaKeamanan;
+$('btnSalinFrasa').onclick = () => {
+  if (!frasaTerlihat) return;
+  if (!confirm('Menyalin frasa ke clipboard berisiko dibaca aplikasi lain. Lebih aman tulis di kertas. Tetap salin?')) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(frasaTerlihat);
+  pesan('hasilKeamanan', true, 'Frasa disalin. Segera tempel di tempat aman lalu hapus clipboard.');
+};
+$('btnAmankanLama').onclick = async () => {
+  if (!dompet) return pesan('hasilAmankan', false, 'Buka dompet dulu di Beranda.');
+  try {
+    await FR.simpanVault(localStorage, {
+      frasa: null, seedHex: C.hex(dompet.seed), edSkHex: C.hex(dompet.edSk), alamat: dompet.alamat
+    }, $('pinAmankan').value);
+    $('pinAmankan').value = '';
+    vaultAktif = true;
+    localStorage.removeItem('dq-dompet');
+    simpan(); gambar();
+    pesan('hasilAmankan', true, 'Dompet lama sekarang terenkripsi PIN di HP ini. Seed polos dihapus dari penyimpanan. Tetap simpan seed cadanganmu di kertas.');
+  } catch (e) { pesan('hasilAmankan', false, artiErrFrasa(e)); }
+};
+$('btnImporFrasaKeamanan').onclick = () => {
+  if (!confirm('Pulihkan frasa ini dan ganti dompet aktif di HP ini?')) return;
+  pulihkanFrasaUI($('imporFrasaKeamanan').value, $('imporFrasaKeamananPin').value, 'hasilImporKeamanan')
+    .then(ok => { if (ok) { $('imporFrasaKeamanan').value = ''; $('imporFrasaKeamananPin').value = ''; sembunyikanFrasaKeamanan(); } });
 };
 $('filterRiwayat').onchange = gambar;
 $('btnCheckpoint').onclick = () => {
@@ -2677,7 +3116,7 @@ $('btnPalsu').onclick = () => {
   pesan('hasilVerif', !ok, ok ? 'Bahaya: tanda tangan palsu diterima!' : 'Tanda tangan palsu ditolak. Ubah 1 byte saja verifikasi Dilithium gagal.');
 };
 $('btnReset').onclick = () => {
-  ['dq-ledger', 'dq-dompet', 'dq-demo', 'dq-kontak', 'dq-bots', 'dq-explorer-meta', 'dq-sim'].forEach(k => localStorage.removeItem(k));
+  ['dq-ledger', 'dq-dompet', 'dq-demo', 'dq-kontak', 'dq-bots', 'dq-explorer-meta', 'dq-sim', 'dq-agen', FR.KUNCI_VAULT].forEach(k => localStorage.removeItem(k));
   location.reload();
 };
 
