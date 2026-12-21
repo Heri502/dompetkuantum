@@ -25,6 +25,10 @@ header{position:sticky;top:0;z-index:30;background:var(--bgHeader);border-bottom
 .logoTeks{line-height:1.08;font-weight:800;letter-spacing:.14em;font-size:15px}
 .logoTeks small{display:block;font-size:11.5px;letter-spacing:.30em;color:var(--teks);font-weight:700}
 .headerKanan{margin-left:auto;display:flex;gap:9px;align-items:center}
+.btnWebsite{height:46px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border:1px solid var(--garis);border-radius:9px;background:linear-gradient(145deg,#0e9f6e,#0b6e5d);color:#fff;font-weight:700;font-size:14.5px;white-space:nowrap}
+.btnWebsite:active{filter:brightness(1.15)}
+@media(max-width:560px){.btnWebsite{padding:0 10px;font-size:13.5px}.pilihJaringan{display:none}}
+
 .btnIkon{width:46px;height:46px;border:1px solid var(--garis);border-radius:9px;background:var(--kartu2);color:var(--teks);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
 .btnIkon:active{background:#232c28}
 .btnIkon svg{width:21px;height:21px}
@@ -215,6 +219,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 <span class="logoTeks">ORKA<small>EXPLORER</small></span>
 </a>
 <div class="headerKanan">
+<a class="btnWebsite" href="web.html">Website ORKA</a>
 <button class="btnIkon" id="btnCariHeader" aria-label="Cari">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
 </button>
@@ -233,6 +238,7 @@ footer{font-size:12.5px;color:var(--redup2);text-align:center;padding:26px 18px 
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 </button>
 <div class="menuTurun sembunyi" id="menuUtama">
+<a href="web.html">Website ORKA</a>
 <a href="index.html">Dompet ORKA</a>
 <a href="faucet.html">Faucet — Claim 100 ORK</a>
 <a href="#bagianBot">Bot Testnet</a>
